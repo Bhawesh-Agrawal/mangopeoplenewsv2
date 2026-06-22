@@ -1,7 +1,32 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
-  /* config options here */
-};
+  // Server-side env vars are automatically available via process.env
+  // No special config needed for BACKEND_API_URL
 
-export default nextConfig;
+  async redirects() {
+    return [
+      { source: "/privacy-policy",     destination: "/privacy",     permanent: true },
+      { source: "/terms-and-conditions", destination: "/terms",       permanent: true },
+      { source: "/auth/verify-email",  destination: "/verify-email", permanent: true },
+      { source: "/auth/magic",         destination: "/magic-verify", permanent: true },
+    ]
+  },
+
+  // Security headers
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-XSS-Protection", value: "1; mode=block" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ]
+  },
+}
+
+export default nextConfig
