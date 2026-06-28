@@ -6,7 +6,7 @@ export interface CoverCrop {
   zoom: number
 }
 
-const DEFAULT_CROP: CoverCrop = { x: 0, y: 0, zoom: 1 }
+const DEFAULT_CROP: CoverCrop = { x: 50, y: 50, zoom: 1 }
 
 export function applyCropStyle(crop: CoverCrop | null | undefined): {
   container: CSSProperties
@@ -21,7 +21,7 @@ export function applyCropStyle(crop: CoverCrop | null | undefined): {
       objectFit: "cover",
       objectPosition: `${c.x}% ${c.y}%`,
       transform: `scale(${Math.max(1, c.zoom)})`,
-      transformOrigin: `${c.x}% ${c.y}%`,
+      transformOrigin: "center center",
       transition: "transform 0.2s ease",
     },
   }

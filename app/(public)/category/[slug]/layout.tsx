@@ -7,9 +7,11 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { slug } = await params
   try {
-    const res = await apiFetch<Category>(`/categories/${slug}`, { revalidate: 600 })
+    const res = await apiFetch<Category[]>(`/categories`, { revalidate: 600 })
     if (!res.success || !res.data) return { title: "Category Not Found" }
-    const category = res.data
+    const categories = Array.isArray(res.data) ? res.data : [res.data]
+    const category = categories.find(c => c.slug === slug)
+    if (!category) return { title: "Category Not Found" }
     const name = category.name
     const description = category.description || `Latest ${name} news, articles and updates on Mango People News.`
 

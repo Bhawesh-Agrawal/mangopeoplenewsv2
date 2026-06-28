@@ -24,6 +24,7 @@ function VerifyEmailForm() {
 
   const counterRef = useRef(5)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const token = searchParams.get("token")
 
@@ -50,7 +51,7 @@ function VerifyEmailForm() {
       .then(async () => {
         await refresh().catch(() => {})
         setState("success")
-        setTimeout(startCountdown, 100)
+        timeoutRef.current = setTimeout(startCountdown, 100)
       })
       .catch(err => {
         setState("error")
@@ -65,7 +66,10 @@ function VerifyEmailForm() {
           setMessage("This verification link is invalid. Please try registering again.")
         }
       })
-    return () => { if (intervalRef.current) clearInterval(intervalRef.current) }
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current)
+      if (timeoutRef.current) clearTimeout(timeoutRef.current)
+    }
   }, [token])
 
   return (

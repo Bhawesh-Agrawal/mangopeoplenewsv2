@@ -4,7 +4,8 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { TrendingUp, Clock, Eye } from "lucide-react"
 import type { Article } from "@/lib/types"
-import { timeAgo, formatCount } from "@/lib/utils"
+import { cloudinaryCropUrl, timeAgo, formatCount } from "@/lib/utils"
+import { applyCropStyle } from "@/lib/crop"
 
 type Period = "today" | "week" | "month" | "all"
 
@@ -15,39 +16,100 @@ const PERIODS: { key: Period; label: string; days: number | null }[] = [
   { key: "all", label: "All Time", days: 3650 },
 ]
 
-function TrendingRow({ article, rank }: { article: Article; rank: number }) {
+function FeaturedRow({ article, rank }: { article: Article; rank: number }) {
+  const styles = applyCropStyle(article.cover_crop ?? null)
+  const crop = article.cover_crop ?? null
+  const hasCropZoom = (crop?.zoom ?? 1) > 1
   return (
     <Link href={`/article/${article.slug}`}
-      className="flex items-start gap-5 group py-5"
-      style={{ borderBottom: "1px solid var(--border-muted)" }}>
-      <span className="font-display text-2xl font-bold leading-none flex-shrink-0 w-9 pt-0.5 select-none"
-        style={{ color: rank <= 3 ? "var(--accent)" : "var(--border)" }}>
-        {String(rank).padStart(2, "0")}
-      </span>
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-1.5">
+      className="group flex flex-col md:flex-row gap-5 pb-6 mb-6"
+      style={{ borderBottom: "1px solid var(--border)" }}>
+      <div className="w-full md:w-72 flex-shrink-0 rounded-xl overflow-hidden"
+        style={styles.container}>
+        {article.cover_image ? (
+          <img
+            src={cloudinaryCropUrl(article.cover_image, crop, 576, 324)}
+            alt={article.title}
+            className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
+            style={{ ...styles.img, aspectRatio: "16/9" }}
+            loading="eager"
+            draggable={false}
+          />
+        ) : (
+          <div
+            className="w-full flex items-center justify-center text-xs font-bold"
+            style={{ aspectRatio: "16/9", background: "var(--bg-subtle)", color: "var(--text-muted)" }}
+          >
+            No image
+          </div>
+        )}
+      </div>
+      <div className="flex-1 min-w-0 space-y-2">
+        <div className="flex items-center gap-3">
+          <span className="font-display font-black text-2xl leading-none" style={{ color: "var(--accent)" }}>
+            #{rank}
+          </span>
           {article.category_name && (
-            <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: article.category_color }}>
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded"
+              style={{ background: article.category_color + "20", color: article.category_color }}>
               {article.category_name}
             </span>
           )}
-          {article.is_breaking && <span className="breaking-strip text-[9px]">● Breaking</span>}
         </div>
-        <h2 className="text-base font-bold leading-snug line-clamp-2 transition-colors duration-150 group-hover:text-[var(--accent)]"
-          style={{ color: "var(--text-primary)" }}>
+        <h2 className="font-display font-bold leading-tight tracking-tight line-clamp-2 transition-colors duration-150 group-hover:text-[var(--accent)]"
+          style={{ fontSize: "clamp(18px, 2.5vw, 28px)", color: "var(--text-primary)" }}>
           {article.title}
         </h2>
-        {(article.subtitle || article.excerpt) && (
-          <p className="text-sm leading-relaxed mt-1.5 line-clamp-2 hidden sm:block"
-            style={{ color: "var(--text-secondary)" }}>
-            {article.subtitle || article.excerpt}
+        {article.excerpt && (
+          <p className="text-sm leading-relaxed line-clamp-2" style={{ color: "var(--text-secondary)" }}>
+            {article.excerpt}
           </p>
         )}
-        <div className="flex items-center gap-3 mt-2 text-xs" style={{ color: "var(--text-muted)" }}>
-          <span className="font-medium" style={{ color: "var(--text-secondary)" }}>{article.author_name}</span>
+        <div className="flex items-center flex-wrap gap-x-3 gap-y-0.5 text-xs" style={{ color: "var(--text-muted)" }}>
+          <span className="font-semibold" style={{ color: "var(--text-secondary)" }}>{article.author_name}</span>
           <span className="flex items-center gap-1"><Clock size={10} />{timeAgo(article.published_at)}</span>
+          <span>{article.reading_time} min read</span>
+          {(article.view_count ?? 0) > 0 && (
+            <span className="flex items-center gap-1"><Eye size={10} />{formatCount(article.view_count!)}</span>
+          )}
+        </div>
+      </div>
+    </Link>
+  )
+}
+
+function CompactRow({ article, rank }: { article: Article; rank: number }) {
+  return (
+    <Link href={`/article/${article.slug}`}
+      className="group flex items-start gap-4 py-4 transition-colors hover:bg-[var(--bg-subtle)] px-3 -mx-3 rounded-xl"
+      style={{ borderBottom: "1px solid var(--border-muted)" }}>
+      <span className="font-display font-black text-xl leading-none flex-shrink-0 w-8 pt-0.5 select-none"
+        style={{ color: rank <= 3 ? "var(--accent)" : "var(--border)" }}>
+        {rank}
+      </span>
+      <div className="flex-1 min-w-0">
+        {article.category_name && (
+          <span className="text-[10px] font-bold uppercase tracking-wider block mb-0.5"
+            style={{ color: article.category_color }}>
+            {article.category_name}
+          </span>
+        )}
+        <p className="text-sm font-bold leading-snug line-clamp-2 transition-colors duration-150 group-hover:text-[var(--accent)]"
+          style={{ color: "var(--text-primary)" }}>
+          {article.title}
+        </p>
+        <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 mt-1.5 text-xs" style={{ color: "var(--text-muted)" }}>
+          <span className="font-semibold" style={{ color: "var(--text-secondary)" }}>{article.author_name}</span>
+          <span>·</span>
+          <span className="flex items-center gap-1"><Clock size={10} />{timeAgo(article.published_at)}</span>
+          <span>·</span>
           <span>{article.reading_time} min</span>
-          <span className="flex items-center gap-1"><Eye size={10} />{formatCount(article.view_count)}</span>
+          {(article.view_count ?? 0) > 0 && (
+            <>
+              <span>·</span>
+              <span className="flex items-center gap-1"><Eye size={10} />{formatCount(article.view_count!)}</span>
+            </>
+          )}
         </div>
       </div>
     </Link>
@@ -147,8 +209,11 @@ export default function TrendingPage() {
           </div>
         ) : (
           <div>
-            {articles.map((article, i) => (
-              <TrendingRow key={article.id} article={article} rank={i + 1} />
+            {articles[0] && (
+              <FeaturedRow article={articles[0]} rank={1} />
+            )}
+            {articles.slice(1).map((article, i) => (
+              <CompactRow key={article.id} article={article} rank={i + 2} />
             ))}
           </div>
         )}

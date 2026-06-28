@@ -1,3 +1,5 @@
+import type { CoverCrop } from "@/lib/types"
+
 export interface HeroPin {
   id: string
   position: number
@@ -6,6 +8,7 @@ export interface HeroPin {
   title: string
   slug: string
   cover_image: string | null
+  cover_crop?: CoverCrop | null
   excerpt: string
   published_at: string
   category_name: string
@@ -25,6 +28,7 @@ export interface CategoryPin {
   title: string
   slug: string
   cover_image: string | null
+  cover_crop?: CoverCrop | null
   excerpt: string
   published_at: string
 }
@@ -34,6 +38,7 @@ export interface SearchArticle {
   title: string
   slug: string
   cover_image: string | null
+  cover_crop?: CoverCrop | null
   excerpt: string
   published_at: string | null
   category_name: string

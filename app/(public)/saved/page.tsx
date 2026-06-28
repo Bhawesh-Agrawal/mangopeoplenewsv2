@@ -4,7 +4,8 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { Bookmark, Trash2, Clock, Eye, AlertTriangle } from "lucide-react"
 import { useAuth } from "@/lib/auth/AuthContext"
-import { cloudinaryUrl, timeAgo, formatCount } from "@/lib/utils"
+import { cloudinaryCropUrl, timeAgo, formatCount } from "@/lib/utils"
+import { applyCropStyle } from "@/lib/crop"
 import type { Article } from "@/lib/types"
 
 const LOCAL_SAVED_KEY = "mpn_saved_articles"
@@ -193,6 +194,9 @@ function SavedCard({
     onRemove()
   }
 
+  const crop = article.cover_crop ?? null
+  const hasCropZoom = (crop?.zoom ?? 1) > 1
+
   return (
     <div
       className="group flex items-start gap-4 p-4 rounded-2xl transition-all duration-200"
@@ -203,11 +207,13 @@ function SavedCard({
       }}
     >
       <Link href={`/article/${article.slug}`} className="flex-shrink-0">
-        <div className="rounded-xl overflow-hidden" style={{ width: "88px", height: "66px" }}>
+        <div className="rounded-xl overflow-hidden"
+          style={{ ...applyCropStyle(crop).container, width: "88px", aspectRatio: "16/9" }}>
           {article.cover_image ? (
-            <img src={cloudinaryUrl(article.cover_image, 88, 66)} alt=""
-              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-              width={88} height={66} />
+            <img src={cloudinaryCropUrl(article.cover_image, crop, 160, 90)} alt=""
+              className={`w-full h-full object-cover transition-transform duration-300 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
+              style={applyCropStyle(crop).img}
+              width={160} height={90} />
           ) : (
             <div className="w-full h-full flex items-center justify-center" style={{ background: "var(--bg-subtle)" }}>
               <span className="text-xl opacity-20">{"\uD83D\uDCF0"}</span>

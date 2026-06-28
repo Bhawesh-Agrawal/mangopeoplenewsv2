@@ -2,7 +2,8 @@
 
 import Link from "next/link"
 import { Clock, Eye } from "lucide-react"
-import { cloudinaryUrl, timeAgo, formatCount } from "@/lib/utils"
+import { cloudinaryCropUrl, timeAgo, formatCount } from "@/lib/utils"
+import { applyCropStyle } from "@/lib/crop"
 import type { Article } from "@/lib/types"
 
 interface UserProfile {
@@ -206,14 +207,16 @@ export default function UserClient({ profile, articles, joinedDate }: UserClient
                   </div>
 
                   {article.cover_image && (
-                    <div className="hidden sm:block flex-shrink-0 rounded-lg overflow-hidden" style={{ width: "140px", height: "100px" }}>
+                    <div className="hidden sm:block flex-shrink-0 rounded-lg overflow-hidden"
+                      style={{ ...applyCropStyle(article.cover_crop ?? null).container, width: "140px", aspectRatio: "16/9" }}>
                       <img
-                        src={cloudinaryUrl(article.cover_image, 280, 200)}
+                        src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 280, 157.5)}
                         alt=""
                         className="w-full h-full object-cover"
+                        style={applyCropStyle(article.cover_crop ?? null).img}
                         loading="lazy"
                         width={280}
-                        height={200}
+                        height={157.5}
                       />
                     </div>
                   )}

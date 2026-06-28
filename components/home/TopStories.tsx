@@ -4,7 +4,7 @@ import Link from "next/link"
 import { Clock, Eye, TrendingUp } from "lucide-react"
 import { useArticles } from "@/hooks/useArticles"
 import { useTrending } from "@/hooks/useTrending"
-import { cloudinaryUrl, cloudinarySrcSet, timeAgo, formatCount } from "@/lib/utils"
+import { cloudinaryCropUrl, cloudinaryCropSrcSet, cloudinaryUrl, timeAgo, formatCount } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import type { Article } from "@/lib/types"
 
@@ -20,14 +20,16 @@ function CoverImage({
   className?: string
 }) {
   const styles = applyCropStyle(article.cover_crop ?? null)
+  const crop = article.cover_crop ?? null
+  const hasCropZoom = (crop?.zoom ?? 1) > 1
   if (!article.cover_image) return null
   return (
     <div className={`w-full overflow-hidden ${className}`}
       style={{ ...styles.container, aspectRatio: "16 / 9" }}>
-      <img src={cloudinaryUrl(article.cover_image, cloudW, cloudH)}
-        srcSet={cloudinarySrcSet(article.cover_image, cloudW, cloudH)}
+      <img src={cloudinaryCropUrl(article.cover_image, crop, cloudW, cloudH)}
+        srcSet={cloudinaryCropSrcSet(article.cover_image, crop, cloudW, cloudH)}
         sizes="(max-width: 768px) 100vw, 640px" alt={article.title}
-        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+        className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
         loading="lazy" width={cloudW} height={cloudH}
         style={styles.img} draggable={false} />
     </div>

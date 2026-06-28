@@ -1,16 +1,26 @@
-"use client"
+import type { Metadata } from "next"
+import { apiFetch } from "@/lib/api/server"
+import type { HomeData } from "@/lib/types"
+import HomeClient from "@/components/home/HomeClient"
 
-import BreakingBar from "@/components/home/BreakingBar"
-import Hero from "@/components/home/Hero"
-import TopStories from "@/components/home/TopStories"
-import CategorySections from "@/components/home/CategorySections"
-import CategoryTabs from "@/components/home/CategoryTabs"
-import DailyAISummary from "@/components/home/DailyAISummary"
-import MarketWidget from "@/components/home/MarketWidgets"
-import NewsletterStrip from "@/components/home/NewsletterStrip"
-import { useHomeData } from "@/hooks/useHomeData"
+export const revalidate = 300
 
-function HomePageSkeleton() {
+export const metadata: Metadata = {
+  title: "Mango People News — News for Every Indian",
+  description:
+    "India's financial and business news platform. Markets, economy, policy and more — daily coverage for every Indian.",
+}
+
+async function getHomeData() {
+  try {
+    const res = await apiFetch<HomeData>("/home", { revalidate })
+    return res.data ?? null
+  } catch {
+    return null
+  }
+}
+
+function HomeSkeleton() {
   return (
     <div className="page-container py-16 space-y-8">
       <div className="skeleton h-10 w-48 rounded" />
@@ -24,12 +34,10 @@ function HomePageSkeleton() {
   )
 }
 
-export default function HomePage() {
-  const { data, loading, error } = useHomeData()
+export default async function HomePage() {
+  const data = await getHomeData()
 
-  if (loading && !data) return <HomePageSkeleton />
-
-  if (!data && error) {
+  if (!data) {
     return (
       <div className="page-container py-16 text-center">
         <p className="text-lg font-semibold">Unable to load homepage content.</p>
@@ -38,20 +46,5 @@ export default function HomePage() {
     )
   }
 
-  return (
-    <>
-      <BreakingBar articles={data?.breaking ?? []} />
-      <Hero articles={data?.hero ?? []} />
-      <TopStories />
-      <CategorySections
-        categories={data?.categories ?? []}
-        categoryArticles={data?.categoryArticles ?? {}}
-        marketQuotes={data?.marketQuotes ?? []}
-      />
-      <CategoryTabs />
-      <DailyAISummary />
-      <MarketWidget />
-      <NewsletterStrip />
-    </>
-  )
+  return <HomeClient data={data} />
 }

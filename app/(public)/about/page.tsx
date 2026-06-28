@@ -3,9 +3,13 @@
 import Link from "next/link"
 import { ArrowRight, Shield, Users, Zap, CheckCircle } from "lucide-react"
 import { useArticles } from "@/hooks/useArticles"
-import { cloudinaryUrl } from "@/lib/utils"
+import { cloudinaryCropUrl } from "@/lib/utils"
+import { applyCropStyle } from "@/lib/crop"
 
 function ArticleCard({ article }: { article: any }) {
+  const styles = applyCropStyle(article.cover_crop ?? null)
+  const crop = article.cover_crop ?? null
+  const hasCropZoom = (crop?.zoom ?? 1) > 1
   return (
     <Link
       href={`/article/${article.slug}`}
@@ -13,14 +17,16 @@ function ArticleCard({ article }: { article: any }) {
       style={{ border: "1px solid var(--border)" }}
     >
       {article.cover_image && (
-        <div className="flex-shrink-0 w-20 h-16 rounded-xl overflow-hidden">
+        <div className="flex-shrink-0 w-20 rounded-xl overflow-hidden"
+          style={{ ...styles.container, aspectRatio: "16/9" }}>
           <img
-            src={cloudinaryUrl(article.cover_image, 80, 64)}
+            src={cloudinaryCropUrl(article.cover_image, crop, 160, 90)}
             alt={article.title}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
+            style={styles.img}
             loading="lazy"
-            width={80}
-            height={64}
+            width={160}
+            height={90}
           />
         </div>
       )}

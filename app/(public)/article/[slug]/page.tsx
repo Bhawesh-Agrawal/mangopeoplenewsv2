@@ -4,7 +4,7 @@ import { notFound } from "next/navigation"
 import { ChevronRight, Clock, Eye } from "lucide-react"
 import { apiFetch } from "@/lib/api/server"
 import type { Article } from "@/lib/types"
-import { cloudinaryUrl, cloudinarySrcSet, timeAgo, formatCount, formatDate } from "@/lib/utils"
+import { cloudinaryCropUrl, cloudinaryCropSrcSet, cloudinaryUrl, timeAgo, formatCount, formatDate } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import AISummaryBlock from "@/components/article/AISummaryBlock"
 import ArticleClient from "@/components/article/ArticleClient"
@@ -25,46 +25,57 @@ async function getRelatedData(articleId: string) {
   return res.data || []
 }
 
+const SITE_URL = "https://www.mangopeoplenews.com"
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
   const article = await getArticleData(slug)
   if (!article) {
-    return {
-      title: "Article Not Found",
-    }
+    return { title: "Article Not Found" }
   }
 
   const title = article.meta_title || article.title
-  const desc = article.meta_description || article.excerpt
-  const image = article.cover_image ? cloudinaryUrl(article.cover_image, 1200, 630) : undefined
+  const desc = article.meta_description || article.excerpt || ""
+  const image = article.cover_image ? cloudinaryUrl(article.cover_image, 1200, 630) : `${SITE_URL}/logo.png`
+  const keywords = [
+    ...(article.tags?.map(t => t.name) ?? []),
+    article.category_name,
+  ].filter(Boolean).join(", ")
 
   return {
     title,
     description: desc,
+    keywords,
     openGraph: {
       title,
       description: desc,
+      url: `${SITE_URL}/article/${slug}`,
       type: "article",
       publishedTime: article.published_at,
+      modifiedTime: article.updated_at,
       authors: [article.author_name],
-      images: image ? [{ url: image, width: 1200, height: 630 }] : [],
+      section: article.category_name,
+      tags: article.tags?.map(t => t.name),
+      images: [{ url: image, width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description: desc,
-      images: image ? [image] : [],
+      images: [image],
     },
   }
 }
 
 function CoverImage({ article }: { article: Article }) {
   const styles = applyCropStyle(article.cover_crop ?? null)
+  const crop = article.cover_crop ?? null
+  const hasCropZoom = (crop?.zoom ?? 1) > 1
   return (
-    <img src={cloudinaryUrl(article.cover_image!, 1280, 720)}
-      srcSet={cloudinarySrcSet(article.cover_image!, 1280, 720)}
+    <img src={cloudinaryCropUrl(article.cover_image!, crop, 1280, 720)}
+      srcSet={cloudinaryCropSrcSet(article.cover_image!, crop, 1280, 720)}
       alt={article.title}
-      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+      className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
       loading="lazy" width={1280} height={720}
       style={styles.img} draggable={false} />
   )
@@ -92,16 +103,26 @@ export default async function ArticlePage({ params }: PageProps) {
     "author": [{
       "@type": "Person",
       "name": article.author_name,
-      "url": `https://www.mangopeoplenews.com/user/${article.author_id}`,
+      "url": `${SITE_URL}/user/${article.author_id}`,
     }],
     "publisher": {
       "@type": "NewsMediaOrganization",
       "name": "Mango People News",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://www.mangopeoplenews.com/logo.png",
+        "url": `${SITE_URL}/logo.png`,
       },
     },
+  }
+
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": SITE_URL },
+      { "@type": "ListItem", "position": 2, "name": article.category_name, "item": `${SITE_URL}/category/${article.category_slug}` },
+      { "@type": "ListItem", "position": 3, "name": article.title },
+    ],
   }
 
   return (
@@ -109,6 +130,10 @@ export default async function ArticlePage({ params }: PageProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
       />
 
       <div style={{ background: "var(--bg)" }}>
@@ -274,7 +299,7 @@ export default async function ArticlePage({ params }: PageProps) {
                         className="flex items-start gap-3 group">
                         {a.cover_image && (
                           <div className="flex-shrink-0 rounded-lg overflow-hidden" style={{ width: "120px", aspectRatio: "16 / 9" }}>
-                            <img src={cloudinaryUrl(a.cover_image, 240, 135)} alt={a.title}
+                            <img src={cloudinaryCropUrl(a.cover_image, a.cover_crop ?? null, 240, 135)} alt={a.title}
                               className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                               loading="lazy" width={120} height={67.5} draggable={false} />
                           </div>
@@ -324,7 +349,7 @@ export default async function ArticlePage({ params }: PageProps) {
                     {a.cover_image && (
                       <div className="flex-shrink-0 rounded-lg overflow-hidden sm:w-full sm:flex-shrink"
                         style={{ width: "120px", aspectRatio: "16 / 9" }}>
-                        <img src={cloudinaryUrl(a.cover_image, 240, 135)} alt={a.title}
+                        <img src={cloudinaryCropUrl(a.cover_image, a.cover_crop ?? null, 240, 135)} alt={a.title}
                           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                           loading="lazy" width={120} height={67.5} draggable={false} />
                       </div>

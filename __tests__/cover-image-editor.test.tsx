@@ -2,10 +2,10 @@ import { describe, it, expect } from "vitest"
 import { render, screen, fireEvent } from "@testing-library/react"
 import CoverImageEditor, {
   DEFAULT_CROP,
-  applyCropStyle,
-  cloudinaryCropUrl,
   type CoverCrop,
 } from "@/components/editor/CoverImageEditor"
+import { applyCropStyle } from "@/lib/crop"
+import { cloudinaryCropUrl } from "@/lib/utils"
 
 describe("CoverImageEditor exports", () => {
   it("exports DEFAULT_CROP with x=50, y=50, zoom=1", () => {
@@ -17,22 +17,24 @@ describe("applyCropStyle", () => {
   it("returns default styles for null crop", () => {
     const { container, img } = applyCropStyle(null)
     expect(container).toEqual({ overflow: "hidden", position: "relative" })
-    expect(img.objectPosition).toBe("50% 50%")
     expect(img.transform).toBe("scale(1)")
+    expect(img.objectPosition).toBe("50% 50%")
+    expect(img.transformOrigin).toBe("center center")
   })
 
   it("returns default styles for undefined crop", () => {
     const { img } = applyCropStyle(undefined)
-    expect(img.objectPosition).toBe("50% 50%")
     expect(img.transform).toBe("scale(1)")
+    expect(img.objectPosition).toBe("50% 50%")
+    expect(img.transformOrigin).toBe("center center")
   })
 
-  it("applies custom crop values", () => {
+  it("applies custom crop values with objectPosition", () => {
     const crop: CoverCrop = { x: 25, y: 75, zoom: 2 }
     const { img } = applyCropStyle(crop)
-    expect(img.objectPosition).toBe("25% 75%")
     expect(img.transform).toBe("scale(2)")
-    expect(img.transformOrigin).toBe("25% 75%")
+    expect(img.objectPosition).toBe("25% 75%")
+    expect(img.transformOrigin).toBe("center center")
   })
 
   it("clamps zoom to minimum of 1", () => {
@@ -44,6 +46,11 @@ describe("applyCropStyle", () => {
   it("sets transition on img", () => {
     const { img } = applyCropStyle(null)
     expect(img.transition).toBe("transform 0.2s ease")
+  })
+
+  it("sets objectFit cover on img", () => {
+    const { img } = applyCropStyle(null)
+    expect(img.objectFit).toBe("cover")
   })
 })
 
@@ -60,21 +67,35 @@ describe("cloudinaryCropUrl", () => {
     expect(result).toBe("")
   })
 
-  it("appends transform for Cloudinary URLs", () => {
+  it("appends c_fill,g_auto for null crop", () => {
     const result = cloudinaryCropUrl(cloudinaryUrl, null, 800, 450)
-    expect(result).toContain("/image/upload/w_800,h_450,c_fill,f_auto,q_auto/")
+    expect(result).toContain("/image/upload/w_800,h_450,c_fill,g_auto,f_auto,q_auto/")
   })
 
-  it("scales dimensions by zoom factor", () => {
-    const crop: CoverCrop = { x: 0, y: 0, zoom: 2 }
+  it("appends c_limit when crop is provided (CSS handles focal point)", () => {
+    const crop: CoverCrop = { x: 75, y: 25, zoom: 1 }
     const result = cloudinaryCropUrl(cloudinaryUrl, crop, 800, 450)
-    expect(result).toContain("w_1600,h_900")
+    expect(result).toContain("/image/upload/w_800,h_450,c_limit,f_auto,q_auto/")
+  })
+
+  it("does not scale dimensions by zoom factor (zoom is CSS-only)", () => {
+    const crop: CoverCrop = { x: 50, y: 50, zoom: 2 }
+    const result = cloudinaryCropUrl(cloudinaryUrl, crop, 800, 450)
+    expect(result).toContain("w_800,h_450,c_limit")
+    expect(result).not.toContain("w_1600")
   })
 
   it("replaces /image/upload/ with transform", () => {
     const result = cloudinaryCropUrl(cloudinaryUrl, null, 800, 450)
     expect(result).not.toContain("/image/upload/v123")
     expect(result).toContain("/image/upload/w_800")
+  })
+
+  it("produces valid Cloudinary URL with c_limit", () => {
+    const crop: CoverCrop = { x: 33.33, y: 66.67, zoom: 1 }
+    const result = cloudinaryCropUrl(cloudinaryUrl, crop, 800, 450)
+    expect(result).toContain("c_limit,f_auto,q_auto")
+    expect(result).not.toContain("NaN")
   })
 })
 
@@ -152,5 +173,12 @@ describe("CoverImageEditor component", () => {
     const images = document.querySelectorAll("img")
     expect(images.length).toBeGreaterThanOrEqual(2)
     expect(images[0].src).toBe("https://example.com/img.jpg")
+  })
+
+  it("constrains focal point to safe bounds (10-90%)", () => {
+    const onChange = vi.fn()
+    render(<CoverImageEditor {...defaultProps} onChange={onChange} />)
+    fireEvent.click(screen.getByText("↖"))
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ x: 10, y: 10 }))
   })
 })

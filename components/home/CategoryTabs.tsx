@@ -5,13 +5,14 @@ import Link from "next/link"
 import { Clock, ArrowRight } from "lucide-react"
 import { useCategories } from "@/lib/categories/CategoriesProvider"
 import { useArticles } from "@/hooks/useArticles"
-import { cloudinaryUrl, cloudinarySrcSet, timeAgo } from "@/lib/utils"
+import { cloudinaryCropUrl, cloudinaryCropSrcSet, cloudinaryUrl, timeAgo } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import type { Article, Category } from "@/lib/types"
 
 function CategoryArticleCard({ article }: { article: Article }) {
   const crop = article.cover_crop ?? null
   const styles = applyCropStyle(crop)
+  const hasCropZoom = (crop?.zoom ?? 1) > 1
 
   return (
     <Link href={`/article/${article.slug}`}
@@ -39,10 +40,10 @@ function CategoryArticleCard({ article }: { article: Article }) {
       {article.cover_image && (
         <div className="w-full overflow-hidden flex-shrink-0 img-zoom"
           style={{ ...styles.container, aspectRatio: "16/9" }}>
-          <img src={cloudinaryUrl(article.cover_image, 640, 360)}
-            srcSet={cloudinarySrcSet(article.cover_image, 640, 360)}
+          <img src={cloudinaryCropUrl(article.cover_image, crop, 640, 360)}
+            srcSet={cloudinaryCropSrcSet(article.cover_image, crop, 640, 360)}
             sizes="(max-width: 768px) 50vw, 33vw" alt={article.title}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
             loading="lazy" width={640} height={360}
             style={styles.img} />
         </div>

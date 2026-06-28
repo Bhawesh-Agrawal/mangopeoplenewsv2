@@ -115,6 +115,7 @@ export interface ReviewArticle {
   excerpt:        string | null
   body:           string
   cover_image:    string | null
+  cover_crop?:    CoverCrop | null
   reading_time:   number
   author_name:    string
   author_avatar:  string | null

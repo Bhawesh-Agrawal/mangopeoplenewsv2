@@ -36,6 +36,8 @@ export const truncate = (str: string, words: number): string => {
   return arr.slice(0, words).join(' ') + '\u2026'
 }
 
+import type { CoverCrop } from "./types"
+
 const SRC_SET_BREAKPOINTS = [480, 768, 1200]
 
 export function cloudinaryUrl(
@@ -61,6 +63,51 @@ export function cloudinarySrcSet(
     .map(w => {
       const h = Math.round(w / aspect)
       const t = `w_${w},h_${h},c_fill,g_auto,f_auto,q_auto`
+      const u = url.replace('/image/upload/', `/image/upload/${t}/`)
+      return `${u} ${w}w`
+    })
+    .join(', ')
+}
+
+export function cloudinaryCropUrl(
+  url: string | null | undefined,
+  crop: CoverCrop | null | undefined,
+  width: number,
+  height: number,
+): string {
+  if (!url) return ''
+  if (!url.includes('res.cloudinary.com')) return url
+  if (!crop) {
+    const transform = `w_${Math.round(width)},h_${Math.round(height)},c_fill,g_auto,f_auto,q_auto`
+    return url.replace('/image/upload/', `/image/upload/${transform}/`)
+  }
+  const transform = `w_${Math.round(width)},h_${Math.round(height)},c_limit,f_auto,q_auto`
+  return url.replace('/image/upload/', `/image/upload/${transform}/`)
+}
+
+export function cloudinaryCropSrcSet(
+  url: string | null | undefined,
+  crop: CoverCrop | null | undefined,
+  width: number,
+  height: number,
+): string {
+  if (!url) return ''
+  if (!url.includes('res.cloudinary.com')) return ''
+  const aspect = width / height
+  if (!crop) {
+    return SRC_SET_BREAKPOINTS
+      .map(w => {
+        const h = Math.round(w / aspect)
+        const t = `w_${w},h_${h},c_fill,g_auto,f_auto,q_auto`
+        const u = url.replace('/image/upload/', `/image/upload/${t}/`)
+        return `${u} ${w}w`
+      })
+      .join(', ')
+  }
+  return SRC_SET_BREAKPOINTS
+    .map(w => {
+      const h = Math.round(w / aspect)
+      const t = `w_${w},h_${h},c_limit,f_auto,q_auto`
       const u = url.replace('/image/upload/', `/image/upload/${t}/`)
       return `${u} ${w}w`
     })

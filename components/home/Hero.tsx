@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { Clock, Eye, ArrowRight, BookOpen } from "lucide-react"
-import { cloudinaryUrl, cloudinarySrcSet, timeAgo, formatCount, truncate } from "@/lib/utils"
+import { cloudinaryCropUrl, cloudinaryCropSrcSet, cloudinaryUrl, timeAgo, formatCount, truncate } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import type { Article } from "@/lib/types"
 
@@ -22,17 +22,19 @@ function CoverImage({
   applyCrop?: boolean
 }) {
   const styles = applyCrop ? applyCropStyle(article.cover_crop ?? null) : { container: {}, img: {} }
+  const crop = applyCrop ? article.cover_crop ?? null : null
+  const hasCropZoom = (crop?.zoom ?? 1) > 1
 
   return (
     <div className={`w-full overflow-hidden ${className}`}
       style={{ ...styles.container, aspectRatio: "16 / 9" }}>
       {article.cover_image ? (
         <img
-          src={cloudinaryUrl(article.cover_image, cloudW, cloudH)}
-          srcSet={cloudinarySrcSet(article.cover_image, cloudW, cloudH)}
+          src={cloudinaryCropUrl(article.cover_image, crop, cloudW, cloudH)}
+          srcSet={cloudinaryCropSrcSet(article.cover_image, crop, cloudW, cloudH)}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 800px"
           alt={article.title}
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+          className={`w-full h-full object-cover transition-transform duration-700 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
           loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : undefined}
           width={cloudW}

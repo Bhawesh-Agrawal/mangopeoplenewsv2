@@ -2,58 +2,30 @@
 
 import { useRef, useState, useCallback } from "react"
 import {
-  ZoomIn, ZoomOut, Move, RotateCcw, Crop,
-  ChevronDown, ChevronUp,
+  ZoomIn, ZoomOut, RotateCcw, Crop,
+  ChevronDown, ChevronUp, Target,
 } from "lucide-react"
 import type { CoverCrop } from "@/lib/types"
+import { cloudinaryCropUrl } from "@/lib/utils"
 
 export const DEFAULT_CROP: CoverCrop = { x: 50, y: 50, zoom: 1 }
 
 export type { CoverCrop }
 
-export function applyCropStyle(crop: CoverCrop | null | undefined): {
-  container: React.CSSProperties
-  img: React.CSSProperties
-} {
-  const c = crop ?? DEFAULT_CROP
-  return {
-    container: { overflow: "hidden", position: "relative" },
-    img: {
-      width:           "100%",
-      height:          "100%",
-      objectFit:       "cover",
-      objectPosition: `${c.x}% ${c.y}%`,
-      transform:      `scale(${Math.max(1, c.zoom)})`,
-      transformOrigin: `${c.x}% ${c.y}%`,
-      transition:     "transform 0.2s ease",
-    },
-  }
-}
-
-export function cloudinaryCropUrl(
-  url:  string,
-  crop: CoverCrop | null | undefined,
-  outW: number,
-  outH: number,
-): string {
-  if (!url || !url.includes("res.cloudinary.com")) return url
-  const c    = crop ?? DEFAULT_CROP
-  const zoom = Math.max(1, c.zoom)
-  const transform = `w_${Math.round(outW * zoom)},h_${Math.round(outH * zoom)},c_fill,f_auto,q_auto`
-  return url.replace("/image/upload/", `/image/upload/${transform}/`)
-}
-
 const PRESETS = [
-  { label: "↖", x:  0, y:  0 },
-  { label: "↑", x: 50, y:  0 },
-  { label: "↗", x:100, y:  0 },
-  { label: "←", x:  0, y: 50 },
+  { label: "↖", x: 10, y: 10 },
+  { label: "↑", x: 50, y: 10 },
+  { label: "↗", x: 90, y: 10 },
+  { label: "←", x: 10, y: 50 },
   { label: "⊕", x: 50, y: 50 },
-  { label: "→", x:100, y: 50 },
-  { label: "↙", x:  0, y:100 },
-  { label: "↓", x: 50, y:100 },
-  { label: "↘", x:100, y:100 },
+  { label: "→", x: 90, y: 50 },
+  { label: "↙", x: 10, y: 90 },
+  { label: "↓", x: 50, y: 90 },
+  { label: "↘", x: 90, y: 90 },
 ] as const
+
+const SAFE_MIN = 10
+const SAFE_MAX = 90
 
 interface Props {
   imageUrl: string
@@ -70,11 +42,12 @@ export default function CoverImageEditor({ imageUrl, crop, onChange }: Props) {
 
   const safeCrop = { ...DEFAULT_CROP, ...(crop ?? {}) }
 
+  const clampVal = (v: number, min = SAFE_MIN, max = SAFE_MAX) =>
+    Math.max(min, Math.min(max, v))
+
   const update = useCallback((partial: Partial<CoverCrop>) => {
     onChange({ ...safeCrop, ...partial })
   }, [safeCrop, onChange])
-
-  const clamp = (v: number, min = 0, max = 100) => Math.max(min, Math.min(max, v))
 
   const startDrag = (clientX: number, clientY: number) => {
     dragging.current = true
@@ -86,8 +59,8 @@ export default function CoverImageEditor({ imageUrl, crop, onChange }: Props) {
     const rect  = padRef.current.getBoundingClientRect()
     const dx    = (clientX - dragStart.current.mouseX) / rect.width  * 100
     const dy    = (clientY - dragStart.current.mouseY) / rect.height * 100
-    const newX  = clamp(dragStart.current.cropX - dx / safeCrop.zoom)
-    const newY  = clamp(dragStart.current.cropY - dy / safeCrop.zoom)
+    const newX  = clampVal(dragStart.current.cropX - dx / safeCrop.zoom)
+    const newY  = clampVal(dragStart.current.cropY - dy / safeCrop.zoom)
     onChange({ ...safeCrop, x: Math.round(newX), y: Math.round(newY) })
   }, [safeCrop, onChange])
 
@@ -107,26 +80,29 @@ export default function CoverImageEditor({ imageUrl, crop, onChange }: Props) {
   const onWheel = (e: React.WheelEvent) => {
     e.preventDefault()
     const delta = e.deltaY > 0 ? -0.1 : 0.1
-    update({ zoom: clamp(+(safeCrop.zoom + delta).toFixed(2), 1, 4) })
+    update({ zoom: Math.max(1, Math.min(4, +(safeCrop.zoom + delta).toFixed(2))) })
   }
 
   const reset = () => onChange({ x: 50, y: 50, zoom: 1 })
 
-  const zoomIn  = () => update({ zoom: clamp(+(safeCrop.zoom + 0.15).toFixed(2), 1, 4) })
-  const zoomOut = () => update({ zoom: clamp(+(safeCrop.zoom - 0.15).toFixed(2), 1, 4) })
+  const zoomIn  = () => update({ zoom: Math.min(4, +(safeCrop.zoom + 0.15).toFixed(2)) })
+  const zoomOut = () => update({ zoom: Math.max(1, +(safeCrop.zoom - 0.15).toFixed(2)) })
 
-  const previewImgStyle: React.CSSProperties = {
+  const cropImgStyle: React.CSSProperties = {
     width:           "100%",
     height:          "100%",
     objectFit:       "cover",
     objectPosition:  `${safeCrop.x}% ${safeCrop.y}%`,
     transform:       `scale(${safeCrop.zoom})`,
-    transformOrigin: `${safeCrop.x}% ${safeCrop.y}%`,
+    transformOrigin: "center center",
     cursor:          "grab",
     userSelect:      "none",
     WebkitUserSelect:"none",
-    transition:      dragging.current ? "none" : "object-position 0.1s",
   }
+
+  const cropRectPct = 100 / safeCrop.zoom
+  const rectLeft = `calc(${safeCrop.x}% - ${cropRectPct / 2}%)`
+  const rectTop  = `calc(${safeCrop.y}% - ${cropRectPct / 2}%)`
 
   return (
     <div className="mt-3 space-y-3">
@@ -182,38 +158,113 @@ export default function CoverImageEditor({ imageUrl, crop, onChange }: Props) {
               src={imageUrl}
               alt="Crop preview"
               draggable={false}
-              style={previewImgStyle}
+              style={cropImgStyle}
             />
 
             <div
               className="absolute inset-0 pointer-events-none"
               aria-hidden="true"
             >
+              <div
+                className="absolute inset-0"
+                style={{
+                  background: `linear-gradient(to right,
+                    rgba(0,0,0,0.45) 0%,
+                    rgba(0,0,0,0.45) ${rectLeft},
+                    transparent ${rectLeft},
+                    transparent calc(${rectLeft} + ${cropRectPct}%),
+                    rgba(0,0,0,0.45) calc(${rectLeft} + ${cropRectPct}%),
+                    rgba(0,0,0,0.45) 100%)`,
+                }}
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background: `linear-gradient(to bottom,
+                    rgba(0,0,0,0.45) 0%,
+                    rgba(0,0,0,0.45) ${rectTop},
+                    transparent ${rectTop},
+                    transparent calc(${rectTop} + ${cropRectPct}%),
+                    rgba(0,0,0,0.45) calc(${rectTop} + ${cropRectPct}%),
+                    rgba(0,0,0,0.45) 100%)`,
+                }}
+              />
+
               <svg
                 width="100%" height="100%"
-                style={{ position: "absolute", inset: 0, opacity: 0.25 }}
+                style={{ position: "absolute", inset: 0 }}
               >
-                <line x1="33.33%" y1="0" x2="33.33%" y2="100%"
-                  stroke="white" strokeWidth="1" strokeDasharray="4 4" />
-                <line x1="66.66%" y1="0" x2="66.66%" y2="100%"
-                  stroke="white" strokeWidth="1" strokeDasharray="4 4" />
-                <line x1="0" y1="33.33%" x2="100%" y2="33.33%"
-                  stroke="white" strokeWidth="1" strokeDasharray="4 4" />
-                <line x1="0" y1="66.66%" y2="100%"
-                  stroke="white" strokeWidth="1" strokeDasharray="4 4" />
+                <rect
+                  x={rectLeft}
+                  y={rectTop}
+                  width={`${cropRectPct}%`}
+                  height={`${cropRectPct}%`}
+                  fill="none"
+                  stroke="rgba(255,255,255,0.7)"
+                  strokeWidth="1.5"
+                  rx="4"
+                />
+                <line
+                  x1={`calc(${rectLeft} + ${cropRectPct / 3}%)`}
+                  y1={rectTop}
+                  x2={`calc(${rectLeft} + ${cropRectPct / 3}%)`}
+                  y2={`calc(${rectTop} + ${cropRectPct}%)`}
+                  stroke="rgba(255,255,255,0.3)"
+                  strokeWidth="0.5"
+                  strokeDasharray="4 4"
+                />
+                <line
+                  x1={`calc(${rectLeft} + ${cropRectPct * 2 / 3}%)`}
+                  y1={rectTop}
+                  x2={`calc(${rectLeft} + ${cropRectPct * 2 / 3}%)`}
+                  y2={`calc(${rectTop} + ${cropRectPct}%)`}
+                  stroke="rgba(255,255,255,0.3)"
+                  strokeWidth="0.5"
+                  strokeDasharray="4 4"
+                />
+                <line
+                  x1={rectLeft}
+                  y1={`calc(${rectTop} + ${cropRectPct / 3}%)`}
+                  x2={`calc(${rectLeft} + ${cropRectPct}%)`}
+                  y2={`calc(${rectTop} + ${cropRectPct / 3}%)`}
+                  stroke="rgba(255,255,255,0.3)"
+                  strokeWidth="0.5"
+                  strokeDasharray="4 4"
+                />
+                <line
+                  x1={rectLeft}
+                  y1={`calc(${rectTop} + ${cropRectPct * 2 / 3}%)`}
+                  x2={`calc(${rectLeft} + ${cropRectPct}%)`}
+                  y2={`calc(${rectTop} + ${cropRectPct * 2 / 3}%)`}
+                  stroke="rgba(255,255,255,0.3)"
+                  strokeWidth="0.5"
+                  strokeDasharray="4 4"
+                />
               </svg>
+
               {[
-                "top-1 left-1 border-t-2 border-l-2 rounded-tl-md",
-                "top-1 right-1 border-t-2 border-r-2 rounded-tr-md",
-                "bottom-1 left-1 border-b-2 border-l-2 rounded-bl-md",
-                "bottom-1 right-1 border-b-2 border-r-2 rounded-br-md",
-              ].map(cls => (
+                `top-[calc(${rectTop}-2px)] left-[calc(${rectLeft}-2px)] border-t-2 border-l-2 rounded-tl-md`,
+                `top-[calc(${rectTop}-2px)] right-[calc(100%-(${rectLeft}+${cropRectPct}%)-2px)] border-t-2 border-r-2 rounded-tr-md`,
+                `bottom-[calc(100%-(${rectTop}+${cropRectPct}%)-2px)] left-[calc(${rectLeft}-2px)] border-b-2 border-l-2 rounded-bl-md`,
+                `bottom-[calc(100%-(${rectTop}+${cropRectPct}%)-2px)] right-[calc(100%-(${rectLeft}+${cropRectPct}%)-2px)] border-b-2 border-r-2 rounded-br-md`,
+              ].map((cls, i) => (
                 <div
-                  key={cls}
+                  key={i}
                   className={`absolute w-4 h-4 ${cls}`}
-                  style={{ borderColor: "rgba(255,255,255,0.8)" }}
+                  style={{ borderColor: "rgba(255,255,255,0.9)" }}
                 />
               ))}
+
+              <div
+                className="absolute"
+                style={{
+                  left: `${safeCrop.x}%`,
+                  top:  `${safeCrop.y}%`,
+                  transform: "translate(-50%, -50%)",
+                }}
+              >
+                <Target size={16} style={{ color: "var(--accent)", filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.5))" }} />
+              </div>
             </div>
 
             <div
@@ -221,7 +272,6 @@ export default function CoverImageEditor({ imageUrl, crop, onChange }: Props) {
                          px-2 py-0.5 rounded-full pointer-events-none"
               style={{ background: "rgba(0,0,0,0.55)" }}
             >
-              <Move size={9} style={{ color: "#fff" }} />
               <span className="text-[9px] font-medium" style={{ color: "#fff" }}>
                 Drag · Scroll to zoom
               </span>
@@ -331,16 +381,15 @@ export default function CoverImageEditor({ imageUrl, crop, onChange }: Props) {
               style={{ aspectRatio: "16 / 9", border: "1px solid var(--border)" }}
             >
               <img
-                src={imageUrl}
+                src={cloudinaryCropUrl(imageUrl, safeCrop, 1280, 720)}
                 alt="Output preview"
                 draggable={false}
                 style={{
                   width:           "100%",
                   height:          "100%",
                   objectFit:       "cover",
-                  objectPosition:  `${safeCrop.x}% ${safeCrop.y}%`,
                   transform:       `scale(${safeCrop.zoom})`,
-                  transformOrigin: `${safeCrop.x}% ${safeCrop.y}%`,
+                  transformOrigin: "center center",
                   pointerEvents:   "none",
                 }}
               />

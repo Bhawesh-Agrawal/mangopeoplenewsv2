@@ -7,7 +7,8 @@ import { Clock, Eye, Search, X } from "lucide-react"
 import { getArticles } from "@/lib/api/articles"
 import { getCategories } from "@/lib/api/categories"
 import type { Article, Category } from "@/lib/types"
-import { cloudinaryUrl, formatCount } from "@/lib/utils"
+import { cloudinaryCropUrl, formatCount } from "@/lib/utils"
+import { applyCropStyle } from "@/lib/crop"
 
 const LIMIT = 20
 
@@ -92,9 +93,11 @@ function ArticleRow({ article }: { article: Article }) {
         </div>
       </div>
       {article.cover_image && (
-        <div className="flex-shrink-0 rounded-lg overflow-hidden" style={{ width: "120px", aspectRatio: "16 / 9" }}>
-          <img src={cloudinaryUrl(article.cover_image, 240, 135)} alt={article.title}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+        <div className="flex-shrink-0 rounded-lg overflow-hidden"
+          style={{ ...applyCropStyle(article.cover_crop ?? null).container, width: "120px", aspectRatio: "16 / 9" }}>
+          <img src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 240, 135)} alt={article.title}
+            className={`w-full h-full object-cover transition-transform duration-300 ${(article.cover_crop?.zoom ?? 1) > 1 ? '' : 'group-hover:scale-105'}`}
+            style={applyCropStyle(article.cover_crop ?? null).img}
             loading="lazy" draggable={false} />
         </div>
       )}

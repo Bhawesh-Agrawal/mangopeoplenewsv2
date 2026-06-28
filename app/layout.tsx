@@ -1,9 +1,13 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import { cookies } from "next/headers"
 import { Barlow_Condensed, DM_Sans, Faustina } from "next/font/google"
+import { Analytics } from "@vercel/analytics/react"
+import { SpeedInsights } from "@vercel/speed-insights/next"
 import { ThemeProvider } from "@/lib/theme/ThemeProvider"
 import { AuthProvider } from "@/lib/auth/AuthContext"
 import { CategoriesProvider } from "@/lib/categories/CategoriesProvider"
+import GAPageview from "@/components/ui/GAPageview"
 import "./globals.css"
 
 const barlowCondensed = Barlow_Condensed({
@@ -141,6 +145,11 @@ export default async function RootLayout({
             </CategoriesProvider>
           </AuthProvider>
         </ThemeProvider>
+        <Suspense fallback={null}>
+          <GAPageview />
+        </Suspense>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   )

@@ -14,7 +14,8 @@ import { useAuth } from "@/lib/auth/AuthContext"
 import { useCategories } from "@/lib/categories/CategoriesProvider"
 import { getArticles } from "@/lib/api/articles"
 import type { Article, User } from "@/lib/types"
-import { cloudinaryUrl, timeAgo } from "@/lib/utils"
+import { cloudinaryCropUrl, cloudinaryUrl, timeAgo } from "@/lib/utils"
+import { applyCropStyle } from "@/lib/crop"
 import SearchOverlay from "@/components/ui/SearchOverlay"
 
 type NavSlot =
@@ -463,8 +464,12 @@ export default function Navbar() {
                         className="flex gap-3 py-3 group focus-visible:outline-none focus-visible:bg-(--bg-surface) rounded-md"
                         style={{ borderBottom: idx < menuArticles[cat.slug].length - 1 ? "1px solid var(--border-muted)" : "none" }}>
                         {article.cover_image && (
-                          <img src={cloudinaryUrl(article.cover_image, 56, 56)} alt=""
-                            className="w-14 h-14 object-cover rounded-md shrink-0" loading="lazy" width={56} height={56} />
+                          <div className="w-14 rounded-md shrink-0 overflow-hidden"
+                            style={{ ...applyCropStyle(article.cover_crop ?? null).container, aspectRatio: "16/9" }}>
+                            <img src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 112, 63)} alt=""
+                              className="w-full h-full object-cover" style={applyCropStyle(article.cover_crop ?? null).img}
+                              loading="lazy" width={112} height={63} />
+                          </div>
                         )}
                         <div className="flex-1 min-w-0 pt-0.5">
                           <p className="text-sm font-semibold leading-snug line-clamp-2 transition-colors group-hover:text-(--accent)"

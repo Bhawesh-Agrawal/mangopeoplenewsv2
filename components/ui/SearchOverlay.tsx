@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation"
 import { Search, X, TrendingUp, ArrowRight } from "lucide-react"
 import { getArticles } from "@/lib/api/articles"
 import type { Article } from "@/lib/types"
-import { cloudinaryUrl, timeAgo } from "@/lib/utils"
+import { cloudinaryCropUrl, timeAgo } from "@/lib/utils"
+import { applyCropStyle } from "@/lib/crop"
 
 function useDebounce<T>(value: T, delay: number): T {
   const [dv, setDv] = useState(value)
@@ -257,9 +258,12 @@ function Results({
       <SectionLabel>Results</SectionLabel>
       {results.map(article => (
         <button key={article.id} type="button" onClick={() => onArticleClick(article.slug)} className="w-full flex items-start gap-3 px-3 py-3 rounded-xl text-left transition-colors hover:bg-[var(--bg-subtle)]">
-          <div className="flex-shrink-0 rounded-lg overflow-hidden" style={{ width: "56px", height: "44px", background: "var(--bg-subtle)" }}>
+          <div className="flex-shrink-0 rounded-lg overflow-hidden"
+            style={{ ...applyCropStyle(article.cover_crop ?? null).container, width: "56px", aspectRatio: "16/9", background: "var(--bg-subtle)" }}>
             {article.cover_image && (
-              <img src={cloudinaryUrl(article.cover_image, 56, 44)} alt="" className="w-full h-full object-cover" width={56} height={44} />
+              <img src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 112, 63)} alt=""
+                className="w-full h-full object-cover" style={applyCropStyle(article.cover_crop ?? null).img}
+                width={112} height={63} />
             )}
           </div>
           <div className="flex-1 min-w-0">

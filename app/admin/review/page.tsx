@@ -7,7 +7,8 @@ import {
   User, Tag, BookOpen,
 } from "lucide-react"
 import { getReviewQueue, reviewAction } from "@/lib/api/articles"
-import { cloudinaryUrl } from "@/lib/utils"
+import { cloudinaryCropUrl } from "@/lib/utils"
+import { applyCropStyle } from "@/lib/crop"
 import type { ApiResponse, ReviewArticle } from "@/lib/types"
 
 type ActionState = "idle" | "loading" | "done" | "error"
@@ -66,7 +67,12 @@ function ArticleReviewCard({ article, onAction, }: {
             </div>
           </div>
           {article.cover_image && (
-            <img src={cloudinaryUrl(article.cover_image, 80, 64)} alt="" className="w-20 h-16 rounded-xl object-cover flex-shrink-0" width={80} height={64} />
+            <div className="flex-shrink-0 rounded-xl overflow-hidden"
+              style={{ ...applyCropStyle(article.cover_crop ?? null).container, width: "80px", aspectRatio: "16/9" }}>
+              <img src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 160, 90)} alt=""
+                className="w-full h-full object-cover" style={applyCropStyle(article.cover_crop ?? null).img}
+                width={160} height={90} />
+            </div>
           )}
         </div>
         {article.excerpt && <p className="text-sm mt-3 leading-relaxed line-clamp-2" style={{ color: "var(--text-secondary)" }}>{article.excerpt}</p>}

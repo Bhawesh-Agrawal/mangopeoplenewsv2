@@ -27,7 +27,7 @@ import {
 } from "lucide-react"
 
 import { useAuth } from "@/lib/auth/AuthContext"
-import { cloudinaryUrl } from "@/lib/utils"
+
 import CoverImageEditor, { DEFAULT_CROP, type CoverCrop } from "@/components/editor/CoverImageEditor"
 
 interface Category { id: string; name: string; slug: string; color: string }
@@ -283,7 +283,7 @@ function ReviewReadOnlyView({
             style={{ aspectRatio: "16/9" }}
           >
             <img
-              src={cloudinaryUrl(form.cover_image, 1280, 720)}
+              src={form.cover_image}
               alt="Cover"
               width={1280}
               height={720}
@@ -1151,7 +1151,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
                     style={{ aspectRatio: "16 / 9" }}
                   >
                     <img
-                      src={cloudinaryUrl(form.cover_image, 1280, 720)}
+                      src={form.cover_image}
                       alt="Cover preview"
                       width={1280}
                       height={720}

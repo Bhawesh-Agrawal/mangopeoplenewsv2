@@ -14,7 +14,8 @@ import {
   GripVertical, Plus, X, Search, Save, Loader2,
   AlertTriangle, Check, Layout,
 } from "lucide-react"
-import { cloudinaryUrl } from "@/lib/utils"
+import { cloudinaryCropUrl } from "@/lib/utils"
+import { applyCropStyle } from "@/lib/crop"
 import {
   getHeroPins, addHeroPin, reorderHeroPins, removeHeroPin,
   getCategoryPins, addCategoryPin, removeCategoryPin,
@@ -36,9 +37,11 @@ function SortablePinCard({ pin, onRemove }: { pin: HeroPin; onRemove: (id: strin
       <button {...attributes} {...listeners} className="flex-shrink-0 p-0.5 rounded cursor-grab active:cursor-grabbing" style={{ color: "var(--text-muted)" }} aria-label="Drag to reorder">
         <GripVertical size={15} />
       </button>
-      <div className="w-12 h-7 rounded-lg flex-shrink-0 overflow-hidden" style={{ aspectRatio: "16/9" }}>
+      <div className="w-12 h-7 rounded-lg flex-shrink-0 overflow-hidden"
+        style={{ ...applyCropStyle(pin.cover_crop ?? null).container, aspectRatio: "16/9" }}>
         {pin.cover_image ? (
-          <img src={cloudinaryUrl(pin.cover_image, 96, 54)} alt="" className="w-full h-full object-cover" />
+          <img src={cloudinaryCropUrl(pin.cover_image, pin.cover_crop ?? null, 96, 54)} alt=""
+            className="w-full h-full object-cover" style={applyCropStyle(pin.cover_crop ?? null).img} />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-[9px] font-bold" style={{ background: "var(--bg-subtle)", color: "var(--text-muted)" }}>No img</div>
         )}
@@ -102,9 +105,11 @@ function SearchModal({ open, onClose, onSelect }: {
           {results.map(article => (
             <button key={article.id} onClick={() => onSelect(article)}
               className="flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-xl transition-colors hover:bg-[var(--bg-subtle)]" style={{ border: "1px solid var(--border)" }}>
-              <div className="w-14 h-8 rounded flex-shrink-0 overflow-hidden" style={{ aspectRatio: "16/9" }}>
+              <div className="w-14 h-8 rounded flex-shrink-0 overflow-hidden"
+                style={{ ...applyCropStyle(article.cover_crop ?? null).container, aspectRatio: "16/9" }}>
                 {article.cover_image ? (
-                  <img src={cloudinaryUrl(article.cover_image, 112, 63)} alt="" className="w-full h-full object-cover" />
+                  <img src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 112, 63)} alt=""
+                    className="w-full h-full object-cover" style={applyCropStyle(article.cover_crop ?? null).img} />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-[8px] font-bold" style={{ background: "var(--bg-subtle)", color: "var(--text-muted)" }}>No img</div>
                 )}

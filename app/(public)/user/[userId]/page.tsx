@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import { apiFetch } from "@/lib/api/server"
 import type { Article } from "@/lib/types"
@@ -23,12 +24,28 @@ interface UserProfile {
   role: string
 }
 
+async function getProfileData(userId: string) {
+  const res = await apiFetch<UserProfile>(`/home/profiles/${userId}`, { revalidate })
+  return res.success && res.data ? res.data : null
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { userId } = await params
+  const profile = await getProfileData(userId)
+  if (!profile) return { title: "Profile Not Found" }
+
+  const roleLabel = profile.role === "author" ? "Author" : profile.role === "editor" ? "Editor" : "Writer"
+
+  return {
+    title: `${profile.full_name} — ${roleLabel}`,
+    description: profile.bio || `${profile.full_name} is a ${roleLabel.toLowerCase()} at Mango People News.`,
+  }
+}
+
 export default async function UserProfilePage({ params }: PageProps) {
   const { userId } = await params
 
-  // Fetch author profile details
-  const profileRes = await apiFetch<UserProfile>(`/home/profiles/${userId}`, { revalidate })
-  const profile = profileRes.success && profileRes.data ? profileRes.data : null
+  const profile = await getProfileData(userId)
 
   if (!profile) {
     return (

@@ -7,7 +7,8 @@ import { Search, X, Clock, Eye, SlidersHorizontal } from "lucide-react"
 import { getArticles } from "@/lib/api/articles"
 import { getCategories } from "@/lib/api/categories"
 import type { Article, Category } from "@/lib/types"
-import { cloudinaryUrl, timeAgo, formatCount } from "@/lib/utils"
+import { cloudinaryCropUrl, timeAgo, formatCount } from "@/lib/utils"
+import { applyCropStyle } from "@/lib/crop"
 
 const LIMIT = 12
 
@@ -28,15 +29,19 @@ function LoadingSpinner({ size = 18 }: { size?: number }) {
 }
 
 function ArticleCard({ article }: { article: Article }) {
+  const styles = applyCropStyle(article.cover_crop ?? null)
+  const crop = article.cover_crop ?? null
+  const hasCropZoom = (crop?.zoom ?? 1) > 1
   return (
     <Link href={`/article/${article.slug}`}
       className="group flex flex-col rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5"
       style={{ background: "var(--bg-surface)", border: "1px solid var(--border)", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
       {article.cover_image ? (
-        <div className="overflow-hidden flex-shrink-0" style={{ aspectRatio: "16/9" }}>
-          <img src={cloudinaryUrl(article.cover_image, 1280, 720)} alt={article.title}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-            width={1280} height={720} />
+        <div className="overflow-hidden flex-shrink-0"
+          style={{ ...styles.container, aspectRatio: "16/9" }}>
+          <img src={cloudinaryCropUrl(article.cover_image, crop, 1280, 720)} alt={article.title}
+            className={`w-full h-full object-cover transition-transform duration-300 ${hasCropZoom ? '' : 'group-hover:scale-[1.03]'}`}
+            width={1280} height={720} style={styles.img} />
         </div>
       ) : (
         <div className="flex-shrink-0 flex items-center justify-center"

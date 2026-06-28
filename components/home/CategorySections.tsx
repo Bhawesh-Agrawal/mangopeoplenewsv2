@@ -2,21 +2,23 @@
 
 import Link from "next/link"
 import { ArrowRight, Clock, Eye } from "lucide-react"
-import { cloudinaryUrl, cloudinarySrcSet, timeAgo, formatCount } from "@/lib/utils"
+import { cloudinaryCropUrl, cloudinaryCropSrcSet, cloudinaryUrl, timeAgo, formatCount } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import type { Article, Category, Quote } from "@/lib/types"
 import MarketTicker from "@/components/ui/MarketTicker"
 
 function ArticleCover({ article, className = "" }: { article: Article; className?: string }) {
   const styles = applyCropStyle(article.cover_crop ?? null)
+  const crop = article.cover_crop ?? null
+  const hasCropZoom = (crop?.zoom ?? 1) > 1
   return (
     <div className={`w-full rounded-lg overflow-hidden ${className}`}
       style={{ ...styles.container, aspectRatio: "16 / 9" }}>
-      <img src={cloudinaryUrl(article.cover_image!, 720, 405)}
-        srcSet={cloudinarySrcSet(article.cover_image!, 720, 405)}
+      <img src={cloudinaryCropUrl(article.cover_image!, crop, 720, 405)}
+        srcSet={cloudinaryCropSrcSet(article.cover_image!, crop, 720, 405)}
         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 400px"
         alt={article.title}
-        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+        className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
         loading="lazy" width={720} height={405}
         style={styles.img} draggable={false} />
     </div>
@@ -139,7 +141,7 @@ function SmallStackCard({ article }: { article: Article }) {
       style={{ borderBottom: "1px solid var(--border-muted)" }}>
       {article.cover_image && (
         <div className="flex-shrink-0 rounded-lg overflow-hidden" style={{ width: "120px", aspectRatio: "16 / 9" }}>
-          <img src={cloudinaryUrl(article.cover_image, 240, 135)} alt={article.title}
+          <img src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 240, 135)} alt={article.title}
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
             loading="lazy" draggable={false} />
         </div>
