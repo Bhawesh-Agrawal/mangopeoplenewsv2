@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ChevronRight, Clock, Eye } from "lucide-react"
 import { apiFetch } from "@/lib/api/server"
+import { getSiteUrl } from "@/lib/api/auth-helpers"
 import type { Article } from "@/lib/types"
 import { cloudinaryCropUrl, cloudinaryCropSrcSet, cloudinaryUrl, timeAgo, formatCount, formatDate } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
@@ -25,8 +26,6 @@ async function getRelatedData(articleId: string) {
   return res.data || []
 }
 
-const SITE_URL = "https://www.mangopeoplenews.com"
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
   const article = await getArticleData(slug)
@@ -34,9 +33,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: "Article Not Found" }
   }
 
+  const siteUrl = getSiteUrl()
   const title = article.meta_title || article.title
   const desc = article.meta_description || article.excerpt || ""
-  const image = article.cover_image ? cloudinaryUrl(article.cover_image, 1200, 630) : `${SITE_URL}/logo.png`
+  const image = article.cover_image ? cloudinaryUrl(article.cover_image, 1200, 630) : `${siteUrl}/logo.png`
   const keywords = [
     ...(article.tags?.map(t => t.name) ?? []),
     article.category_name,
@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: {
       title,
       description: desc,
-      url: `${SITE_URL}/article/${slug}`,
+      url: `${siteUrl}/article/${slug}`,
       type: "article",
       publishedTime: article.published_at,
       modifiedTime: article.updated_at,
@@ -92,6 +92,8 @@ export default async function ArticlePage({ params }: PageProps) {
     .filter((a) => a.slug !== slug)
     .slice(0, 8)
 
+  const siteUrl = getSiteUrl()
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
@@ -103,14 +105,14 @@ export default async function ArticlePage({ params }: PageProps) {
     "author": [{
       "@type": "Person",
       "name": article.author_name,
-      "url": `${SITE_URL}/user/${article.author_id}`,
+      "url": `${siteUrl}/user/${article.author_id}`,
     }],
     "publisher": {
       "@type": "NewsMediaOrganization",
       "name": "Mango People News",
       "logo": {
         "@type": "ImageObject",
-        "url": `${SITE_URL}/logo.png`,
+        "url": `${siteUrl}/logo.png`,
       },
     },
   }
@@ -119,8 +121,8 @@ export default async function ArticlePage({ params }: PageProps) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Home", "item": SITE_URL },
-      { "@type": "ListItem", "position": 2, "name": article.category_name, "item": `${SITE_URL}/category/${article.category_slug}` },
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": siteUrl },
+      { "@type": "ListItem", "position": 2, "name": article.category_name, "item": `${siteUrl}/category/${article.category_slug}` },
       { "@type": "ListItem", "position": 3, "name": article.title },
     ],
   }

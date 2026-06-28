@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server"
-import { getBackendUrl } from "@/lib/api/auth-helpers"
+import { getBackendUrl, getSiteUrl } from "@/lib/api/auth-helpers"
 
-const SITE_URL = "https://www.mangopeoplenews.com"
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000
 
 interface BackendArticle {
@@ -41,6 +40,7 @@ function xmlResponse(body: string): NextResponse {
 export async function GET() {
   try {
     const baseUrl = getBackendUrl()
+    const siteUrl = getSiteUrl()
     const res = await fetch(
       `${baseUrl}/articles?limit=1000&sort=-published_at&status=published`,
       {
@@ -76,7 +76,7 @@ export async function GET() {
         const lastMod = formatDate(a.updated_at || a.published_at)
         const keywords = `${escapeXml(a.author_name)}, ${escapeXml(a.category_name)}`
         return `  <url>
-    <loc>${SITE_URL}/article/${escapeXml(a.slug)}</loc>
+    <loc>${siteUrl}/article/${escapeXml(a.slug)}</loc>
     <lastmod>${lastMod}</lastmod>
     <news:news>
       <news:publication>

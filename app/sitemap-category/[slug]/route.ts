@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server"
-import { getBackendUrl } from "@/lib/api/auth-helpers"
-
-const SITE_URL = "https://www.mangopeoplenews.com"
+import { getBackendUrl, getSiteUrl } from "@/lib/api/auth-helpers"
 
 interface BackendArticle {
   slug: string
@@ -53,18 +51,19 @@ function xmlResponse(body: string): NextResponse {
 
 async function buildStaticSitemap(): Promise<string> {
   const now = new Date().toISOString()
+  const siteUrl = getSiteUrl()
 
   const staticPages = [
-    { loc: SITE_URL, priority: "1.0", changefreq: "daily" },
-    { loc: `${SITE_URL}/articles`, priority: "0.9", changefreq: "daily" },
-    { loc: `${SITE_URL}/trending`, priority: "0.9", changefreq: "daily" },
-    { loc: `${SITE_URL}/newsletter`, priority: "0.8", changefreq: "weekly" },
-    { loc: `${SITE_URL}/about`, priority: "0.6", changefreq: "monthly" },
-    { loc: `${SITE_URL}/contact`, priority: "0.6", changefreq: "monthly" },
-    { loc: `${SITE_URL}/team`, priority: "0.6", changefreq: "monthly" },
-    { loc: `${SITE_URL}/privacy`, priority: "0.4", changefreq: "monthly" },
-    { loc: `${SITE_URL}/terms`, priority: "0.4", changefreq: "monthly" },
-    { loc: `${SITE_URL}/disclaimer`, priority: "0.4", changefreq: "monthly" },
+    { loc: siteUrl, priority: "1.0", changefreq: "daily" },
+    { loc: `${siteUrl}/articles`, priority: "0.9", changefreq: "daily" },
+    { loc: `${siteUrl}/trending`, priority: "0.9", changefreq: "daily" },
+    { loc: `${siteUrl}/newsletter`, priority: "0.8", changefreq: "weekly" },
+    { loc: `${siteUrl}/about`, priority: "0.6", changefreq: "monthly" },
+    { loc: `${siteUrl}/contact`, priority: "0.6", changefreq: "monthly" },
+    { loc: `${siteUrl}/team`, priority: "0.6", changefreq: "monthly" },
+    { loc: `${siteUrl}/privacy`, priority: "0.4", changefreq: "monthly" },
+    { loc: `${siteUrl}/terms`, priority: "0.4", changefreq: "monthly" },
+    { loc: `${siteUrl}/disclaimer`, priority: "0.4", changefreq: "monthly" },
   ]
 
   try {
@@ -80,7 +79,7 @@ async function buildStaticSitemap(): Promise<string> {
         const active = categories.filter(c => c.is_active !== false)
         for (const cat of active) {
           staticPages.push({
-            loc: `${SITE_URL}/category/${cat.slug}`,
+            loc: `${siteUrl}/category/${cat.slug}`,
             priority: "0.7",
             changefreq: "daily",
           })
@@ -108,6 +107,7 @@ async function buildStaticSitemap(): Promise<string> {
 async function buildAuthorsSitemap(): Promise<string> {
   try {
     const baseUrl = getBackendUrl()
+    const siteUrl = getSiteUrl()
     const res = await fetch(`${baseUrl}/articles?limit=1000&sort=-published_at`, {
       headers: { "Content-Type": "application/json" },
       cache: "no-store",
@@ -124,7 +124,7 @@ async function buildAuthorsSitemap(): Promise<string> {
     const urls = uniqueAuthorIds
       .map(
         id => `  <url>
-    <loc>${SITE_URL}/user/${escapeXml(id)}</loc>
+    <loc>${siteUrl}/user/${escapeXml(id)}</loc>
     <lastmod>${now}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
@@ -141,6 +141,7 @@ async function buildAuthorsSitemap(): Promise<string> {
 async function buildCategorySitemap(slug: string): Promise<string> {
   try {
     const baseUrl = getBackendUrl()
+    const siteUrl = getSiteUrl()
     const res = await fetch(
       `${baseUrl}/articles?category=${encodeURIComponent(slug)}&limit=1000&sort=-published_at`,
       {
@@ -158,7 +159,7 @@ async function buildCategorySitemap(slug: string): Promise<string> {
       .map(a => {
         const lastMod = formatDate(a.updated_at || a.published_at)
         return `  <url>
-    <loc>${SITE_URL}/article/${escapeXml(a.slug)}</loc>
+    <loc>${siteUrl}/article/${escapeXml(a.slug)}</loc>
     <lastmod>${lastMod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

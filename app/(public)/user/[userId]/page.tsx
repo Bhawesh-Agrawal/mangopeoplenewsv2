@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { apiFetch } from "@/lib/api/server"
+import { getSiteUrl } from "@/lib/api/auth-helpers"
 import type { Article } from "@/lib/types"
 import UserClient from "@/components/user/UserClient"
 
@@ -88,7 +89,7 @@ export default async function UserProfilePage({ params }: PageProps) {
       profile.instagram_profile,
       profile.linkedin_profile
     ].filter(Boolean),
-    "url": `https://www.mangopeoplenews.com/user/${profile.id}`
+    "url": `${getSiteUrl()}/user/${profile.id}`
   }
 
   return (

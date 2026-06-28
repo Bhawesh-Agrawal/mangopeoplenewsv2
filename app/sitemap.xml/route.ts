@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server"
-import { getBackendUrl } from "@/lib/api/auth-helpers"
-
-const SITE_URL = "https://www.mangopeoplenews.com"
+import { getBackendUrl, getSiteUrl } from "@/lib/api/auth-helpers"
 
 interface BackendCategory {
   slug: string
@@ -19,11 +17,12 @@ function escapeXml(str: string): string {
 
 export async function GET() {
   const now = new Date().toISOString()
+  const siteUrl = getSiteUrl()
 
   const entries: { loc: string; lastmod: string }[] = [
-    { loc: `${SITE_URL}/sitemap-static.xml`, lastmod: now },
-    { loc: `${SITE_URL}/sitemap-authors.xml`, lastmod: now },
-    { loc: `${SITE_URL}/sitemap-google-news.xml`, lastmod: now },
+    { loc: `${siteUrl}/sitemap-static.xml`, lastmod: now },
+    { loc: `${siteUrl}/sitemap-authors.xml`, lastmod: now },
+    { loc: `${siteUrl}/sitemap-google-news.xml`, lastmod: now },
   ]
 
   try {
@@ -39,7 +38,7 @@ export async function GET() {
         const active = categories.filter(c => c.is_active !== false)
         for (const cat of active) {
           entries.push({
-            loc: `${SITE_URL}/sitemap-${cat.slug}.xml`,
+            loc: `${siteUrl}/sitemap-${cat.slug}.xml`,
             lastmod: now,
           })
         }

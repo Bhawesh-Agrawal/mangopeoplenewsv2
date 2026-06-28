@@ -20,6 +20,10 @@ export function getBackendUrl(): string {
   return url
 }
 
+export function getSiteUrl(): string {
+  return process.env.SITE_URL || "https://www.mangopeoplenews.com"
+}
+
 export function extractRefreshToken(backendRes: Response): string | undefined {
   const setCookie = backendRes.headers.get("set-cookie")
   if (!setCookie) return undefined

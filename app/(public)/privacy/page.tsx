@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { getSiteUrl } from "@/lib/api/auth-helpers"
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
 }
 
 export default function PrivacyPage() {
+  const siteUrl = getSiteUrl()
   return (
     <div style={{ background: "var(--bg)" }} className="py-12 md:py-16">
       <div className="page-container max-w-4xl">
@@ -28,7 +30,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="font-bold text-2xl mb-4" style={{ color: "var(--text-primary)" }}>1. Introduction</h2>
             <p className="leading-relaxed">
-              Welcome to Mango People News (&quot;Company,&quot; &quot;we,&quot; &quot;our,&quot; or &quot;us&quot;). We are committed to protecting your privacy and ensuring transparency about how we collect, use, disclose, and safeguard your information when you visit our website at <strong>mangopeoplenews.com</strong> and use our services.
+              Welcome to Mango People News (&quot;Company,&quot; &quot;we,&quot; &quot;our,&quot; or &quot;us&quot;). We are committed to protecting your privacy and ensuring transparency about how we collect, use, disclose, and safeguard your information when you visit our website at <strong>{siteUrl.replace(/^https?:\/\//, "")}</strong> and use our services.
             </p>
             <p className="leading-relaxed mt-3">
               Please read this Privacy Policy carefully. If you do not agree with our policies and practices, please do not use our Site. By accessing and using Mango People News, you acknowledge that you have read, understood, and agree to be bound by all the provisions of this Privacy Policy.
@@ -195,7 +197,7 @@ export default function PrivacyPage() {
             <p className="leading-relaxed">If you have questions about this Privacy Policy, please contact us at:</p>
             <div className="mt-4 p-4 rounded-lg" style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
               <p className="mb-2"><strong>Email:</strong> <a href="mailto:mangopeoplenews2026@gmail.com" style={{ color: "var(--accent)" }}>mangopeoplenews2026@gmail.com</a></p>
-              <p className="mb-2"><strong>Website:</strong> <a href="https://mangopeoplenews.com" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)" }}>mangopeoplenews.com</a></p>
+              <p className="mb-2"><strong>Website:</strong> <a href={siteUrl} target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)" }}>{siteUrl.replace(/^https?:\/\//, "")}</a></p>
             </div>
           </section>
 

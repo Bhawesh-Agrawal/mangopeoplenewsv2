@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { apiFetch } from "@/lib/api/server"
+import { getSiteUrl } from "@/lib/api/auth-helpers"
 import type { Category } from "@/lib/types"
 
 export async function generateMetadata(
@@ -21,7 +22,7 @@ export async function generateMetadata(
       openGraph: {
         title: `${name} News — Mango People News`,
         description,
-        url: `https://www.mangopeoplenews.com/category/${slug}`,
+        url: `${getSiteUrl()}/category/${slug}`,
       },
       twitter: {
         card: "summary_large_image",

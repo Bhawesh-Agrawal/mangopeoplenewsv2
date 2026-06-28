@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { getSiteUrl } from "@/lib/api/auth-helpers"
 
 export const metadata: Metadata = {
   title: "Disclaimer",
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
 }
 
 export default function DisclaimerPage() {
+  const siteUrl = getSiteUrl()
   return (
     <div style={{ background: "var(--bg)" }} className="py-12 md:py-16">
       <div className="page-container max-w-4xl">
@@ -123,7 +125,7 @@ export default function DisclaimerPage() {
             <p className="leading-relaxed">If you have questions about this Disclaimer, please contact us at:</p>
             <div className="mt-4 p-4 rounded-lg" style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
               <p className="mb-2"><strong>Email:</strong> <a href="mailto:mangopeoplenews2026@gmail.com" style={{ color: "var(--accent)" }}>mangopeoplenews2026@gmail.com</a></p>
-              <p className="mb-2"><strong>Website:</strong> <a href="https://mangopeoplenews.com" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)" }}>mangopeoplenews.com</a></p>
+              <p className="mb-2"><strong>Website:</strong> <a href={siteUrl} target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)" }}>{siteUrl.replace(/^https?:\/\//, "")}</a></p>
             </div>
           </section>
 

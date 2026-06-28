@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { apiFetch } from "@/lib/api/server"
+import { getSiteUrl } from "@/lib/api/auth-helpers"
 
 interface ProfileData {
   id: string
@@ -28,7 +29,7 @@ export async function generateMetadata(
       openGraph: {
         title: `${name} — Mango People News`,
         description,
-        url: `https://www.mangopeoplenews.com/user/${userId}`,
+        url: `${getSiteUrl()}/user/${userId}`,
         images: [{ url: ogImage, width: 400, height: 400 }],
       },
       twitter: {

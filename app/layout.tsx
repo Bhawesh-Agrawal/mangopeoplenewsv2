@@ -7,6 +7,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next"
 import { ThemeProvider } from "@/lib/theme/ThemeProvider"
 import { AuthProvider } from "@/lib/auth/AuthContext"
 import { CategoriesProvider } from "@/lib/categories/CategoriesProvider"
+import { getSiteUrl } from "@/lib/api/auth-helpers"
 import GAPageview from "@/components/ui/GAPageview"
 import "./globals.css"
 
@@ -29,6 +30,8 @@ const faustina = Faustina({
   style: ["italic", "normal"],
 })
 
+const siteUrl = getSiteUrl()
+
 export const metadata: Metadata = {
   title: {
     default: "Mango People News — News for Every Indian",
@@ -38,7 +41,7 @@ export const metadata: Metadata = {
     "India's financial and business news platform. Markets, economy, policy and more. News for Every Indian.",
   keywords:
     "India news, financial news, business news, markets, economy, stock market, Indian economy",
-  metadataBase: new URL("https://www.mangopeoplenews.com"),
+  metadataBase: new URL(siteUrl),
   icons: {
     icon: "/logo.png",
     apple: "/logo.png",
@@ -49,7 +52,7 @@ export const metadata: Metadata = {
     title: "Mango People News — News for Every Indian",
     description:
       "India's financial and business news platform. Markets, economy, policy and more. News for Every Indian.",
-    url: "https://www.mangopeoplenews.com",
+    url: siteUrl,
     locale: "en_IN",
     images: [
       {
@@ -113,8 +116,8 @@ export default async function RootLayout({
             "@type": "NewsMediaOrganization",
             name: "Mango People News",
             alternateName: "MPN",
-            url: "https://www.mangopeoplenews.com",
-            logo: { "@type": "ImageObject", url: "https://www.mangopeoplenews.com/logo.png" },
+            url: siteUrl,
+            logo: { "@type": "ImageObject", url: `${siteUrl}/logo.png` },
             sameAs: [
               "https://www.instagram.com/mangopeoplenews/",
               "https://x.com/MangoPeopleNews",
@@ -128,10 +131,10 @@ export default async function RootLayout({
             "@context": "https://schema.org",
             "@type": "WebSite",
             name: "Mango People News",
-            url: "https://www.mangopeoplenews.com",
+            url: siteUrl,
             potentialAction: {
               "@type": "SearchAction",
-              target: { "@type": "EntryPoint", urlTemplate: "https://www.mangopeoplenews.com/search?q={search_term_string}" },
+              target: { "@type": "EntryPoint", urlTemplate: `${siteUrl}/search?q={search_term_string}` },
               "query-input": "required name=search_term_string",
             },
           }),
