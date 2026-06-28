@@ -75,6 +75,12 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  alternates: {
+    canonical: '/',
+  },
+  other: {
+    'publisher': 'Mango People News',
+  },
 }
 
 const themeInitScript = `

@@ -29,6 +29,9 @@ export async function generateMetadata(
         title: `${name} News — Mango People News`,
         description,
       },
+      alternates: {
+        canonical: `/category/${slug}`,
+      },
     }
   } catch {
     return { title: "Category Not Found" }

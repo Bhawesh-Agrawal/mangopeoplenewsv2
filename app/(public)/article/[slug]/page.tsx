@@ -64,6 +64,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: desc,
       images: [image],
     },
+    alternates: {
+      canonical: `/article/${slug}`,
+    },
+    other: {
+      'publisher': 'Mango People News',
+    },
   }
 }
 

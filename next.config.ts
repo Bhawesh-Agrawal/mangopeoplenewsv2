@@ -30,6 +30,12 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/((?!admin|account|saved|login|register|forgot-password|reset-password|verify-email|magic-verify|search).*)",
+        headers: [
+          { key: "X-Robots-Tag", value: "index, follow, max-image-preview:large, max-snippet:-1" },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },

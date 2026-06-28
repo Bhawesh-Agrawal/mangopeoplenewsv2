@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   title: "Mango People News — News for Every Indian",
   description:
     "India's financial and business news platform. Markets, economy, policy and more — daily coverage for every Indian.",
+  alternates: {
+    canonical: '/',
+  },
 }
 
 async function getHomeData() {

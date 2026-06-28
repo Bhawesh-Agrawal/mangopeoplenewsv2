@@ -49,6 +49,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: `${profile.full_name} — ${roleLabel}`,
     description: profile.bio || `${profile.full_name} is a ${roleLabel.toLowerCase()} at Mango People News.`,
+    alternates: {
+      canonical: `/user/${userId}`,
+    },
   }
 }
 

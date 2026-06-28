@@ -39,6 +39,9 @@ export async function generateMetadata(
         images: [ogImage],
       },
       robots: { index: true, follow: true },
+      alternates: {
+        canonical: `/user/${userId}`,
+      },
     }
   } catch {
     return { title: "Author Not Found" }

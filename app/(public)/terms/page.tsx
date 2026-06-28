@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   description:
     "Terms of use for Mango People News. Read about content usage, user accounts, licensing, and governing law.",
   robots: { index: false },
+  alternates: {
+    canonical: '/terms',
+  },
 }
 
 export default function TermsPage() {

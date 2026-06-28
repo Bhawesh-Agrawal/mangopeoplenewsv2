@@ -6,7 +6,7 @@
 - **Prod:** `BACKEND_API_URL=https://api.mangopeoplenews.com/api/v1`
 
 ## Goal
-Phase 4 (testing + E2E) is mostly complete — **149 tests (8 files)** all passing with Vitest + jsdom, Playwright E2E configured for Chromium with dev server auto-start. Phase 3 (Vite → Next.js port) is fully done.
+Phase 4 (testing + E2E) is mostly complete — **170 tests (9 files)** all passing with Vitest + jsdom, Playwright E2E configured for Chromium with dev server auto-start. Phase 3 (Vite → Next.js port) is fully done.
 
 ## Architecture
 
@@ -61,7 +61,7 @@ Phase 4 (testing + E2E) is mostly complete — **149 tests (8 files)** all passi
 - Reads `mpn_theme` cookie or `prefers-color-scheme`, sets `dark` class on `<html>` before hydration
 
 ## Tests
-- **149 tests** across 8 files — all passing with Vitest + jsdom
+- **170 tests** across 9 files — all passing with Vitest + jsdom
 - `__tests__/utils.test.ts` (21) — core utilities
 - `__tests__/apiCache.test.ts` (14) — cache key generation, TTL, eviction
 - `__tests__/auth-helpers.test.ts` (18) — cookie parsing, token refresh helpers

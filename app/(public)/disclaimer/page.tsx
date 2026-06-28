@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   description:
     "All content on Mango People News is for informational purposes only. No investment, financial, legal, or tax advice.",
   robots: { index: false },
+  alternates: {
+    canonical: '/disclaimer',
+  },
 }
 
 export default function DisclaimerPage() {

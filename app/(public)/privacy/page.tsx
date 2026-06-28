@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   description:
     "How Mango People News collects, uses, and protects your personal data. GDPR and CCPA compliant. We do not sell your data.",
   robots: { index: false },
+  alternates: {
+    canonical: '/privacy',
+  },
 }
 
 export default function PrivacyPage() {

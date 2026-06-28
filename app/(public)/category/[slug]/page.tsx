@@ -25,6 +25,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: `${category.name} News`,
     description: category.description || `Latest ${category.name} news, analysis, and updates on Mango People News.`,
+    alternates: {
+      canonical: `/category/${slug}`,
+    },
   }
 }
 

@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   title: "Our Team",
   description:
     "Meet the team behind Mango People News — students building India's clearest business and financial news platform.",
+  alternates: {
+    canonical: '/team',
+  },
 }
 
 const team = [
