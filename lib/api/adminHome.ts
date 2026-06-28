@@ -94,6 +94,13 @@ export function removeCategoryPin(pinId: string) {
   return apiFetch(`/admin/home/category-pins/${pinId}`, { method: "DELETE" })
 }
 
+export function reorderCategories(categories: { id: string; sort_order: number }[]) {
+  return apiFetch("/admin/home/category-order", {
+    method: "PUT",
+    body: JSON.stringify({ categories }),
+  })
+}
+
 export function searchArticles(q: string) {
   return apiFetch(`/admin/articles/search?q=${encodeURIComponent(q)}`) as Promise<{
     success: boolean
