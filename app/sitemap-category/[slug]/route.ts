@@ -112,17 +112,12 @@ async function buildAuthorsSitemap(): Promise<string> {
       headers: { "Content-Type": "application/json" },
       cache: "no-store",
     })
-    if (!res.ok) {
-      console.error(`[sitemap-authors] Backend returned ${res.status}`)
-      return emptyXml()
-    }
+    if (!res.ok) return emptyXml()
     const json = await res.json()
     const articles: BackendArticle[] = json.data ?? json ?? []
-    console.log(`[sitemap-authors] Got ${articles.length} articles, first author_id:`, articles[0]?.author_id)
     if (!Array.isArray(articles)) return emptyXml()
 
     const uniqueAuthorIds = [...new Set(articles.map(a => a.author_id).filter(Boolean))]
-    console.log(`[sitemap-authors] Unique author IDs:`, uniqueAuthorIds)
     if (uniqueAuthorIds.length === 0) return emptyXml()
 
     const now = new Date().toISOString()
