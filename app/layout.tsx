@@ -42,6 +42,10 @@ export const metadata: Metadata = {
   keywords:
     "India news, financial news, business news, markets, economy, stock market, Indian economy",
   metadataBase: new URL(siteUrl),
+  icons: {
+    icon: "/logo.png",
+    apple: "/logo.png",
+  },
   openGraph: {
     type: "website",
     siteName: "Mango People News",
