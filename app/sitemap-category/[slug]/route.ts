@@ -71,7 +71,7 @@ async function buildStaticSitemap(): Promise<string> {
     const baseUrl = getBackendUrl()
     const res = await fetch(`${baseUrl}/categories`, {
       headers: { "Content-Type": "application/json" },
-      next: { revalidate: 3600 },
+      cache: "no-store",
     })
     if (res.ok) {
       const json = await res.json()
@@ -110,14 +110,19 @@ async function buildAuthorsSitemap(): Promise<string> {
     const baseUrl = getBackendUrl()
     const res = await fetch(`${baseUrl}/articles?limit=1000&sort=-published_at`, {
       headers: { "Content-Type": "application/json" },
-      next: { revalidate: 3600 },
+      cache: "no-store",
     })
-    if (!res.ok) return emptyXml()
+    if (!res.ok) {
+      console.error(`[sitemap-authors] Backend returned ${res.status}`)
+      return emptyXml()
+    }
     const json = await res.json()
     const articles: BackendArticle[] = json.data ?? json ?? []
+    console.log(`[sitemap-authors] Got ${articles.length} articles, first author_id:`, articles[0]?.author_id)
     if (!Array.isArray(articles)) return emptyXml()
 
     const uniqueAuthorIds = [...new Set(articles.map(a => a.author_id).filter(Boolean))]
+    console.log(`[sitemap-authors] Unique author IDs:`, uniqueAuthorIds)
     if (uniqueAuthorIds.length === 0) return emptyXml()
 
     const now = new Date().toISOString()
@@ -145,7 +150,7 @@ async function buildCategorySitemap(slug: string): Promise<string> {
       `${baseUrl}/articles?category=${encodeURIComponent(slug)}&limit=1000&sort=-published_at`,
       {
         headers: { "Content-Type": "application/json" },
-        next: { revalidate: 3600 },
+        cache: "no-store",
       },
     )
     if (!res.ok) return emptyXml()
