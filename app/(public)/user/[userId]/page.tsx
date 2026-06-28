@@ -25,6 +25,15 @@ interface UserProfile {
   role: string
 }
 
+interface Pagination {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+  hasNextPage: boolean
+  hasPrevPage: boolean
+}
+
 async function getProfileData(userId: string) {
   const res = await apiFetch<UserProfile>(`/home/profiles/${userId}`, { revalidate })
   return res.success && res.data ? res.data : null
@@ -67,9 +76,14 @@ export default async function UserProfilePage({ params }: PageProps) {
     )
   }
 
-  // Fetch author's written articles
-  const articlesRes = await apiFetch<Article[]>(`/home/profiles/${userId}/articles`, { revalidate })
-  const articles = articlesRes.success && articlesRes.data ? articlesRes.data : []
+  // Fetch author's written articles (paginated)
+  // Backend returns { success, data: Article[], pagination } but apiFetch types it as ApiResponse
+  const rawRes = await apiFetch<Article[]>(
+    `/home/profiles/${userId}/articles?page=1&limit=20`,
+    { revalidate }
+  )
+  const articles = rawRes.data ?? []
+  const pagination: Pagination = (rawRes as any).pagination ?? { page: 1, limit: 20, total: 0, totalPages: 0, hasNextPage: false, hasPrevPage: false }
 
   const joinedDate = new Date(profile.created_at).toLocaleDateString("en-IN", {
     year: "numeric",
@@ -101,6 +115,7 @@ export default async function UserProfilePage({ params }: PageProps) {
       <UserClient
         profile={profile}
         articles={articles}
+        pagination={pagination}
         joinedDate={joinedDate}
       />
     </>
