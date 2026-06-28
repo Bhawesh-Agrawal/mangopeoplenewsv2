@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
+        source: "/sitemap-google-news.xml",
+        destination: "/sitemap-google-news",
+      },
+      {
         source: "/sitemap-:slug.xml",
         destination: "/sitemap-category/:slug",
       },

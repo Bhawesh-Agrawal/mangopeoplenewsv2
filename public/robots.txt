@@ -18,6 +18,7 @@ Disallow: /search
 
 # ── Sitemap index (links to all sub-sitemaps) ─────────────────────
 Sitemap: https://www.mangopeoplenews.com/sitemap.xml
+Sitemap: https://www.mangopeoplenews.com/sitemap-google-news.xml
 Sitemap: https://www.mangopeoplenews.com/sitemap-static.xml
 Sitemap: https://www.mangopeoplenews.com/sitemap-economy.xml
 Sitemap: https://www.mangopeoplenews.com/sitemap-business.xml

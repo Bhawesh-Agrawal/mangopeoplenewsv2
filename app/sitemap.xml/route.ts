@@ -23,6 +23,7 @@ export async function GET() {
   const entries: { loc: string; lastmod: string }[] = [
     { loc: `${SITE_URL}/sitemap-static.xml`, lastmod: now },
     { loc: `${SITE_URL}/sitemap-authors.xml`, lastmod: now },
+    { loc: `${SITE_URL}/sitemap-google-news.xml`, lastmod: now },
   ]
 
   try {
