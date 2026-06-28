@@ -13,6 +13,15 @@ const nextConfig: NextConfig = {
     ]
   },
 
+  async rewrites() {
+    return [
+      {
+        source: "/sitemap-:slug.xml",
+        destination: "/sitemap-category/:slug",
+      },
+    ]
+  },
+
   // Security headers
   async headers() {
     return [
