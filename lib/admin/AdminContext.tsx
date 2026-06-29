@@ -6,6 +6,40 @@ import {
 } from "react"
 import { apiCache, TTL } from "@/lib/apiCache"
 
+export interface ViewsTrendPoint {
+  date: string
+  views: number
+}
+
+export interface TopArticle {
+  id: string
+  title: string
+  slug: string
+  view_count: number
+  like_count: number
+  comment_count: number
+  author_name: string
+  category_name: string
+  published_at: string | null
+}
+
+export interface CategoryStat {
+  name: string
+  slug: string
+  color: string
+  article_count: number
+  total_views: number
+  total_likes: number
+}
+
+export interface ActivityItem {
+  type: "article_published" | "new_user" | "new_comment" | "article_liked"
+  title: string
+  description: string
+  timestamp: string
+  article_id?: string
+}
+
 export interface DashboardStats {
   articles: {
     total: number
@@ -20,10 +54,10 @@ export interface DashboardStats {
     new_this_month: number
   }
   pendingComments: number
-  viewsTrend: any[]
-  topArticles: any[]
-  categoryStats: any[]
-  recentActivity: any[]
+  viewsTrend: ViewsTrendPoint[]
+  topArticles: TopArticle[]
+  categoryStats: CategoryStat[]
+  recentActivity: ActivityItem[]
 }
 
 export interface AdminArticle {
@@ -117,7 +151,7 @@ interface AdminContextValue {
   fetchArticles:   (params?: { page?: number; limit?: number; search?: string; status?: string; category?: string }) => Promise<void>
 
   analyticsCache: Record<string, ArticleAnalytics>
-  fetchAnalytics: (articleId: string) => Promise<ArticleAnalytics | null>
+  fetchAnalytics: (articleId: string, period?: string) => Promise<ArticleAnalytics | null>
 
   users:        AdminUser[]
   usersTotal:   number
@@ -166,6 +200,12 @@ async function apiFetch<T>(input: string, init?: RequestInit): Promise<T> {
   return res.json()
 }
 
+function n(val: unknown): number {
+  if (typeof val === "number") return val
+  if (typeof val === "string" && val !== "") return Number(val)
+  return 0
+}
+
 export function AdminProvider({ children }: { children: ReactNode }) {
   const [stats, setStats] = useState<DashboardStats | null>(null)
   const [statsLoading, setStatsLoading] = useState(false)
@@ -179,7 +219,49 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setStatsError(null)
     try {
       const res: any = await apiFetch("/admin/stats")
-      const data: DashboardStats = res?.data
+      const raw = res?.data
+      const data: DashboardStats = {
+        articles: {
+          total: n(raw?.articles?.total),
+          published: n(raw?.articles?.published),
+          drafts: n(raw?.articles?.drafts),
+          total_views: n(raw?.articles?.total_views),
+          total_likes: n(raw?.articles?.total_likes),
+          total_comments: n(raw?.articles?.total_comments),
+        },
+        users: {
+          total: n(raw?.users?.total),
+          new_this_month: n(raw?.users?.new_this_month),
+        },
+        pendingComments: n(raw?.pendingComments),
+        viewsTrend: (raw?.viewsTrend ?? []).map((d: any) => ({ date: d.date, views: n(d.views) })),
+        topArticles: (raw?.topArticles ?? []).map((a: any) => ({
+          id: a.id,
+          title: a.title,
+          slug: a.slug,
+          view_count: n(a.view_count),
+          like_count: n(a.like_count),
+          comment_count: n(a.comment_count),
+          author_name: a.author_name,
+          category_name: a.category_name,
+          published_at: a.published_at,
+        })),
+        categoryStats: (raw?.categoryStats ?? []).map((c: any) => ({
+          name: c.name,
+          slug: c.slug ?? "",
+          color: c.color ?? "var(--accent)",
+          article_count: n(c.article_count),
+          total_views: n(c.total_views),
+          total_likes: n(c.total_likes),
+        })),
+        recentActivity: (raw?.recentActivity ?? []).map((a: any) => ({
+          type: a.type === "article" ? "article_published" : (a.type ?? "article_published"),
+          title: a.actor ?? "",
+          description: a.description ?? "",
+          timestamp: a.timestamp,
+          article_id: a.article_id,
+        })),
+      }
       setStats(data)
       apiCache.set(key, data, TTL.LIST)
     } catch (err: any) {
@@ -209,11 +291,27 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       if (params.category) qs.set("category", params.category)
       const query = qs.toString()
       const res: any = await apiFetch(`/admin/articles${query ? `?${query}` : ""}`)
+      const rawList: any[] = res?.data ?? []
       const data: Paginated<AdminArticle> = {
-        data: res?.data ?? [],
-        total: res?.total ?? 0,
-        page: res?.page ?? 1,
-        total_pages: res?.total_pages ?? 1,
+        data: rawList.map((a: any) => ({
+          id: a.id,
+          slug: a.slug,
+          title: a.title,
+          status: a.status,
+          author_name: a.author_name,
+          category_name: a.category_name,
+          category_color: a.category_color ?? "var(--accent)",
+          view_count: n(a.view_count),
+          like_count: n(a.like_count),
+          comment_count: n(a.comment_count),
+          published_at: a.published_at,
+          created_at: a.created_at,
+          is_breaking: a.is_breaking,
+          is_featured: a.is_featured,
+        })),
+        total: n(res?.total),
+        page: n(res?.page) || 1,
+        total_pages: n(res?.total_pages) || 1,
       }
       setArticles(data.data)
       setArticlesTotal(data.total)
@@ -227,13 +325,27 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
   const [analyticsCache, setAnalyticsCache] = useState<Record<string, ArticleAnalytics>>({})
 
-  const fetchAnalytics = useCallback(async (articleId: string): Promise<ArticleAnalytics | null> => {
-    const key = `admin:analytics:${articleId}`
+  const fetchAnalytics = useCallback(async (articleId: string, period?: string): Promise<ArticleAnalytics | null> => {
+    const key = `admin:analytics:${articleId}:${period ?? "30"}`
     const cached = apiCache.get<ArticleAnalytics>(key)
     if (cached) { setAnalyticsCache(prev => ({ ...prev, [articleId]: cached })); return cached }
     try {
-      const res: any = await apiFetch(`/admin/analytics/${articleId}`)
-      const data: ArticleAnalytics = res?.data
+      const qs = period ? `?period=${period}` : ""
+      const res: any = await apiFetch(`/admin/analytics/${articleId}${qs}`)
+      const raw = res?.data
+      const totals = raw?.totals ?? {}
+      const data: ArticleAnalytics = {
+        article_id: raw?.article_id ?? articleId,
+        title: raw?.title ?? "",
+        view_count: n(totals.view_count ?? raw?.view_count ?? raw?.views),
+        like_count: n(totals.like_count ?? raw?.like_count),
+        comment_count: n(totals.comment_count ?? raw?.comment_count),
+        views_today: n(raw?.views_today),
+        views_week: n(raw?.views_week),
+        views_month: n(raw?.views_month),
+        top_referrers: (raw?.referrers ?? raw?.top_referrers ?? []).map((r: any) => ({ source: r.source, views: n(r.visits ?? r.views) })),
+        views_by_day: (raw?.viewsPerDay ?? raw?.views_by_day ?? []).map((d: any) => ({ date: d.date, views: n(d.views) })),
+      }
       apiCache.set(key, data, TTL.DETAIL)
       setAnalyticsCache(prev => ({ ...prev, [articleId]: data }))
       return data

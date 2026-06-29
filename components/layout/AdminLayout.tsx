@@ -7,7 +7,7 @@ import {
   LayoutDashboard, FileText, Users, Mail,
   Settings, ChevronLeft, ChevronRight,
   Menu, X, LogOut, Shield, PenSquare,
-  Tag, ExternalLink, ClipboardList, Layout,
+  Tag, ExternalLink, ClipboardList, Layout, BarChart3,
 } from "lucide-react"
 import { useAuth } from "@/lib/auth/AuthContext"
 import { AdminProvider } from "@/lib/admin/AdminContext"
@@ -23,6 +23,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { to: "/admin/dashboard",  icon: LayoutDashboard, label: "Dashboard",     minRole: "editor"      },
+  { to: "/admin/analytics",  icon: BarChart3,       label: "Analytics",     minRole: "editor"      },
   { to: "/admin/articles",   icon: FileText,        label: "Articles",      minRole: "editor"      },
   { to: "/admin/homepage",   icon: Layout,          label: "Homepage",      minRole: "editor"      },
   { to: "/admin/review",     icon: ClipboardList,   label: "Review Queue",  minRole: "super_admin" },

@@ -1,8 +1,14 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { use, useEffect, useState, useMemo } from "react"
 import Link from "next/link"
-import { ArrowLeft, Eye, Heart, MessageCircle, ExternalLink, Globe, TrendingUp, Calendar } from "lucide-react"
+import {
+  ArrowLeft, Eye, Heart, MessageCircle, ExternalLink, Globe,
+  TrendingUp, TrendingDown, Calendar, Clock, BarChart3, Zap,
+} from "lucide-react"
+import {
+  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
+} from "recharts"
 import { useAdmin } from "@/lib/admin/AdminContext"
 import { formatCount } from "@/lib/utils"
 
@@ -14,32 +20,9 @@ const PERIODS: { key: Period; label: string }[] = [
   { key: "90", label: "Last 90 days" },
 ]
 
-function ViewsBarChart({ data }: { data: { date: string; views: number }[] }) {
-  const max = Math.max(...data.map(d => Number(d.views ?? 0)), 1)
-  const visible = data.slice(-30)
-  return (
-    <div className="flex items-end gap-px h-32 w-full">
-      {visible.map((d, i) => {
-        const pct = Math.round((Number(d.views) / max) * 100)
-        const date = new Date(d.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
-        return (
-          <div key={i} className="flex-1 group relative flex flex-col justify-end" style={{ minWidth: "4px" }}>
-            <div className="rounded-t-sm transition-all duration-300 group-hover:opacity-80"
-              style={{ height: `${Math.max(pct, 2)}%`, background: "var(--accent)", opacity: 0.7 }} />
-            <div className="absolute bottom-full mb-1 left-1/2 -translate-x-1/2 px-2 py-1 rounded text-[10px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-10"
-              style={{ background: "var(--text-primary)", color: "var(--bg)" }}>
-              {date}: {d.views}
-            </div>
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-
-export default function AdminArticleAnalytics({ params }: { params: { id: string } }) {
-  const { id } = params
-  const { fetchAnalytics, analyticsCache, articles } = useAdmin()
+export default function AdminArticleAnalytics({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params)
+  const { fetchAnalytics, analyticsCache, articles, stats } = useAdmin()
 
   const [period, setPeriod] = useState<Period>("30")
   const [loading, setLoading] = useState(true)
@@ -52,11 +35,47 @@ export default function AdminArticleAnalytics({ params }: { params: { id: string
     if (!id) return
     setLoading(true)
     setError(null)
-    fetchAnalytics(id)
+    fetchAnalytics(id, period)
       .then(result => { if (!result) setError("Could not load analytics for this article.") })
       .catch(() => setError("Failed to load analytics."))
       .finally(() => setLoading(false))
   }, [id, period])
+
+  const siteAvgLikeRate = useMemo(() => {
+    if (!stats?.articles?.total_views) return 0
+    return (stats.articles.total_likes / stats.articles.total_views) * 100
+  }, [stats?.articles])
+
+  const siteAvgCommentRate = useMemo(() => {
+    if (!stats?.articles?.total_views) return 0
+    return (stats.articles.total_comments / stats.articles.total_views) * 100
+  }, [stats?.articles])
+
+  const articleLikeRate = useMemo(() => {
+    if (!data?.view_count) return 0
+    return (data.like_count / data.view_count) * 100
+  }, [data])
+
+  const articleCommentRate = useMemo(() => {
+    if (!data?.view_count) return 0
+    return (data.comment_count / data.view_count) * 100
+  }, [data])
+
+  const velocity = useMemo(() => {
+    if (!data) return null
+    const todayViews = data.views_today ?? 0
+    const weekAvg = data.views_week ? data.views_week / 7 : 0
+    if (!weekAvg) return null
+    const pct = Math.round(((todayViews - weekAvg) / weekAvg) * 100)
+    return { todayViews, weekAvg: Math.round(weekAvg), pct }
+  }, [data])
+
+  const ranking = useMemo(() => {
+    if (!stats?.topArticles?.length || !id) return null
+    const sorted = [...stats.topArticles].sort((a: any, b: any) => b.view_count - a.view_count)
+    const pos = sorted.findIndex((a: any) => a.id === id)
+    return pos >= 0 ? { position: pos + 1, total: sorted.length } : null
+  }, [stats?.topArticles, id])
 
   if (!id) {
     return (
@@ -108,8 +127,8 @@ export default function AdminArticleAnalytics({ params }: { params: { id: string
       )}
 
       {loading && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 animate-pulse">
-          {[1, 2, 3, 4].map(n => (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 animate-pulse">
+          {[1, 2, 3, 4, 5, 6].map(n => (
             <div key={n} className="rounded-2xl p-5" style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
               <div className="skeleton w-8 h-8 rounded-xl mb-3" />
               <div className="skeleton h-7 w-16 rounded mb-1" />
@@ -121,12 +140,14 @@ export default function AdminArticleAnalytics({ params }: { params: { id: string
 
       {!loading && data && (
         <>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             {[
-              { label: "Total Views",    value: data.view_count,    icon: Eye },
-              { label: "Total Likes",    value: data.like_count,    icon: Heart },
-              { label: "Total Comments", value: data.comment_count, icon: MessageCircle },
-              { label: "Period Views",   value: data.views_by_day?.reduce((sum: number, d: any) => sum + Number(d.views ?? 0), 0), icon: TrendingUp },
+              { label: "Total Views",  value: data.view_count,       icon: Eye },
+              { label: "Today",        value: data.views_today ?? 0, icon: TrendingUp },
+              { label: "This Week",    value: data.views_week ?? 0,  icon: Calendar },
+              { label: "This Month",   value: data.views_month ?? 0, icon: Clock },
+              { label: "Likes",        value: data.like_count,       icon: Heart },
+              { label: "Comments",     value: data.comment_count,    icon: MessageCircle },
             ].map(({ label, value, icon: Icon }) => (
               <div key={label} className="rounded-2xl p-5" style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
                 <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style={{ background: "var(--accent-light)" }}>
@@ -138,13 +159,114 @@ export default function AdminArticleAnalytics({ params }: { params: { id: string
             ))}
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {velocity && (
+              <div className="rounded-2xl p-5" style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
+                <div className="flex items-center gap-2 mb-3">
+                  <Zap size={15} style={{ color: velocity.pct >= 0 ? "#16a34a" : "#ef4444" }} />
+                  <h3 className="text-sm font-bold" style={{ color: "var(--text-primary)" }}>Velocity</h3>
+                </div>
+                <p className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>
+                  {formatCount(velocity.todayViews)} <span className="text-sm font-normal" style={{ color: "var(--text-muted)" }}>today</span>
+                </p>
+                <p className="text-xs mt-1" style={{ color: velocity.pct >= 0 ? "#16a34a" : "#ef4444" }}>
+                  {velocity.pct >= 0 ? "+" : ""}{velocity.pct}% vs avg {velocity.weekAvg}/day this week
+                </p>
+              </div>
+            )}
+
+            {ranking && (
+              <div className="rounded-2xl p-5" style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
+                <div className="flex items-center gap-2 mb-3">
+                  <BarChart3 size={15} style={{ color: "var(--accent)" }} />
+                  <h3 className="text-sm font-bold" style={{ color: "var(--text-primary)" }}>Ranking</h3>
+                </div>
+                <p className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>
+                  #{ranking.position} <span className="text-sm font-normal" style={{ color: "var(--text-muted)" }}>/ {ranking.total}</span>
+                </p>
+                <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
+                  out of published articles by views
+                </p>
+              </div>
+            )}
+
+            <div className="rounded-2xl p-5" style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
+              <div className="flex items-center gap-2 mb-3">
+                <Heart size={15} style={{ color: articleLikeRate > siteAvgLikeRate ? "#16a34a" : "var(--text-muted)" }} />
+                <h3 className="text-sm font-bold" style={{ color: "var(--text-primary)" }}>Engagement</h3>
+              </div>
+              <div className="space-y-2.5">
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs" style={{ color: "var(--text-muted)" }}>Like rate</span>
+                    <span className="text-xs font-semibold" style={{ color: articleLikeRate > siteAvgLikeRate ? "#16a34a" : "var(--text-primary)" }}>
+                      {articleLikeRate.toFixed(1)}%
+                      {articleLikeRate > siteAvgLikeRate && <span className="ml-1 text-[10px]">↑ above avg</span>}
+                    </span>
+                  </div>
+                  <div className="h-1.5 rounded-full overflow-hidden relative" style={{ background: "var(--bg-subtle)" }}>
+                    <div className="h-full rounded-full absolute" style={{
+                      width: "100%",
+                      background: "var(--border)",
+                      opacity: 0.5,
+                    }} />
+                    <div className="h-full rounded-full relative z-10 transition-all duration-500" style={{
+                      width: `${Math.min((articleLikeRate / Math.max(siteAvgLikeRate * 2, 1)) * 100, 100)}%`,
+                      background: articleLikeRate > siteAvgLikeRate ? "#16a34a" : "var(--accent)",
+                    }} />
+                    <div className="absolute top-0 h-full w-px z-20" style={{
+                      left: `${Math.min((siteAvgLikeRate / Math.max(siteAvgLikeRate * 2, 1)) * 100, 100)}%`,
+                      background: "var(--text-muted)",
+                    }} title={`Site avg: ${siteAvgLikeRate.toFixed(1)}%`} />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs" style={{ color: "var(--text-muted)" }}>Comment rate</span>
+                    <span className="text-xs font-semibold" style={{ color: articleCommentRate > siteAvgCommentRate ? "#16a34a" : "var(--text-primary)" }}>
+                      {articleCommentRate.toFixed(1)}%
+                    </span>
+                  </div>
+                  <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--bg-subtle)" }}>
+                    <div className="h-full rounded-full transition-all duration-500" style={{
+                      width: `${Math.min((articleCommentRate / Math.max(siteAvgCommentRate * 2, 1)) * 100, 100)}%`,
+                      background: articleCommentRate > siteAvgCommentRate ? "#16a34a" : "#f59e0b",
+                    }} />
+                  </div>
+                </div>
+                <div className="pt-2 flex items-center justify-between" style={{ borderTop: "1px solid var(--border)" }}>
+                  <span className="text-xs" style={{ color: "var(--text-muted)" }}>Site avg like rate</span>
+                  <span className="text-xs font-semibold" style={{ color: "var(--text-muted)" }}>{siteAvgLikeRate.toFixed(1)}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {data.views_by_day && data.views_by_day.length > 0 && (
             <div className="rounded-2xl p-6" style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
               <div className="flex items-center gap-2 mb-5">
                 <Calendar size={15} style={{ color: "var(--accent)" }} />
                 <h3 className="text-sm font-bold" style={{ color: "var(--text-primary)" }}>Views over time</h3>
               </div>
-              <ViewsBarChart data={data.views_by_day} />
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data.views_by_day.map((d: any) => ({
+                    ...d,
+                    label: new Date(d.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
+                  }))} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                    <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--text-muted)" }} tickLine={false} axisLine={false} />
+                    <YAxis tick={{ fontSize: 10, fill: "var(--text-muted)" }} tickLine={false} axisLine={false} tickFormatter={formatCount} />
+                    <Tooltip
+                      contentStyle={{ background: "var(--bg-surface)", border: "1px solid var(--border)", borderRadius: "12px", fontSize: "12px" }}
+                      labelStyle={{ color: "var(--text-primary)", fontWeight: 600 }}
+                      itemStyle={{ color: "var(--text-muted)" }}
+                      formatter={(value) => [formatCount(Number(value)), "Views"]}
+                    />
+                    <Bar dataKey="views" fill="var(--accent)" radius={[4, 4, 0, 0]} barSize={data.views_by_day.length > 20 ? 6 : 16} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             </div>
           )}
 
@@ -163,7 +285,7 @@ export default function AdminArticleAnalytics({ params }: { params: { id: string
                       <div key={r.source}>
                         <div className="flex items-center justify-between mb-1">
                           <span className="text-xs font-medium truncate max-w-[160px]" style={{ color: "var(--text-primary)" }}>{r.source}</span>
-                          <span className="text-xs flex-shrink-0 ml-2" style={{ color: "var(--text-muted)" }}>{formatCount(r.visits)}</span>
+                          <span className="text-xs flex-shrink-0 ml-2" style={{ color: "var(--text-muted)" }}>{formatCount(r.views)}</span>
                         </div>
                         <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--bg-subtle)" }}>
                           <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: "var(--accent)" }} />
@@ -174,6 +296,33 @@ export default function AdminArticleAnalytics({ params }: { params: { id: string
                 </div>
               </div>
             )}
+
+            <div className="rounded-2xl p-5" style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
+              <div className="flex items-center gap-2 mb-4">
+                <TrendingUp size={14} style={{ color: "var(--accent)" }} />
+                <h3 className="text-sm font-bold" style={{ color: "var(--text-primary)" }}>Summary</h3>
+              </div>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs" style={{ color: "var(--text-muted)" }}>Total engagement</span>
+                  <span className="text-sm font-bold" style={{ color: "var(--text-primary)" }}>
+                    {formatCount((data.like_count ?? 0) + (data.comment_count ?? 0))}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs" style={{ color: "var(--text-muted)" }}>Views today</span>
+                  <span className="text-sm font-bold" style={{ color: "var(--text-primary)" }}>{formatCount(data.views_today ?? 0)}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs" style={{ color: "var(--text-muted)" }}>Views this week</span>
+                  <span className="text-sm font-bold" style={{ color: "var(--text-primary)" }}>{formatCount(data.views_week ?? 0)}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs" style={{ color: "var(--text-muted)" }}>Views this month</span>
+                  <span className="text-sm font-bold" style={{ color: "var(--text-primary)" }}>{formatCount(data.views_month ?? 0)}</span>
+                </div>
+              </div>
+            </div>
           </div>
         </>
       )}

@@ -23,7 +23,7 @@ import {
   ChevronDown, ChevronUp, Upload, X, Save,
   Globe, AlertTriangle, Loader2, Eye, Trash2,
   ArrowLeft, Zap, Star, RefreshCw, ShieldAlert, CheckCircle2,
-  Clock,
+  Clock, Archive,
 } from "lucide-react"
 
 import { useAuth } from "@/lib/auth/AuthContext"
@@ -523,7 +523,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
           method: "PUT",
           body: JSON.stringify({
             ...formRef.current,
-            status: formRef.current.status === "published" ? "published" : "draft",
+            status: ["published", "archived"].includes(formRef.current.status) ? formRef.current.status : "draft",
           }),
         })
         dispatch({ type: "RESET_DIRTY" })
@@ -597,7 +597,8 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
 
   const [serverStatus,     setServerStatus]    = useState<string>("")
   const [showPublishModal, setShowPublishModal] = useState(false)
-  const [publishIntent,    setPublishIntent]   = useState<"publish" | "update" | "submit">("publish")
+  const [publishIntent,    setPublishIntent]   = useState<"publish" | "update" | "submit" | "archive">("publish")
+  const [archiveSuccess,   setArchiveSuccess]  = useState(false)
 
   const serverStatusSet = useRef(false)
   useEffect(() => {
@@ -610,17 +611,27 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
   const isAlreadyPublished = serverStatus === "published"
 
   const requestPublish = () => {
-    if (isAuthor) {
+    if (form.status === "archived") {
+      setPublishIntent("archive")
+      setShowPublishModal(true)
+    } else if (isAuthor) {
       setPublishIntent("submit")
+      setShowPublishModal(true)
     } else {
       setPublishIntent(isAlreadyPublished ? "update" : "publish")
+      setShowPublishModal(true)
     }
-    setShowPublishModal(true)
   }
 
-  const confirmPublish = () => {
+  const confirmPublish = async () => {
     setShowPublishModal(false)
-    doSave("published")
+    if (publishIntent === "archive") {
+      await doSave("archived")
+      setArchiveSuccess(true)
+      setTimeout(() => setArchiveSuccess(false), 5000)
+    } else {
+      doSave("published")
+    }
   }
 
   async function checkImageAspectRatio(file: File): Promise<string> {
@@ -756,23 +767,29 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
 
   const publishBtnLabel = isAuthor
     ? "Submit for Review"
-    : isAlreadyPublished
-      ? "Update Live"
-      : "Publish"
+    : form.status === "archived"
+      ? "Archive"
+      : isAlreadyPublished
+        ? "Update Live"
+        : "Publish"
 
   const publishBtnIcon = saving
     ? <Loader2 size={14} className="animate-spin" />
     : isAuthor
       ? <Globe size={14} />
-      : isAlreadyPublished
-        ? <RefreshCw size={14} />
-        : <Globe size={14} />
+      : form.status === "archived"
+        ? <Archive size={14} />
+        : isAlreadyPublished
+          ? <RefreshCw size={14} />
+          : <Globe size={14} />
 
   const publishBtnBg = isAuthor
     ? "#d97706"
-    : isAlreadyPublished
-      ? "#16a34a"
-      : "var(--accent)"
+    : form.status === "archived"
+      ? "var(--breaking)"
+      : isAlreadyPublished
+        ? "#16a34a"
+        : "var(--accent)"
 
   return (
     <div style={{ color: "var(--text-primary)" }}>
@@ -811,14 +828,14 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
             </Link>
           )}
           <button
-            onClick={() => doSave("draft")}
+            onClick={() => doSave(form.status === "archived" ? "archived" : form.status === "published" ? "published" : "draft")}
             disabled={saving || !dirty}
             className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium
                        disabled:opacity-40 transition-opacity hover:opacity-80"
             style={{ border: "1px solid var(--border)", color: "var(--text-secondary)" }}
           >
             <Save size={14} />
-            <span className="hidden sm:inline">Save Draft</span>
+            <span className="hidden sm:inline">{form.status === "archived" ? "Save Archived" : form.status === "published" ? "Save Published" : "Save Draft"}</span>
           </button>
           <button
             onClick={requestPublish}
@@ -862,6 +879,15 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
           style={{ background: "rgba(185,28,28,0.07)", color: "var(--breaking)", border: "1px solid rgba(185,28,28,0.12)" }}
         >
           <AlertTriangle size={14} /> {saveError}
+        </div>
+      )}
+
+      {archiveSuccess && (
+        <div
+          className="flex items-center gap-2 p-3 rounded-xl mb-4 text-sm font-medium"
+          style={{ background: "rgba(22,163,74,0.08)", color: "#166534", border: "1px solid rgba(22,163,74,0.2)" }}
+        >
+          <CheckCircle2 size={14} /> Article archived successfully. It is no longer visible on the public site.
         </div>
       )}
 
@@ -1086,12 +1112,12 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
 
             <div className="flex gap-2">
               <button
-                onClick={() => doSave("draft")}
+                onClick={() => doSave(form.status === "archived" ? "archived" : form.status === "published" ? "published" : "draft")}
                 disabled={saving || !dirty}
                 className="flex-1 py-2 rounded-xl text-xs font-semibold disabled:opacity-40 transition-opacity hover:opacity-80"
                 style={{ border: "1px solid var(--border)", color: "var(--text-secondary)" }}
               >
-                {saving && saveStatus === "saving" ? "Saving…" : "Save Draft"}
+                {saving && saveStatus === "saving" ? "Saving…" : form.status === "archived" ? "Save Archived" : form.status === "published" ? "Save Published" : "Save Draft"}
               </button>
               <button
                 onClick={requestPublish}
@@ -1099,7 +1125,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
                 className="flex-1 py-2 rounded-xl text-xs font-semibold disabled:opacity-50 transition-opacity hover:opacity-85"
                 style={{ background: publishBtnBg, color: "#fff" }}
               >
-                {saving ? "…" : isAuthor ? "Submit" : isAlreadyPublished ? "Update" : "Publish"}
+                {saving ? "…" : isAuthor ? "Submit" : form.status === "archived" ? "Archive" : isAlreadyPublished ? "Update" : "Publish"}
               </button>
             </div>
           </div>
@@ -1358,7 +1384,9 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
                   ? "linear-gradient(135deg, rgba(217,119,6,0.08), rgba(217,119,6,0.03))"
                   : publishIntent === "update"
                     ? "linear-gradient(135deg, rgba(22,163,74,0.08), rgba(22,163,74,0.03))"
-                    : "linear-gradient(135deg, rgba(var(--accent-rgb),0.08), rgba(var(--accent-rgb),0.03))",
+                    : publishIntent === "archive"
+                      ? "linear-gradient(135deg, rgba(185,28,28,0.08), rgba(185,28,28,0.03))"
+                      : "linear-gradient(135deg, rgba(var(--accent-rgb),0.08), rgba(var(--accent-rgb),0.03))",
                 borderBottom: "1px solid var(--border)",
               }}
             >
@@ -1370,19 +1398,28 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
                       ? "rgba(217,119,6,0.12)"
                       : publishIntent === "update"
                         ? "rgba(22,163,74,0.12)"
-                        : "var(--accent-light)",
+                        : publishIntent === "archive"
+                          ? "rgba(185,28,28,0.12)"
+                          : "var(--accent-light)",
                   }}
                 >
-                  <ShieldAlert
-                    size={20}
-                    style={{
-                      color: publishIntent === "submit"
-                        ? "#d97706"
-                        : publishIntent === "update"
-                          ? "#16a34a"
-                          : "var(--accent)",
-                    }}
-                  />
+                  {publishIntent === "archive" ? (
+                    <Archive
+                      size={20}
+                      style={{ color: "var(--breaking)" }}
+                    />
+                  ) : (
+                    <ShieldAlert
+                      size={20}
+                      style={{
+                        color: publishIntent === "submit"
+                          ? "#d97706"
+                          : publishIntent === "update"
+                            ? "#16a34a"
+                            : "var(--accent)",
+                      }}
+                    />
+                  )}
                 </div>
                 <div>
                   <h3 className="text-base font-bold" style={{ color: "var(--text-primary)" }}>
@@ -1390,14 +1427,18 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
                       ? "Submit article for review?"
                       : publishIntent === "update"
                         ? "Update live article?"
-                        : "Publish to the public?"}
+                        : publishIntent === "archive"
+                          ? "Archive this article?"
+                          : "Publish to the public?"}
                   </h3>
                   <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>
                     {publishIntent === "submit"
                       ? "You won't be able to edit this article while it's under review."
                       : publishIntent === "update"
                         ? "Changes will be visible to all readers immediately."
-                        : "This will make the article publicly visible right now."}
+                        : publishIntent === "archive"
+                          ? "This article will be removed from the public site."
+                          : "This will make the article publicly visible right now."}
                   </p>
                 </div>
               </div>
@@ -1405,29 +1446,42 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
 
             <div className="px-6 py-5">
               <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--text-muted)" }}>
-                Before you {publishIntent === "submit" ? "submit" : publishIntent === "update" ? "update" : "publish"}, confirm:
+                Before you {publishIntent === "submit" ? "submit" : publishIntent === "update" ? "update" : publishIntent === "archive" ? "archive" : "publish"}, confirm:
               </p>
               <div className="space-y-2.5">
-                {[
+                {(publishIntent === "archive" ? [
+                  "Article is no longer needed for public viewing",
+                  "Content will not be permanently deleted",
+                  "You can restore this article later if needed",
+                ] : [
                   "Headline is accurate and not misleading",
                   "All facts, names, and dates have been verified",
                   "Article has been proofread for errors",
                   "Cover image is appropriate and properly sourced",
                   "Category correctly classifies this article",
-                ].map((text, i) => <CheckItem key={i} text={text} />)}
+                ]).map((text, i) => <CheckItem key={i} text={text} />)}
               </div>
               <div
                 className="mt-4 p-3 rounded-xl text-xs leading-relaxed"
-                style={{ background: "rgba(185,28,28,0.05)", border: "1px solid rgba(185,28,28,0.15)", color: "var(--text-secondary)" }}
+                style={{
+                  background: publishIntent === "archive"
+                    ? "rgba(185,28,28,0.05)"
+                    : "rgba(185,28,28,0.05)",
+                  border: `1px solid ${publishIntent === "archive" ? "rgba(185,28,28,0.2)" : "rgba(185,28,28,0.15)"}`,
+                  color: "var(--text-secondary)",
+                }}
               >
                 <span className="font-bold" style={{ color: "var(--breaking)" }}>
-                  {publishIntent === "submit" ? "Author responsibility: " : "Editorial responsibility: "}
+                  {publishIntent === "archive" ? "Note: " : publishIntent === "submit" ? "Author responsibility: " : "Editorial responsibility: "}
                 </span>
-                By {publishIntent === "submit" ? "submitting" : publishIntent === "update" ? "updating" : "publishing"} this article,{" "}
-                <strong>{user?.full_name ?? "you"}</strong>{" "}
-                {publishIntent === "submit"
-                  ? "confirm that the content is ready for editorial review and meets this publication's standards."
-                  : "confirm that the content is accurate, fair, and meets this publication's editorial standards."
+                {publishIntent === "archive"
+                  ? "Archiving this article will hide it from all public pages. You can change the status back to Published or Draft at any time."
+                  : <>By {publishIntent === "submit" ? "submitting" : publishIntent === "update" ? "updating" : "publishing"} this article,{" "}
+                    <strong>{user?.full_name ?? "you"}</strong>{" "}
+                    {publishIntent === "submit"
+                      ? "confirm that the content is ready for editorial review and meets this publication's standards."
+                      : "confirm that the content is accurate, fair, and meets this publication's editorial standards."
+                    }</>
                 }
               </div>
             </div>
@@ -1450,7 +1504,9 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
                     ? "#d97706"
                     : publishIntent === "update"
                       ? "#16a34a"
-                      : "var(--accent)",
+                      : publishIntent === "archive"
+                        ? "var(--breaking)"
+                        : "var(--accent)",
                   color: "#fff",
                 }}
               >
@@ -1460,7 +1516,9 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
                     ? <><Globe size={14} /> Yes, submit for review</>
                     : publishIntent === "update"
                       ? <><RefreshCw size={14} /> Yes, update</>
-                      : <><Globe size={14} /> Yes, publish</>
+                      : publishIntent === "archive"
+                        ? <><Archive size={14} /> Yes, archive</>
+                        : <><Globe size={14} /> Yes, publish</>
                 }
               </button>
             </div>
