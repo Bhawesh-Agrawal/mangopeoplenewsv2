@@ -73,6 +73,21 @@ export async function proxyToBackend(
   })
 }
 
+export async function proxyFormDataToBackend(
+  path: string,
+  method: string,
+  formData: FormData,
+  token?: string,
+): Promise<Response> {
+  const headers: Record<string, string> = {}
+  if (token) headers["Authorization"] = `Bearer ${token}`
+  return fetch(`${getBackendUrl()}${path}`, {
+    method,
+    headers,
+    body: formData,
+  })
+}
+
 export function createErrorResponse(message: string, status: number) {
   return NextResponse.json({ success: false, message }, { status })
 }
