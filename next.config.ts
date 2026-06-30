@@ -45,12 +45,6 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/((?!admin|account|saved|login|register|forgot-password|reset-password|verify-email|magic-verify|search|api).*)",
-        headers: [
-          { key: "Cache-Control", value: "public, s-maxage=300, stale-while-revalidate=600" },
-        ],
-      },
-      {
         source: "/(.*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
