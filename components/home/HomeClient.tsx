@@ -4,9 +4,15 @@ import dynamic from "next/dynamic"
 import BreakingBar from "@/components/home/BreakingBar"
 import Hero from "@/components/home/Hero"
 import TopStories from "@/components/home/TopStories"
-import CategorySections from "@/components/home/CategorySections"
-import CategoryTabs from "@/components/home/CategoryTabs"
 import type { HomeData } from "@/lib/types"
+
+const CategorySections = dynamic(() => import("@/components/home/CategorySections"), {
+  loading: () => <div className="page-container py-4 space-y-6">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="skeleton h-48 rounded-xl" />)}</div>,
+})
+
+const CategoryTabs = dynamic(() => import("@/components/home/CategoryTabs"), {
+  loading: () => <div className="page-container py-4"><div className="skeleton h-40 rounded-xl" /></div>,
+})
 
 const DailyAISummary = dynamic(() => import("@/components/home/DailyAISummary"), {
   loading: () => <div className="page-container py-4"><div className="skeleton h-40 rounded-xl" /></div>,

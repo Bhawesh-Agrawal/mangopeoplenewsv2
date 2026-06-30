@@ -1,10 +1,10 @@
 "use client"
 
-import { memo, useMemo } from "react"
+import { memo } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight, Clock, Eye } from "lucide-react"
-import { cloudinaryCropUrl, cloudinaryCropSrcSet, cloudinaryUrl, timeAgo, formatCount } from "@/lib/utils"
+import { cloudinaryCropUrl, timeAgo, formatCount } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import type { Article, Category, Quote } from "@/lib/types"
 import MarketTicker from "@/components/ui/MarketTicker"

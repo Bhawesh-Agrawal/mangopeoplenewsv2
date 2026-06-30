@@ -5,7 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { Clock, ArrowRight } from "lucide-react"
 import { useCategories } from "@/lib/categories/CategoriesProvider"
-import { cloudinaryCropUrl, cloudinaryCropSrcSet, cloudinaryUrl, timeAgo } from "@/lib/utils"
+import { cloudinaryCropUrl, timeAgo } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import type { Article, Category } from "@/lib/types"
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { apiFetch } from "@/lib/api/server"
 import type { HomeData } from "@/lib/types"
+import { cloudinaryCropUrl } from "@/lib/utils"
 import HomeClient from "@/components/home/HomeClient"
 
 export const revalidate = 300
@@ -49,5 +50,16 @@ export default async function HomePage() {
     )
   }
 
-  return <HomeClient data={data} />
+  const heroImage = data.hero?.[0]?.cover_image
+  const heroCrop = data.hero?.[0]?.cover_crop ?? null
+  const heroPreloadUrl = heroImage ? cloudinaryCropUrl(heroImage, heroCrop, 1280, 720) : null
+
+  return (
+    <>
+      {heroPreloadUrl && (
+        <link rel="preload" as="image" href={heroPreloadUrl} fetchPriority="high" />
+      )}
+      <HomeClient data={data} />
+    </>
+  )
 }
