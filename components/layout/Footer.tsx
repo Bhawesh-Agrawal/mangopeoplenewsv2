@@ -91,7 +91,7 @@ export default function Footer() {
             <div className="col-span-2 md:col-span-1 space-y-3">
               <Link href="/" className="flex items-center gap-3">
                 <span className="relative block h-9 w-9">
-                  <Image src="/logo.png" alt="" fill sizes="36px" />
+                  <Image src="/logo.png" alt="" fill sizes="72px" className="object-contain" />
                 </span>
                 <div className="leading-none">
                   <div className="font-display text-lg font-black tracking-tight leading-none" style={{ color: "var(--text-primary)" }}>

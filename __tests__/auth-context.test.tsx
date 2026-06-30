@@ -35,6 +35,8 @@ function TestConsumer() {
 
 describe("AuthContext", () => {
   beforeEach(() => {
+    // Simulate a logged-in cookie so the cookie guard in fetchUser proceeds
+    document.cookie = "mpn_token=fake-token"
     // Mock successful /api/auth/me (called on mount)
     global.fetch = vi.fn().mockImplementation((url: string) => {
       if (url === "/api/auth/me") {
@@ -67,6 +69,7 @@ describe("AuthContext", () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+    document.cookie = "mpn_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT"
   })
 
   it("throws when useAuth is used outside AuthProvider", () => {

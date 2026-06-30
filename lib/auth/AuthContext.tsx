@@ -43,6 +43,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const fetchUser = useCallback(async () => {
     try {
+      const hasToken = document.cookie.split(";").some((c) => c.trim().startsWith("mpn_token="))
+      if (!hasToken) {
+        setUser(null)
+        return
+      }
       const res = await fetch("/api/auth/me")
       if (res.ok) {
         const json = await res.json()

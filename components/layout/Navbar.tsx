@@ -236,7 +236,7 @@ export default function Navbar() {
           <div className="flex items-center justify-between h-16">
             <Link href="/" className="flex items-center gap-2.5 shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2" aria-label="Mango People News, go to homepage">
               <span className="relative block h-9 w-9 transition-transform duration-200 motion-reduce:transition-none hover:scale-105">
-                <Image src="/logo.png" alt="" fill sizes="36px" />
+                <Image src="/logo.png" alt="" fill sizes="72px" className="object-contain" />
               </span>
               <div className="leading-none select-none">
                 <div className="font-display text-xl font-bold tracking-tight leading-none" style={{ color: "var(--text-primary)" }}>

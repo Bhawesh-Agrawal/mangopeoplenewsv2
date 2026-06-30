@@ -62,7 +62,7 @@ function ResetPasswordForm() {
     <div className="min-h-screen flex flex-col items-center justify-center p-4 py-10" style={{ background: "var(--bg)" }}>
       <Link href="/" className="mb-8 block text-center">
         <span className="relative block mx-auto h-10 w-10">
-          <Image src="/logo.png" alt="Mango People News" fill sizes="40px" />
+          <Image src="/logo.png" alt="Mango People News" fill sizes="80px" className="object-contain" />
         </span>
         <div className="font-display font-bold tracking-tight mt-3" style={{ fontSize: "26px", color: "var(--text-primary)", letterSpacing: "-0.01em" }}>
           Mango People News
