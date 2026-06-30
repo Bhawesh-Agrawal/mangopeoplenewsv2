@@ -7,8 +7,6 @@ import { ThemeProvider } from "@/lib/theme/ThemeProvider"
 import { AuthProvider } from "@/lib/auth/AuthContext"
 import { CategoriesProvider } from "@/lib/categories/CategoriesProvider"
 import { getSiteUrl } from "@/lib/api/auth-helpers"
-import { apiFetch } from "@/lib/api/server"
-import type { Category } from "@/lib/types"
 import GAPageview from "@/components/ui/GAPageview"
 import AnalyticsProviders from "@/components/ui/AnalyticsProviders"
 import "./globals.css"
@@ -101,12 +99,6 @@ export default async function RootLayout({
     if (saved === "light" || saved === "dark") initialTheme = saved
   } catch {}
 
-  let initialCategories: Category[] = []
-  try {
-    const catRes = await apiFetch<Category[]>("/categories", { revalidate: 600 })
-    if (catRes.success && catRes.data) initialCategories = catRes.data
-  } catch {}
-
   return (
     <html
       lang="en"
@@ -164,7 +156,7 @@ export default async function RootLayout({
         />
         <ThemeProvider initialTheme={initialTheme}>
           <AuthProvider>
-            <CategoriesProvider initialCategories={initialCategories}>
+            <CategoriesProvider>
               {children}
             </CategoriesProvider>
           </AuthProvider>

@@ -1,11 +1,11 @@
 "use client"
 
-import { memo } from "react"
+import { memo, useMemo } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Clock, Eye, TrendingUp } from "lucide-react"
 import { useTrending } from "@/hooks/useTrending"
-import { cloudinaryCropUrl, timeAgo, formatCount } from "@/lib/utils"
+import { cloudinaryCropUrl, cloudinaryCropSrcSet, cloudinaryUrl, timeAgo, formatCount } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import type { Article } from "@/lib/types"
 
@@ -133,7 +133,7 @@ function TopStoriesSkeleton() {
 }
 
 export default memo(function TopStories({ articles }: { articles: Article[] }) {
-  const { articles: trendingArticles } = useTrending(6)
+  const { articles: trendingArticles, loading: l2 } = useTrending(6)
 
   if (articles.length === 0) return <TopStoriesSkeleton />
 

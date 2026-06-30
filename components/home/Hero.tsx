@@ -26,39 +26,23 @@ const CoverImage = memo(function CoverImage({
   const styles = applyCrop ? applyCropStyle(article.cover_crop ?? null) : { container: {}, img: {} }
   const crop = applyCrop ? article.cover_crop ?? null : null
   const hasCropZoom = (crop?.zoom ?? 1) > 1
-  const srcSet = cloudinaryCropSrcSet(article.cover_image, crop, cloudW, cloudH)
 
   return (
     <div className={`w-full overflow-hidden ${className}`}
       style={{ ...styles.container, aspectRatio: "16 / 9" }}>
       {article.cover_image ? (
-        eager ? (
-          <img
-            src={cloudinaryCropUrl(article.cover_image, crop, cloudW, cloudH)}
-            alt={article.title}
-            width={cloudW}
-            height={cloudH}
-            srcSet={srcSet || undefined}
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 800px"
-            className={`w-full h-full object-cover transition-transform duration-700 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
-            fetchPriority="high"
-            decoding="async"
-            style={applyCrop ? styles.img : undefined}
-            draggable={false}
-          />
-        ) : (
-          <Image
-            src={cloudinaryCropUrl(article.cover_image, crop, cloudW, cloudH)}
-            alt={article.title}
-            width={cloudW}
-            height={cloudH}
-            unoptimized
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 800px"
-            className={`w-full h-full object-cover transition-transform duration-700 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
-            style={applyCrop ? styles.img : undefined}
-            draggable={false}
-          />
-        )
+        <Image
+          src={cloudinaryCropUrl(article.cover_image, crop, cloudW, cloudH)}
+          alt={article.title}
+          width={cloudW}
+          height={cloudH}
+          unoptimized
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 800px"
+          className={`w-full h-full object-cover transition-transform duration-700 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
+          priority={eager}
+          style={applyCrop ? styles.img : undefined}
+          draggable={false}
+        />
       ) : (
         <div className="w-full h-full" style={{ background: "var(--bg-muted)" }} />
       )}

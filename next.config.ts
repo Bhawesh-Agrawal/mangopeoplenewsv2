@@ -1,8 +1,6 @@
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
-  poweredByHeader: false,
-
   experimental: {
     inlineCss: true,
   },
@@ -42,12 +40,6 @@ const nextConfig: NextConfig = {
         source: "/((?!admin|account|saved|login|register|forgot-password|reset-password|verify-email|magic-verify|search).*)",
         headers: [
           { key: "X-Robots-Tag", value: "index, follow, max-image-preview:large, max-snippet:-1" },
-        ],
-      },
-      {
-        source: "/((?!admin|account|saved|login|register|forgot-password|reset-password|verify-email|magic-verify|search|api).*)",
-        headers: [
-          { key: "Cache-Control", value: "public, s-maxage=300, stale-while-revalidate=600" },
         ],
       },
       {
