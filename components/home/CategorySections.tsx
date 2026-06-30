@@ -1,5 +1,6 @@
 "use client"
 
+import { memo, useMemo } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight, Clock, Eye } from "lucide-react"
@@ -8,7 +9,7 @@ import { applyCropStyle } from "@/lib/crop"
 import type { Article, Category, Quote } from "@/lib/types"
 import MarketTicker from "@/components/ui/MarketTicker"
 
-function ArticleCover({ article, className = "" }: { article: Article; className?: string }) {
+const ArticleCover = memo(function ArticleCover({ article, className = "" }: { article: Article; className?: string }) {
   const styles = applyCropStyle(article.cover_crop ?? null)
   const crop = article.cover_crop ?? null
   const hasCropZoom = (crop?.zoom ?? 1) > 1
@@ -23,7 +24,7 @@ function ArticleCover({ article, className = "" }: { article: Article; className
         style={styles.img} draggable={false} />
     </div>
   )
-}
+})
 
 const ColDivider = () => (
   <>
@@ -36,7 +37,7 @@ const RowDivider = () => (
   <div className="w-full h-px my-6 md:my-8" style={{ background: "var(--border-muted)" }} />
 )
 
-function Meta({ article }: { article: Article }) {
+const Meta = memo(function Meta({ article }: { article: Article }) {
   return (
     <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 text-xs mt-2.5" style={{ color: "var(--text-muted)" }}>
       <span className="font-semibold" style={{ color: "var(--text-secondary)" }}>{article.author_name}</span>
@@ -49,9 +50,9 @@ function Meta({ article }: { article: Article }) {
       )}
     </div>
   )
-}
+})
 
-function ArticleCell({
+const ArticleCell = memo(function ArticleCell({
   article,
   size = "md",
   reserveBadge = false,
@@ -132,9 +133,9 @@ function ArticleCell({
       </div>
     </Link>
   )
-}
+})
 
-function SmallStackCard({ article }: { article: Article }) {
+const SmallStackCard = memo(function SmallStackCard({ article }: { article: Article }) {
   return (
     <Link href={`/article/${article.slug}`}
       className="group py-3 flex items-start gap-3"
@@ -163,7 +164,7 @@ function SmallStackCard({ article }: { article: Article }) {
       </div>
     </Link>
   )
-}
+})
 
 function Layout1({ articles }: { articles: Article[] }) {
   return <ArticleCell article={articles[0]} size="lg" />
@@ -221,7 +222,7 @@ function Layout4Plus({ articles, flip }: { articles: Article[]; flip: boolean })
   )
 }
 
-function CategoryBlock({
+const CategoryBlock = memo(function CategoryBlock({
   category,
   index,
   categoryArticles,
@@ -270,7 +271,7 @@ function CategoryBlock({
       {count >= 4 && <Layout4Plus articles={articles} flip={flip} />}
     </div>
   )
-}
+})
 
 export default function CategorySections({
   categories,

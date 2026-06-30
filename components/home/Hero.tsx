@@ -1,5 +1,6 @@
 "use client"
 
+import { memo, useMemo } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Clock, Eye, ArrowRight, BookOpen } from "lucide-react"
@@ -7,7 +8,7 @@ import { cloudinaryCropUrl, cloudinaryCropSrcSet, cloudinaryUrl, timeAgo, format
 import { applyCropStyle } from "@/lib/crop"
 import type { Article } from "@/lib/types"
 
-function CoverImage({
+const CoverImage = memo(function CoverImage({
   article,
   cloudW,
   cloudH,
@@ -47,9 +48,9 @@ function CoverImage({
       )}
     </div>
   )
-}
+})
 
-function ArticleRow({ article }: { article: Article }) {
+const ArticleRow = memo(function ArticleRow({ article }: { article: Article }) {
   return (
     <Link href={`/article/${article.slug}`} className="flex items-start gap-3 group py-2.5">
       {article.cover_image && (
@@ -79,13 +80,13 @@ function ArticleRow({ article }: { article: Article }) {
       </div>
     </Link>
   )
-}
+})
 
-export default function Hero({ articles }: { articles: Article[] }) {
+export default memo(function Hero({ articles }: { articles: Article[] }) {
   if (articles.length === 0) return null
 
   const main = articles[0]
-  const highlights = articles.slice(1, 9)
+  const highlights = useMemo(() => articles.slice(1, 9), [articles])
 
   return (
     <section>
@@ -218,4 +219,4 @@ export default function Hero({ articles }: { articles: Article[] }) {
       </div>
     </section>
   )
-}
+})

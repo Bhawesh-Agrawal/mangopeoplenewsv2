@@ -1,15 +1,15 @@
 "use client"
 
+import { memo, useMemo } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Clock, Eye, TrendingUp } from "lucide-react"
-import { useArticles } from "@/hooks/useArticles"
 import { useTrending } from "@/hooks/useTrending"
 import { cloudinaryCropUrl, cloudinaryCropSrcSet, cloudinaryUrl, timeAgo, formatCount } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import type { Article } from "@/lib/types"
 
-function CoverImage({
+const CoverImage = memo(function CoverImage({
   article,
   cloudW,
   cloudH,
@@ -35,9 +35,9 @@ function CoverImage({
         style={styles.img} draggable={false} />
     </div>
   )
-}
+})
 
-function ArticleCard({ article, size = "normal" }: { article: Article; size?: "large" | "normal" }) {
+const ArticleCard = memo(function ArticleCard({ article, size = "normal" }: { article: Article; size?: "large" | "normal" }) {
   return (
     <Link href={`/article/${article.slug}`} className="group flex flex-col"
       style={{ borderBottom: "1px solid var(--border-muted)", paddingBottom: "16px", marginBottom: "16px" }}>
@@ -69,9 +69,9 @@ function ArticleCard({ article, size = "normal" }: { article: Article; size?: "l
       </div>
     </Link>
   )
-}
+})
 
-function TrendingItem({ article, rank }: { article: Article; rank: number }) {
+const TrendingItem = memo(function TrendingItem({ article, rank }: { article: Article; rank: number }) {
   return (
     <Link href={`/article/${article.slug}`}
       className="flex items-start gap-3 group py-3"
@@ -96,7 +96,7 @@ function TrendingItem({ article, rank }: { article: Article; rank: number }) {
       </div>
     </Link>
   )
-}
+})
 
 function TopStoriesSkeleton() {
   return (
@@ -132,14 +132,12 @@ function TopStoriesSkeleton() {
   )
 }
 
-export default function TopStories() {
-  const { articles: latest, loading: l1 } = useArticles({ limit: 8 })
+export default memo(function TopStories({ articles }: { articles: Article[] }) {
   const { articles: trendingArticles, loading: l2 } = useTrending(6)
 
-  if (l1 || l2) return <TopStoriesSkeleton />
-  if (latest.length === 0) return null
+  if (articles.length === 0) return <TopStoriesSkeleton />
 
-  const stories = latest.slice(1)
+  const stories = articles.slice(1)
   const featured = stories[0]
   const rest = stories.slice(1)
 
@@ -179,4 +177,4 @@ export default function TopStories() {
       </div>
     </section>
   )
-}
+})

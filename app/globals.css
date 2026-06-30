@@ -79,6 +79,11 @@
   to   { transform: translateX(-50%); }
 }
 
+@keyframes tickerProgress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
 @layer base {
 :root {
   --bg:             #F7F6F2;
@@ -349,6 +354,17 @@ img { display: block; max-width: 100%; }
 .img-zoom { overflow: hidden; }
 .img-zoom img { transition: transform 0.4s ease; }
 .img-zoom:hover img { transform: scale(1.03); }
+
+.cat-article-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  border-color: var(--border);
+}
+
+.cat-more-btn:hover {
+  background: var(--cat-btn-bg, var(--accent));
+  color: #fff;
+}
 
 .focus-ring:focus-visible {
   outline: 2px solid var(--accent);

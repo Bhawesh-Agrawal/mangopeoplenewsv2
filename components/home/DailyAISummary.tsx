@@ -1,11 +1,11 @@
 "use client"
 
+import { memo } from "react"
 import Link from "next/link"
-import { useArticles } from "@/hooks/useArticles"
 import { timeAgo } from "@/lib/utils"
 import type { Article } from "@/lib/types"
 
-function AISummaryItem({ article }: { article: Article }) {
+const AISummaryItem = memo(function AISummaryItem({ article }: { article: Article }) {
   const publishedDate = new Date(article.published_at)
   const yesterdayStart = new Date()
   yesterdayStart.setDate(yesterdayStart.getDate() - 1)
@@ -44,7 +44,7 @@ function AISummaryItem({ article }: { article: Article }) {
       </div>
     </Link>
   )
-}
+})
 
 function AISummarySkeleton() {
   return (
@@ -68,8 +68,8 @@ function AISummarySkeleton() {
   )
 }
 
-export default function DailyAISummary() {
-  const { articles, loading } = useArticles({ limit: 20 })
+export default memo(function DailyAISummary({ articles }: { articles: Article[] }) {
+  const loading = false
 
   if (loading) return <AISummarySkeleton />
 
@@ -102,4 +102,4 @@ export default function DailyAISummary() {
       </div>
     </section>
   )
-}
+})

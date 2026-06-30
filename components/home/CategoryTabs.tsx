@@ -1,41 +1,28 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { memo, useState, useEffect, useMemo } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Clock, ArrowRight } from "lucide-react"
 import { useCategories } from "@/lib/categories/CategoriesProvider"
-import { useArticles } from "@/hooks/useArticles"
 import { cloudinaryCropUrl, cloudinaryCropSrcSet, cloudinaryUrl, timeAgo } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import type { Article, Category } from "@/lib/types"
 
-function CategoryArticleCard({ article }: { article: Article }) {
+const CategoryArticleCard = memo(function CategoryArticleCard({ article }: { article: Article }) {
   const crop = article.cover_crop ?? null
   const styles = applyCropStyle(crop)
   const hasCropZoom = (crop?.zoom ?? 1) > 1
 
   return (
     <Link href={`/article/${article.slug}`}
-      className="group flex flex-col"
+      className="group cat-article-card flex flex-col"
       style={{
         background: "var(--bg-surface)",
         border: "1px solid var(--border-muted)",
         borderRadius: "12px",
         overflow: "hidden",
         transition: "all 0.2s ease",
-      }}
-      onMouseEnter={e => {
-        const el = e.currentTarget as HTMLElement
-        el.style.transform = "translateY(-2px)"
-        el.style.boxShadow = "0 8px 24px rgba(0,0,0,0.08)"
-        el.style.borderColor = "var(--border)"
-      }}
-      onMouseLeave={e => {
-        const el = e.currentTarget as HTMLElement
-        el.style.transform = "translateY(0)"
-        el.style.boxShadow = "none"
-        el.style.borderColor = "var(--border-muted)"
       }}
     >
       {article.cover_image && (
@@ -73,7 +60,7 @@ function CategoryArticleCard({ article }: { article: Article }) {
       </div>
     </Link>
   )
-}
+})
 
 function CardSkeleton() {
   return (
@@ -95,12 +82,7 @@ function CardSkeleton() {
   )
 }
 
-function TabContent({ category }: { category: Category }) {
-  const { articles, loading } = useArticles({
-    category: category.slug,
-    limit: 6,
-  })
-
+const TabContent = memo(function TabContent({ category, articles, loading }: { category: Category; articles: Article[]; loading: boolean }) {
   return (
     <div>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
@@ -115,18 +97,8 @@ function TabContent({ category }: { category: Category }) {
       {!loading && articles.length > 0 && (
         <div className="flex justify-center mt-6">
           <Link href={`/category/${category.slug}`}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold tracking-wide uppercase transition-all duration-200 active:scale-95 btn-ghost"
+            className="cat-more-btn inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold tracking-wide uppercase transition-all duration-200 active:scale-95 btn-ghost"
             style={{ borderColor: category.color, color: category.color }}
-            onMouseEnter={e => {
-              const el = e.currentTarget as HTMLElement
-              el.style.background = category.color
-              el.style.color = "#fff"
-            }}
-            onMouseLeave={e => {
-              const el = e.currentTarget as HTMLElement
-              el.style.background = "transparent"
-              el.style.color = category.color
-            }}
           >
             More {category.name} News <ArrowRight size={14} />
           </Link>
@@ -134,9 +106,9 @@ function TabContent({ category }: { category: Category }) {
       )}
     </div>
   )
-}
+})
 
-export default function CategoryTabs() {
+export default memo(function CategoryTabs({ categoryArticles }: { categoryArticles: Record<string, Article[]> }) {
   const { categories, loading } = useCategories()
   const [activeSlug, setActiveSlug] = useState<string>("")
 
@@ -147,6 +119,10 @@ export default function CategoryTabs() {
   }, [categories])
 
   const activeCategory = categories.find(c => c.slug === activeSlug)
+  const activeArticles = useMemo(() =>
+    activeCategory ? (categoryArticles[activeCategory.slug] ?? []) : [],
+    [activeCategory, categoryArticles]
+  )
 
   return (
     <section className="page-container py-8 md:py-14">
@@ -189,7 +165,7 @@ export default function CategoryTabs() {
         </div>
       )}
 
-      {activeCategory && <TabContent key={activeCategory.slug} category={activeCategory} />}
+      {activeCategory && <TabContent key={activeCategory.slug} category={activeCategory} articles={activeArticles} loading={false} />}
     </section>
   )
-}
+})

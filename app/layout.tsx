@@ -3,13 +3,12 @@ import Script from "next/script"
 import { Suspense } from "react"
 import { cookies } from "next/headers"
 import { Barlow_Condensed, DM_Sans, Faustina } from "next/font/google"
-import { Analytics } from "@vercel/analytics/react"
-import { SpeedInsights } from "@vercel/speed-insights/next"
 import { ThemeProvider } from "@/lib/theme/ThemeProvider"
 import { AuthProvider } from "@/lib/auth/AuthContext"
 import { CategoriesProvider } from "@/lib/categories/CategoriesProvider"
 import { getSiteUrl } from "@/lib/api/auth-helpers"
 import GAPageview from "@/components/ui/GAPageview"
+import AnalyticsProviders from "@/components/ui/AnalyticsProviders"
 import "./globals.css"
 
 const barlowCondensed = Barlow_Condensed({
@@ -21,7 +20,7 @@ const barlowCondensed = Barlow_Condensed({
 const dmSans = DM_Sans({
   variable: "--font-body",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["400", "500", "600"],
 })
 
 const faustina = Faustina({
@@ -107,6 +106,7 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <link rel="preconnect" href="https://res.cloudinary.com" />
         <script suppressHydrationWarning type="application/ld+json" dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
@@ -145,11 +145,11 @@ export default async function RootLayout({
         />
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-K0H4C45SLB"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
         <Script
           id="ga-config"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-K0H4C45SLB')`,
           }}
@@ -164,8 +164,7 @@ export default async function RootLayout({
         <Suspense fallback={null}>
           <GAPageview />
         </Suspense>
-        <Analytics />
-        <SpeedInsights />
+        <AnalyticsProviders />
       </body>
     </html>
   )

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useMemo, useCallback } from "react"
 import Link from "next/link"
 import { Zap, ChevronLeft, ChevronRight } from "lucide-react"
 import type { Article } from "@/lib/types"
@@ -10,41 +10,47 @@ export default function BreakingBar({ articles }: { articles: Article[] }) {
   const [paused, setPaused] = useState(false)
   const [animating, setAnimating] = useState(false)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const currentRef = useRef(0)
 
   const breaking = articles.filter(a => a.is_breaking)
   const featured = articles.filter(a => a.is_featured && !a.is_breaking)
   const rest = articles.filter(a => !a.is_breaking && !a.is_featured)
 
-  const items = [...breaking, ...featured, ...rest]
-    .sort((a, b) => {
-      const aWeight = a.is_breaking ? 2 : a.is_featured ? 1 : 0
-      const bWeight = b.is_breaking ? 2 : b.is_featured ? 1 : 0
-      if (aWeight !== bWeight) return bWeight - aWeight
-      return new Date(b.published_at).getTime() - new Date(a.published_at).getTime()
-    })
-    .slice(0, 8)
+  const items = useMemo(() =>
+    [...breaking, ...featured, ...rest]
+      .sort((a, b) => {
+        const aWeight = a.is_breaking ? 2 : a.is_featured ? 1 : 0
+        const bWeight = b.is_breaking ? 2 : b.is_featured ? 1 : 0
+        if (aWeight !== bWeight) return bWeight - aWeight
+        return new Date(b.published_at).getTime() - new Date(a.published_at).getTime()
+      })
+      .slice(0, 8),
+    [breaking, featured, rest]
+  )
 
-  const goTo = (index: number) => {
+  const goTo = useCallback((index: number) => {
     if (animating) return
     setAnimating(true)
     setTimeout(() => {
       setCurrent(index)
+      currentRef.current = index
       setAnimating(false)
     }, 200)
-  }
+  }, [animating])
 
-  const prev = () => goTo((current - 1 + items.length) % items.length)
-  const next = () => goTo((current + 1) % items.length)
+  const prev = useCallback(() => goTo((currentRef.current - 1 + items.length) % items.length), [goTo, items.length])
+  const next = useCallback(() => goTo((currentRef.current + 1) % items.length), [goTo, items.length])
 
   useEffect(() => {
+    if (intervalRef.current) clearInterval(intervalRef.current)
     if (paused || items.length <= 1) return
     intervalRef.current = setInterval(() => {
-      goTo((current + 1) % items.length)
+      goTo((currentRef.current + 1) % items.length)
     }, 3500)
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current)
     }
-  }, [paused, items.length, current])
+  }, [paused, items.length, goTo])
 
   if (items.length === 0) return null
 
@@ -95,8 +101,8 @@ export default function BreakingBar({ articles }: { articles: Article[] }) {
             </span>
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1">
-                {items.slice(0, 8).map((_, i) => (
-                  <button key={i} onClick={() => goTo(i)}
+                {items.slice(0, 8).map((item, i) => (
+                  <button key={item.id} onClick={() => goTo(i)}
                     className="rounded-full transition-all duration-300"
                     style={{
                       width: i === current ? "14px" : "4px",
@@ -182,13 +188,6 @@ export default function BreakingBar({ articles }: { articles: Article[] }) {
           </div>
         )}
       </div>
-
-      <style>{`
-        @keyframes tickerProgress {
-          from { transform: scaleX(0); }
-          to   { transform: scaleX(1); }
-        }
-      `}</style>
     </div>
   )
 }
