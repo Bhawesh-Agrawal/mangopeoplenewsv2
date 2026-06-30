@@ -23,7 +23,7 @@ export default function HomeClient({ data }: { data: HomeData }) {
         categoryArticles={data.categoryArticles ?? {}}
         marketQuotes={data.marketQuotes ?? []}
       />
-      <CategoryTabs categoryArticles={data.categoryArticles ?? {}} />
+      <CategoryTabs categoryArticles={data.categoryArticles ?? {}} categories={data.categories ?? []} />
       <DailyAISummary articles={data.hero ?? []} />
     </>
   )

@@ -31,7 +31,6 @@ const CategoryArticleCard = memo(function CategoryArticleCard({ article }: { art
           <Image src={cloudinaryCropUrl(article.cover_image, crop, 640, 360)}
             alt={article.title}
             width={640} height={360} unoptimized
-            sizes="(max-width: 768px) 50vw, 33vw"
             className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
             style={styles.img} />
         </div>
@@ -108,8 +107,9 @@ const TabContent = memo(function TabContent({ category, articles, loading }: { c
   )
 })
 
-export default memo(function CategoryTabs({ categoryArticles }: { categoryArticles: Record<string, Article[]> }) {
-  const { categories, loading } = useCategories()
+export default memo(function CategoryTabs({ categoryArticles, categories: initialCategories }: { categoryArticles: Record<string, Article[]>; categories?: Category[] }) {
+  const { categories: ctxCategories, loading } = useCategories()
+  const categories = initialCategories?.length ? initialCategories : ctxCategories
   const [activeSlug, setActiveSlug] = useState<string>("")
 
   useEffect(() => {

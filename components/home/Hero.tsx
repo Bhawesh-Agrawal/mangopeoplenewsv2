@@ -37,7 +37,6 @@ const CoverImage = memo(function CoverImage({
           width={cloudW}
           height={cloudH}
           unoptimized
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 800px"
           className={`w-full h-full object-cover transition-transform duration-700 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
           priority={eager}
           style={applyCrop ? styles.img : undefined}

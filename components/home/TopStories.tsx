@@ -30,7 +30,6 @@ const CoverImage = memo(function CoverImage({
       <Image src={cloudinaryCropUrl(article.cover_image, crop, cloudW, cloudH)}
         alt={article.title}
         width={cloudW} height={cloudH} unoptimized
-        sizes="(max-width: 768px) 100vw, 640px"
         className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
         style={styles.img} draggable={false} />
     </div>
