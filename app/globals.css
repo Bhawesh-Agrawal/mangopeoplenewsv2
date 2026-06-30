@@ -145,7 +145,6 @@ body {
   font-size: 15px;
   line-height: 1.6;
   min-height: 100vh;
-  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -213,7 +212,7 @@ img { display: block; max-width: 100%; }
 }
 
 .serif-text {
-  font-family: 'Lora', Georgia, 'Times New Roman', serif;
+  font-family: var(--font-serif);
   font-weight: 400;
   font-style: italic;
   line-height: 1.5;
@@ -390,7 +389,7 @@ img { display: block; max-width: 100%; }
   border-left: 3px solid var(--accent);
   padding-left: 1.25em;
   margin: 1.5em 0;
-  font-family: 'Lora', Georgia, serif;
+  font-family: var(--font-serif);
   font-style: italic;
   font-size: 1.05em;
   color: var(--text-secondary);

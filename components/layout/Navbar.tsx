@@ -16,7 +16,9 @@ import { getArticles } from "@/lib/api/articles"
 import type { Article, User } from "@/lib/types"
 import { cloudinaryCropUrl, cloudinaryUrl, timeAgo } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
-import SearchOverlay from "@/components/ui/SearchOverlay"
+import dynamic from "next/dynamic"
+
+const SearchOverlay = dynamic(() => import("@/components/ui/SearchOverlay"), { ssr: false })
 
 type NavSlot =
   | { kind: "link"; to: string; icon: React.ElementType; label: string }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Script from "next/script"
 import { Suspense } from "react"
 import { cookies } from "next/headers"
 import { Barlow_Condensed, DM_Sans, Faustina } from "next/font/google"
@@ -14,7 +15,7 @@ import "./globals.css"
 const barlowCondensed = Barlow_Condensed({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["700", "800"],
 })
 
 const dmSans = DM_Sans({
@@ -26,8 +27,8 @@ const dmSans = DM_Sans({
 const faustina = Faustina({
   variable: "--font-serif",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  style: ["italic", "normal"],
+  weight: ["400"],
+  style: ["italic"],
 })
 
 const siteUrl = getSiteUrl()
@@ -106,16 +107,6 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-K0H4C45SLB" />
-        <script suppressHydrationWarning dangerouslySetInnerHTML={{
-          __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-K0H4C45SLB')`,
-        }} />
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9442958982270576" crossOrigin="anonymous" />
-        <script async type="application/javascript" src="https://news.google.com/swg/js/v1/swg-basic.js" />
-        <script suppressHydrationWarning dangerouslySetInnerHTML={{
-          __html: `(self.SWG_BASIC=self.SWG_BASIC||[]).push(function(b){b.init({type:"NewsArticle",isPartOfType:["Product"],isPartOfProductId:"CAowsrbGDA:openaccess",clientOptions:{theme:"light",lang:"en"}})})`,
-        }} />
         <script suppressHydrationWarning type="application/ld+json" dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
@@ -147,6 +138,22 @@ export default async function RootLayout({
         }} />
       </head>
       <body className="min-h-full flex flex-col">
+        <Script
+          id="theme-init"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{ __html: themeInitScript }}
+        />
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-K0H4C45SLB"
+          strategy="afterInteractive"
+        />
+        <Script
+          id="ga-config"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-K0H4C45SLB')`,
+          }}
+        />
         <ThemeProvider initialTheme={initialTheme}>
           <AuthProvider>
             <CategoriesProvider>

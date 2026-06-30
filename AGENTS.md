@@ -33,6 +33,8 @@ Phase 4 (testing + E2E) is mostly complete — **170 tests (9 files)** all passi
 | `lib/apiCache.ts` | In-memory cache with TTL + stale-while-revalidate |
 | `lib/api/server.ts` | Server-only fetch wrapper for Server Components |
 | `lib/utils.ts` | formatCount, timeAgo, cloudinaryUrl, etc. |
+| `components/admin/SiteAnalyticsContent.tsx` | Site analytics page content (recharts, dynamically imported) |
+| `components/admin/ArticleAnalyticsContent.tsx` | Article analytics page content (recharts, dynamically imported) |
 
 ### Route Groups
 | Group | Routes | Layout |
@@ -60,6 +62,19 @@ Phase 4 (testing + E2E) is mostly complete — **170 tests (9 files)** all passi
 - `<Script strategy="beforeInteractive">` in `<body>` (Next.js hoists to `<head>`)
 - Reads `mpn_theme` cookie or `prefers-color-scheme`, sets `dark` class on `<html>` before hydration
 
+### Script loading (Performance Optimization)
+- All external scripts use `next/script` component (not raw `<script>` tags)
+- Theme init: `strategy="beforeInteractive"` — runs before React hydrates
+- GA gtag.js + config: `strategy="afterInteractive"` — non-blocking
+- AdSense and Subscribe with Google (SWG) removed — were unused
+- JSON-LD structured data stays as raw `<script type="application/ld+json">` in `<head>`
+
+### Dynamic Imports (Code Splitting)
+- Admin editor pages (`/admin/editor/new`, `/admin/editor/[id]`) — TipTap + CoverImageEditor dynamically imported with `{ ssr: false }`
+- Analytics pages (`/admin/analytics`, `/admin/analytics/[id]`) — recharts chart content extracted to `components/admin/SiteAnalyticsContent.tsx` and `components/admin/ArticleAnalyticsContent.tsx`, dynamically imported
+- SearchOverlay in Navbar — dynamically imported with `{ ssr: false }` (only loads when user triggers search)
+- DailyAISummary — already dynamically imported in HomeClient.tsx
+
 ## Tests
 - **170 tests** across 9 files — all passing with Vitest + jsdom
 - `__tests__/utils.test.ts` (21) — core utilities
@@ -83,7 +98,9 @@ Phase 4 (testing + E2E) is mostly complete — **170 tests (9 files)** all passi
 - **Playwright E2E**: Chromium-only (headless), dev server auto-starts via `webServer` config; tests in `e2e/` directory.
 - Client Components use `fetch('/api/backend/...')` directly
 - Backend refresh: POST `/auth/refresh` with `body.refreshToken` from `mpn_refresh` cookie
-- Build output: 43 routes (25 static, 18 dynamic), zero warnings
+- Build output: 47 routes (2 static, 45 dynamic), zero warnings
+- **Script loading**: All external scripts use `next/script` with proper strategies — `beforeInteractive` for theme init, `afterInteractive` for GA. No raw `<script>` tags in `<head>`. AdSense and SWG removed (unused).
+- **Dynamic imports**: Admin editor (TipTap), analytics charts (recharts), and SearchOverlay are loaded via `next/dynamic` with `{ ssr: false }` to keep them out of the main bundle.
 
 ## Phase 3 Completion
 All Vite pages ported to Next.js App Router with matching layouts:
