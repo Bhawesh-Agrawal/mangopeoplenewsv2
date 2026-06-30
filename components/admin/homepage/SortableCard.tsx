@@ -3,6 +3,7 @@
 import { useSortable } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { GripVertical, X, Star } from "lucide-react"
+import Image from "next/image"
 import { cloudinaryCropUrl } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import type { CoverCrop } from "@/lib/types"
@@ -66,11 +67,12 @@ export function SortableCard({
         style={{ ...applyCropStyle(crop).container, aspectRatio: "16/9" }}
       >
         {coverImage ? (
-          <img
+          <Image
             src={cloudinaryCropUrl(coverImage, crop, 128, 72)}
             alt=""
             className="w-full h-full object-cover"
             style={applyCropStyle(crop).img}
+            width={64} height={40} unoptimized sizes="64px"
           />
         ) : (
           <div
@@ -163,7 +165,7 @@ export function DragOverlayCard({
         style={{ ...applyCropStyle(crop).container, aspectRatio: "16/9" }}
       >
         {coverImage ? (
-          <img src={cloudinaryCropUrl(coverImage, crop, 128, 72)} alt="" className="w-full h-full object-cover" style={applyCropStyle(crop).img} />
+          <Image src={cloudinaryCropUrl(coverImage, crop, 128, 72)} alt="" className="w-full h-full object-cover" style={applyCropStyle(crop).img} width={64} height={40} unoptimized sizes="64px" />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-[9px] font-bold" style={{ background: "var(--bg-subtle)", color: "var(--text-muted)" }}>No img</div>
         )}

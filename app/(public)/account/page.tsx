@@ -2,6 +2,7 @@
 
 import { useState, useRef, useCallback, type ReactElement } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { useRouter } from "next/navigation"
 import {
   Edit2, Check, X, Camera, LogOut,
@@ -202,10 +203,11 @@ export default function AccountPage() {
                 {avatarUploading ? (
                   <div className="animate-spin w-5 h-5 rounded-full" style={{ border: "2px solid var(--border)", borderTop: "2px solid var(--accent)" }} />
                 ) : user.avatar_url ? (
-                  <img
+                  <Image
                     src={user.avatar_url}
                     alt=""
                     className="w-full h-full object-cover"
+                    width={80} height={80} unoptimized sizes="80px"
                     onError={(e) => { (e.target as HTMLImageElement).style.display = "none" }}
                   />
                 ) : (
@@ -333,7 +335,7 @@ export default function AccountPage() {
                       style={{ border: "2px solid var(--border)" }}
                       title={style}
                     >
-                      <img src={url} alt={style} className="w-full h-full" />
+                      <Image src={url} alt={style} className="w-full h-full" width={80} height={80} unoptimized sizes="80px" />
                     </button>
                   )
                 })}

@@ -2,8 +2,9 @@
 
 import { useState, useMemo, useCallback } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { Clock, Eye, ArrowRight, SlidersHorizontal } from "lucide-react"
-import { cloudinaryCropUrl, cloudinaryCropSrcSet, timeAgo, formatCount } from "@/lib/utils"
+import { cloudinaryCropUrl, timeAgo, formatCount } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import type { Article } from "@/lib/types"
 
@@ -72,11 +73,10 @@ function ArticleCard({ article, featured = false }: { article: Article; featured
           {article.cover_image ? (
             <div className="overflow-hidden"
               style={{ ...styles.container, aspectRatio: "16/9", minHeight: "200px" }}>
-              <img src={cloudinaryCropUrl(article.cover_image, crop, 1280, 720)}
-                srcSet={cloudinaryCropSrcSet(article.cover_image, crop, 1280, 720)}
+              <Image src={cloudinaryCropUrl(article.cover_image, crop, 1280, 720)}
                 alt={article.title}
                 className={`w-full h-full object-cover transition-transform duration-300 ${hasCropZoom ? "" : "group-hover:scale-[1.03]"}`}
-                width={1280} height={720} style={styles.img} />
+                width={1280} height={720} unoptimized sizes="(max-width: 768px) 100vw, 400px" style={styles.img} />
             </div>
           ) : (
             <div className="flex items-center justify-center"
@@ -127,11 +127,10 @@ function ArticleCard({ article, featured = false }: { article: Article; featured
       {article.cover_image ? (
         <div className="overflow-hidden flex-shrink-0"
           style={{ ...styles.container, aspectRatio: "16/9" }}>
-          <img src={cloudinaryCropUrl(article.cover_image, crop, 720, 405)}
-            srcSet={cloudinaryCropSrcSet(article.cover_image, crop, 720, 405)}
+          <Image src={cloudinaryCropUrl(article.cover_image, crop, 720, 405)}
             alt={article.title}
             className={`w-full h-full object-cover transition-transform duration-300 ${hasCropZoom ? "" : "group-hover:scale-[1.03]"}`}
-            loading="lazy" width={720} height={405} style={styles.img} />
+            width={720} height={405} unoptimized sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" style={styles.img} />
         </div>
       ) : (
         <div className="flex-shrink-0 flex items-center justify-center"
@@ -245,7 +244,7 @@ export default function UserClient({ profile, articles: initialArticles, paginat
               <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl overflow-hidden flex items-center justify-center text-4xl sm:text-5xl font-bold"
                 style={{ background: "var(--accent-light)", color: "var(--accent)", boxShadow: "0 0 0 4px var(--accent)" }}>
                 {profile.avatar_url ? (
-                  <img src={profile.avatar_url} alt={profile.full_name} className="w-full h-full object-cover" />
+                  <Image src={profile.avatar_url} alt={profile.full_name} className="w-full h-full object-cover" width={144} height={144} unoptimized sizes="144px" />
                 ) : (
                   profile.full_name?.charAt(0)?.toUpperCase() ?? "?"
                 )}

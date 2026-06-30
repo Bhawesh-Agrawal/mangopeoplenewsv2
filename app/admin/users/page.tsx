@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Image from "next/image"
 import { Search, X, CheckCircle2, XCircle, Clock, ChevronDown } from "lucide-react"
 import { useAdmin, type AdminUser } from "@/lib/admin/AdminContext"
 import { timeAgo } from "@/lib/utils"
@@ -143,7 +144,7 @@ export default function AdminUsers() {
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold flex-shrink-0 overflow-hidden" style={{ background: "var(--accent-light)", color: "var(--accent)" }}>
-                            {u.avatar_url ? <img src={u.avatar_url} alt="" className="w-full h-full object-cover" /> : u.full_name?.charAt(0)?.toUpperCase()}
+                            {u.avatar_url ? <Image src={u.avatar_url} alt="" className="w-full h-full object-cover" width={32} height={32} unoptimized sizes="32px" /> : u.full_name?.charAt(0)?.toUpperCase()}
                           </div>
                           <div className="min-w-0">
                             <p className="font-medium truncate max-w-[160px]" style={{ color: "var(--text-primary)" }}>{u.full_name}</p>

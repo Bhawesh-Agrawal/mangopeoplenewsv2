@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback, Suspense } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { useSearchParams, useRouter } from "next/navigation"
 import { Search, X, Clock, Eye, SlidersHorizontal } from "lucide-react"
 import { getArticles } from "@/lib/api/articles"
@@ -39,9 +40,9 @@ function ArticleCard({ article }: { article: Article }) {
       {article.cover_image ? (
         <div className="overflow-hidden flex-shrink-0"
           style={{ ...styles.container, aspectRatio: "16/9" }}>
-          <img src={cloudinaryCropUrl(article.cover_image, crop, 1280, 720)} alt={article.title}
+          <Image src={cloudinaryCropUrl(article.cover_image, crop, 1280, 720)} alt={article.title}
             className={`w-full h-full object-cover transition-transform duration-300 ${hasCropZoom ? '' : 'group-hover:scale-[1.03]'}`}
-            width={1280} height={720} style={styles.img} />
+            width={1280} height={720} unoptimized sizes="(max-width: 768px) 100vw, 384px" style={styles.img} />
         </div>
       ) : (
         <div className="flex-shrink-0 flex items-center justify-center"

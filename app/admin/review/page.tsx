@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Image from "next/image"
 import {
   CheckCircle, XCircle, RotateCcw, Eye, Clock,
   AlertTriangle, FileText, ChevronDown, ChevronUp,
@@ -69,9 +70,9 @@ function ArticleReviewCard({ article, onAction, }: {
           {article.cover_image && (
             <div className="flex-shrink-0 rounded-xl overflow-hidden"
               style={{ ...applyCropStyle(article.cover_crop ?? null).container, width: "80px", aspectRatio: "16/9" }}>
-              <img src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 160, 90)} alt=""
+              <Image src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 160, 90)} alt=""
                 className="w-full h-full object-cover" style={applyCropStyle(article.cover_crop ?? null).img}
-                width={160} height={90} />
+                width={80} height={45} unoptimized sizes="80px" />
             </div>
           )}
         </div>

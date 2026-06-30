@@ -2,6 +2,7 @@
 
 import { useEffect, useState, Suspense } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { useRouter, useSearchParams } from "next/navigation"
 import { resetPassword } from "@/lib/api/auth"
 
@@ -60,7 +61,9 @@ function ResetPasswordForm() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 py-10" style={{ background: "var(--bg)" }}>
       <Link href="/" className="mb-8 block text-center">
-        <img src="/logo.png" alt="Mango People News" className="mx-auto h-10 w-auto" />
+        <span className="relative block mx-auto h-10 w-10">
+          <Image src="/logo.png" alt="Mango People News" fill sizes="40px" />
+        </span>
         <div className="font-display font-bold tracking-tight mt-3" style={{ fontSize: "26px", color: "var(--text-primary)", letterSpacing: "-0.01em" }}>
           Mango People News
         </div>

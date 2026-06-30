@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
 import {
   Sun, Moon, Menu, X,
@@ -84,7 +85,7 @@ function DesktopUserMenu({ user }: { user: User }) {
         <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden"
           style={{ background: "var(--accent-light)", color: "var(--accent)" }}>
           {user.avatar_url
-            ? <img src={user.avatar_url} alt="" className="w-full h-full object-cover" />
+            ? <Image src={user.avatar_url} alt="" className="w-full h-full object-cover" width={24} height={24} unoptimized sizes="24px" />
             : user.full_name.charAt(0).toUpperCase()
           }
         </div>
@@ -234,7 +235,9 @@ export default function Navbar() {
         <div className="page-container">
           <div className="flex items-center justify-between h-16">
             <Link href="/" className="flex items-center gap-2.5 shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2" aria-label="Mango People News, go to homepage">
-              <img src="/logo.png" alt="" className="h-9 w-auto transition-transform duration-200 motion-reduce:transition-none hover:scale-105" />
+              <span className="relative block h-9 w-9 transition-transform duration-200 motion-reduce:transition-none hover:scale-105">
+                <Image src="/logo.png" alt="" fill sizes="36px" />
+              </span>
               <div className="leading-none select-none">
                 <div className="font-display text-xl font-bold tracking-tight leading-none" style={{ color: "var(--text-primary)" }}>
                   MANGO PEOPLE
@@ -368,7 +371,7 @@ export default function Navbar() {
                 <div className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-lg font-bold overflow-hidden"
                   style={{ background: "var(--accent-light)", color: "var(--accent)" }}>
                   {user.avatar_url
-                    ? <img src={user.avatar_url} className="w-full h-full object-cover" alt="" />
+                    ? <Image src={user.avatar_url} className="w-full h-full object-cover" alt="" width={44} height={44} unoptimized sizes="44px" />
                     : user.full_name.charAt(0).toUpperCase()
                   }
                 </div>
@@ -468,9 +471,9 @@ export default function Navbar() {
                         {article.cover_image && (
                           <div className="w-14 rounded-md shrink-0 overflow-hidden"
                             style={{ ...applyCropStyle(article.cover_crop ?? null).container, aspectRatio: "16/9" }}>
-                            <img src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 112, 63)} alt=""
+                            <Image src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 112, 63)} alt=""
                               className="w-full h-full object-cover" style={applyCropStyle(article.cover_crop ?? null).img}
-                              loading="lazy" width={112} height={63} />
+                              width={56} height={32} unoptimized sizes="56px" />
                           </div>
                         )}
                         <div className="flex-1 min-w-0 pt-0.5">

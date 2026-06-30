@@ -1,8 +1,11 @@
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
-  // Server-side env vars are automatically available via process.env
-  // No special config needed for BACKEND_API_URL
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "res.cloudinary.com" },
+    ],
+  },
 
   async redirects() {
     return [

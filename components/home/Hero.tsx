@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { Clock, Eye, ArrowRight, BookOpen } from "lucide-react"
 import { cloudinaryCropUrl, cloudinaryCropSrcSet, cloudinaryUrl, timeAgo, formatCount, truncate } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
@@ -29,16 +30,15 @@ function CoverImage({
     <div className={`w-full overflow-hidden ${className}`}
       style={{ ...styles.container, aspectRatio: "16 / 9" }}>
       {article.cover_image ? (
-        <img
+        <Image
           src={cloudinaryCropUrl(article.cover_image, crop, cloudW, cloudH)}
-          srcSet={cloudinaryCropSrcSet(article.cover_image, crop, cloudW, cloudH)}
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 800px"
           alt={article.title}
-          className={`w-full h-full object-cover transition-transform duration-700 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
-          loading={eager ? "eager" : "lazy"}
-          fetchPriority={eager ? "high" : undefined}
           width={cloudW}
           height={cloudH}
+          unoptimized
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 800px"
+          className={`w-full h-full object-cover transition-transform duration-700 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
+          priority={eager}
           style={applyCrop ? styles.img : undefined}
           draggable={false}
         />
@@ -54,9 +54,10 @@ function ArticleRow({ article }: { article: Article }) {
     <Link href={`/article/${article.slug}`} className="flex items-start gap-3 group py-2.5">
       {article.cover_image && (
         <div className="flex-shrink-0 rounded-lg overflow-hidden" style={{ width: "120px", aspectRatio: "16 / 9" }}>
-          <img src={cloudinaryUrl(article.cover_image, 240, 135)} alt={article.title}
+          <Image src={cloudinaryUrl(article.cover_image, 240, 135)} alt={article.title}
+            width={240} height={135} unoptimized
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-            loading="lazy" draggable={false} />
+            draggable={false} />
         </div>
       )}
       <div className="flex-1 min-w-0">
@@ -139,7 +140,7 @@ export default function Hero({ articles }: { articles: Article[] }) {
 
       <div className="hidden md:block page-container py-6">
         <div className="grid grid-cols-3 gap-6 items-stretch">
-          <div className="col-span-2 flex flex-col gap-4 h-full">
+          <div className="col-span-2 flex flex-col gap-4">
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 {main.is_breaking && <span className="breaking-strip">● Breaking</span>}
@@ -172,7 +173,7 @@ export default function Hero({ articles }: { articles: Article[] }) {
             </div>
 
             <Link href={`/article/${main.slug}`}
-              className="block relative rounded-2xl overflow-hidden group flex-1">
+              className="block relative rounded-2xl overflow-hidden group">
               <CoverImage article={main} cloudW={1280} cloudH={720} className="rounded-2xl" eager applyCrop />
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden" aria-hidden="true">
                 <span className="font-display font-bold uppercase select-none whitespace-nowrap"

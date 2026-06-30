@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { Clock, Eye, TrendingUp } from "lucide-react"
 import { useArticles } from "@/hooks/useArticles"
 import { useTrending } from "@/hooks/useTrending"
@@ -26,11 +27,11 @@ function CoverImage({
   return (
     <div className={`w-full overflow-hidden ${className}`}
       style={{ ...styles.container, aspectRatio: "16 / 9" }}>
-      <img src={cloudinaryCropUrl(article.cover_image, crop, cloudW, cloudH)}
-        srcSet={cloudinaryCropSrcSet(article.cover_image, crop, cloudW, cloudH)}
-        sizes="(max-width: 768px) 100vw, 640px" alt={article.title}
+      <Image src={cloudinaryCropUrl(article.cover_image, crop, cloudW, cloudH)}
+        alt={article.title}
+        width={cloudW} height={cloudH} unoptimized
+        sizes="(max-width: 768px) 100vw, 640px"
         className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
-        loading="lazy" width={cloudW} height={cloudH}
         style={styles.img} draggable={false} />
     </div>
   )

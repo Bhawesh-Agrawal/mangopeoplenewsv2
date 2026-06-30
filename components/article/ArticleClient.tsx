@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import {
   Heart, Bookmark, Link2, CornerDownRight, Trash2, X
 } from "lucide-react"
@@ -339,7 +340,7 @@ function CommentsSection({
                 <div className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-[11px] font-semibold overflow-hidden mt-0.5"
                   style={{ background: "var(--bg-subtle)", color: "var(--text-muted)" }}>
                   {comment.author_avatar
-                    ? <img src={comment.author_avatar} alt="" className="w-full h-full object-cover" />
+                    ? <Image src={comment.author_avatar} alt="" className="w-full h-full object-cover" width={28} height={28} unoptimized sizes="28px" />
                     : (comment.author_name?.charAt(0) ?? "?").toUpperCase()
                   }
                 </div>
@@ -390,7 +391,7 @@ function CommentsSection({
                           <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-semibold overflow-hidden mt-0.5"
                             style={{ background: "var(--bg-subtle)", color: "var(--text-muted)" }}>
                             {reply.author_avatar
-                              ? <img src={reply.author_avatar} alt="" className="w-full h-full object-cover" />
+                              ? <Image src={reply.author_avatar} alt="" className="w-full h-full object-cover" width={24} height={24} unoptimized sizes="24px" />
                               : (reply.author_name?.charAt(0) ?? "?").toUpperCase()
                             }
                           </div>
@@ -504,14 +505,7 @@ export default function ArticleClient({ article }: ArticleClientProps) {
 
       {showSaveGate && <SaveGateModal onClose={() => setShowSaveGate(false)} />}
 
-      <div className="mb-3">
-        <ActionBar article={article} liked={liked} likeCount={likeCount}
-          saved={saved} savePending={savePending} onLike={handleLike} onSave={handleSave} />
-      </div>
-
-      <div style={{ display: "none" }}>{/* Hook trigger container */}</div>
-      
-      {/* We will render this container for bottom action bar trigger */}
+      {/* Action bar before comments */}
       <div className="mt-8 pt-6" style={{ borderTop: "1px solid var(--border)" }}>
         <ActionBar article={article} liked={liked} likeCount={likeCount}
           saved={saved} savePending={savePending} onLike={handleLike} onSave={handleSave} />

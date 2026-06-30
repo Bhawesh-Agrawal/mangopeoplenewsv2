@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef, useCallback } from "react"
+import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { Search, X, TrendingUp, ArrowRight } from "lucide-react"
 import { getArticles } from "@/lib/api/articles"
@@ -261,9 +262,9 @@ function Results({
           <div className="flex-shrink-0 rounded-lg overflow-hidden"
             style={{ ...applyCropStyle(article.cover_crop ?? null).container, width: "56px", aspectRatio: "16/9", background: "var(--bg-subtle)" }}>
             {article.cover_image && (
-              <img src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 112, 63)} alt=""
+              <Image src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 112, 63)} alt=""
                 className="w-full h-full object-cover" style={applyCropStyle(article.cover_crop ?? null).img}
-                width={112} height={63} />
+                width={56} height={32} unoptimized sizes="56px" />
             )}
           </div>
           <div className="flex-1 min-w-0">

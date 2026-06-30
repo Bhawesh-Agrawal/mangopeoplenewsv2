@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import Image from "next/image"
 import { Mail, Phone, ArrowRight } from "lucide-react"
 
 export const metadata: Metadata = {
@@ -46,9 +47,10 @@ function MemberCard({ member }: { member: (typeof team)[0] }) {
     <div className="flex flex-col">
       <div className="w-full mb-6 overflow-hidden" style={{ aspectRatio: "3 / 4", background: "var(--bg-subtle)" }}>
         {member.photo ? (
-          <img src={member.photo} alt={member.name}
+          <Image src={member.photo} alt={member.name}
             className="w-full h-full"
-            style={{ display: "block", objectFit: "cover", objectPosition: "top center" }} />
+            style={{ display: "block", objectFit: "cover", objectPosition: "top center" }}
+            width={400} height={533} unoptimized sizes="(max-width: 640px) 100vw, 33vw" />
         ) : (
           <div className="w-full h-full flex items-center justify-center font-display font-black select-none"
             style={{ color: "var(--accent)", fontSize: "48px" }}>

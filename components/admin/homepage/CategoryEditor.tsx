@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Image from "next/image"
 import {
   DndContext, closestCenter, PointerSensor, TouchSensor,
   useSensor, useSensors, DragOverlay,
@@ -99,8 +100,9 @@ function SortableCategorySection({
                 <div className="w-10 h-6 rounded flex-shrink-0 overflow-hidden"
                   style={{ ...applyCropStyle(pin.cover_crop ?? null).container, aspectRatio: "16/9" }}>
                   {pin.cover_image ? (
-                    <img src={cloudinaryCropUrl(pin.cover_image, pin.cover_crop ?? null, 80, 45)} alt=""
-                      className="w-full h-full object-cover" style={applyCropStyle(pin.cover_crop ?? null).img} />
+                    <Image src={cloudinaryCropUrl(pin.cover_image, pin.cover_crop ?? null, 80, 45)} alt=""
+                      className="w-full h-full object-cover" style={applyCropStyle(pin.cover_crop ?? null).img}
+                      width={40} height={24} unoptimized sizes="40px" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-[8px] font-bold"
                       style={{ background: "var(--bg-subtle)", color: "var(--text-muted)" }}>No img</div>

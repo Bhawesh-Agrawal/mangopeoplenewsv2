@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { ArrowRight, Shield, Users, Zap, CheckCircle } from "lucide-react"
 import { useArticles } from "@/hooks/useArticles"
 import { cloudinaryCropUrl } from "@/lib/utils"
@@ -19,14 +20,15 @@ function ArticleCard({ article }: { article: any }) {
       {article.cover_image && (
         <div className="flex-shrink-0 w-20 rounded-xl overflow-hidden"
           style={{ ...styles.container, aspectRatio: "16/9" }}>
-          <img
+          <Image
             src={cloudinaryCropUrl(article.cover_image, crop, 160, 90)}
             alt={article.title}
             className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
             style={styles.img}
-            loading="lazy"
             width={160}
             height={90}
+            unoptimized
+            sizes="80px"
           />
         </div>
       )}

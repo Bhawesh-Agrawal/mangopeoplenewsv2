@@ -1,11 +1,12 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import Image from "next/image"
 import { notFound } from "next/navigation"
 import { ChevronRight, Clock, Eye } from "lucide-react"
 import { apiFetch } from "@/lib/api/server"
 import { getSiteUrl } from "@/lib/api/auth-helpers"
 import type { Article } from "@/lib/types"
-import { cloudinaryCropUrl, cloudinaryCropSrcSet, cloudinaryUrl, timeAgo, formatCount, formatDate } from "@/lib/utils"
+import { cloudinaryCropUrl, cloudinaryUrl, timeAgo, formatCount, formatDate } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import AISummaryBlock from "@/components/article/AISummaryBlock"
 import ArticleClient from "@/components/article/ArticleClient"
@@ -78,11 +79,10 @@ function CoverImage({ article }: { article: Article }) {
   const crop = article.cover_crop ?? null
   const hasCropZoom = (crop?.zoom ?? 1) > 1
   return (
-    <img src={cloudinaryCropUrl(article.cover_image!, crop, 1280, 720)}
-      srcSet={cloudinaryCropSrcSet(article.cover_image!, crop, 1280, 720)}
+    <Image src={cloudinaryCropUrl(article.cover_image!, crop, 1280, 720)}
       alt={article.title}
       className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
-      loading="lazy" width={1280} height={720}
+      width={1280} height={720} unoptimized sizes="100vw"
       style={styles.img} draggable={false} />
   )
 }
@@ -225,8 +225,8 @@ export default async function ArticlePage({ params }: PageProps) {
                         <div className="rounded-full overflow-hidden border border-[var(--border)]"
                           style={{ width: "52px", height: "52px", filter: "grayscale(100%)" }}>
                           {(article.author_avatar) ? (
-                            <img src={article.author_avatar} alt={article.author_name}
-                              className="w-full h-full object-cover" />
+                            <Image src={article.author_avatar} alt={article.author_name}
+                              className="w-full h-full object-cover" width={52} height={52} unoptimized sizes="52px" />
                           ) : (
                             <div className="flex h-full w-full items-center justify-center bg-[var(--bg-subtle)] text-lg font-semibold"
                               style={{ color: "var(--text-secondary)" }}>
@@ -307,9 +307,9 @@ export default async function ArticlePage({ params }: PageProps) {
                         className="flex items-start gap-3 group">
                         {a.cover_image && (
                           <div className="flex-shrink-0 rounded-lg overflow-hidden" style={{ width: "120px", aspectRatio: "16 / 9" }}>
-                            <img src={cloudinaryCropUrl(a.cover_image, a.cover_crop ?? null, 240, 135)} alt={a.title}
+                            <Image src={cloudinaryCropUrl(a.cover_image, a.cover_crop ?? null, 240, 135)} alt={a.title}
                               className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                              loading="lazy" width={120} height={67.5} draggable={false} />
+                              width={120} height={67} unoptimized sizes="120px" draggable={false} />
                           </div>
                         )}
                         <div className="flex-1 min-w-0">
@@ -357,9 +357,9 @@ export default async function ArticlePage({ params }: PageProps) {
                     {a.cover_image && (
                       <div className="flex-shrink-0 rounded-lg overflow-hidden sm:w-full sm:flex-shrink"
                         style={{ width: "120px", aspectRatio: "16 / 9" }}>
-                        <img src={cloudinaryCropUrl(a.cover_image, a.cover_crop ?? null, 240, 135)} alt={a.title}
+                        <Image src={cloudinaryCropUrl(a.cover_image, a.cover_crop ?? null, 240, 135)} alt={a.title}
                           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                          loading="lazy" width={120} height={67.5} draggable={false} />
+                          width={120} height={67} unoptimized sizes="120px" draggable={false} />
                       </div>
                     )}
                     <div className="flex-1 sm:mt-2">

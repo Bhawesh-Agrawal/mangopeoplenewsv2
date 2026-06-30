@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { ArrowRight, Clock, Eye } from "lucide-react"
 import { cloudinaryCropUrl, cloudinaryCropSrcSet, cloudinaryUrl, timeAgo, formatCount } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
@@ -14,12 +15,11 @@ function ArticleCover({ article, className = "" }: { article: Article; className
   return (
     <div className={`w-full rounded-lg overflow-hidden ${className}`}
       style={{ ...styles.container, aspectRatio: "16 / 9" }}>
-      <img src={cloudinaryCropUrl(article.cover_image!, crop, 720, 405)}
-        srcSet={cloudinaryCropSrcSet(article.cover_image!, crop, 720, 405)}
-        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 400px"
+      <Image src={cloudinaryCropUrl(article.cover_image!, crop, 720, 405)}
         alt={article.title}
+        width={720} height={405} unoptimized
+        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 400px"
         className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
-        loading="lazy" width={720} height={405}
         style={styles.img} draggable={false} />
     </div>
   )
@@ -141,9 +141,10 @@ function SmallStackCard({ article }: { article: Article }) {
       style={{ borderBottom: "1px solid var(--border-muted)" }}>
       {article.cover_image && (
         <div className="flex-shrink-0 rounded-lg overflow-hidden" style={{ width: "120px", aspectRatio: "16 / 9" }}>
-          <img src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 240, 135)} alt={article.title}
+          <Image src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 240, 135)} alt={article.title}
+            width={240} height={135} unoptimized
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-            loading="lazy" draggable={false} />
+            draggable={false} />
         </div>
       )}
       <div className="flex-1 min-w-0">

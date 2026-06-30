@@ -1,5 +1,7 @@
 "use client"
 
+import Image from "next/image"
+
 import { cloudinaryCropUrl } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import type { HeroPin, CategoryPin } from "@/lib/api/adminHome"
@@ -27,8 +29,9 @@ function MiniArticleCard({ title, coverImage, coverCrop, isMain = false }: {
         }}
       >
         {coverImage ? (
-          <img src={cloudinaryCropUrl(coverImage, crop, isMain ? 96 : 64, isMain ? 54 : 36)} alt=""
-            className="w-full h-full object-cover" style={applyCropStyle(crop).img} />
+          <Image src={cloudinaryCropUrl(coverImage, crop, isMain ? 96 : 64, isMain ? 54 : 36)} alt=""
+            className="w-full h-full object-cover" style={applyCropStyle(crop).img}
+            width={isMain ? 96 : 64} height={isMain ? 54 : 36} unoptimized sizes="96px" />
         ) : (
           <div className="w-full h-full" style={{ background: "var(--bg-subtle)" }} />
         )}

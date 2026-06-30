@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback, useRef } from "react"
+import Image from "next/image"
 import { Search, Loader2 } from "lucide-react"
 import { cloudinaryCropUrl } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
@@ -54,8 +55,9 @@ export default function SearchModal({ open, onClose, onSelect }: {
               <div className="w-14 h-8 rounded flex-shrink-0 overflow-hidden"
                 style={{ ...applyCropStyle(article.cover_crop ?? null).container, aspectRatio: "16/9" }}>
                 {article.cover_image ? (
-                  <img src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 112, 63)} alt=""
-                    className="w-full h-full object-cover" style={applyCropStyle(article.cover_crop ?? null).img} />
+                  <Image src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 112, 63)} alt=""
+                    className="w-full h-full object-cover" style={applyCropStyle(article.cover_crop ?? null).img}
+                    width={56} height={32} unoptimized sizes="56px" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-[8px] font-bold" style={{ background: "var(--bg-subtle)", color: "var(--text-muted)" }}>No img</div>
                 )}

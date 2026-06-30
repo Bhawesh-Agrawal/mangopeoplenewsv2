@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback, Suspense } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { useSearchParams, useRouter } from "next/navigation"
 import { Clock, Eye, Search, X } from "lucide-react"
 import { getArticles } from "@/lib/api/articles"
@@ -95,10 +96,10 @@ function ArticleRow({ article }: { article: Article }) {
       {article.cover_image && (
         <div className="flex-shrink-0 rounded-lg overflow-hidden"
           style={{ ...applyCropStyle(article.cover_crop ?? null).container, width: "120px", aspectRatio: "16 / 9" }}>
-          <img src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 240, 135)} alt={article.title}
+          <Image src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 240, 135)} alt={article.title}
             className={`w-full h-full object-cover transition-transform duration-300 ${(article.cover_crop?.zoom ?? 1) > 1 ? '' : 'group-hover:scale-105'}`}
             style={applyCropStyle(article.cover_crop ?? null).img}
-            loading="lazy" draggable={false} />
+            width={120} height={67} unoptimized sizes="120px" draggable={false} />
         </div>
       )}
     </Link>

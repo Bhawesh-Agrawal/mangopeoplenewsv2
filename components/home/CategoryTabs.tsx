@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { Clock, ArrowRight } from "lucide-react"
 import { useCategories } from "@/lib/categories/CategoriesProvider"
 import { useArticles } from "@/hooks/useArticles"
@@ -40,11 +41,11 @@ function CategoryArticleCard({ article }: { article: Article }) {
       {article.cover_image && (
         <div className="w-full overflow-hidden flex-shrink-0 img-zoom"
           style={{ ...styles.container, aspectRatio: "16/9" }}>
-          <img src={cloudinaryCropUrl(article.cover_image, crop, 640, 360)}
-            srcSet={cloudinaryCropSrcSet(article.cover_image, crop, 640, 360)}
-            sizes="(max-width: 768px) 50vw, 33vw" alt={article.title}
+          <Image src={cloudinaryCropUrl(article.cover_image, crop, 640, 360)}
+            alt={article.title}
+            width={640} height={360} unoptimized
+            sizes="(max-width: 768px) 50vw, 33vw"
             className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
-            loading="lazy" width={640} height={360}
             style={styles.img} />
         </div>
       )}

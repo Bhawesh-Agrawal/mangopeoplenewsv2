@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { useCategories } from "@/lib/categories/CategoriesProvider"
 
 const LINKS: Record<string, { label: string; href: string; external?: boolean }[]> = {
@@ -89,7 +90,9 @@ export default function Footer() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             <div className="col-span-2 md:col-span-1 space-y-3">
               <Link href="/" className="flex items-center gap-3">
-                <img src="/logo.png" alt="" className="h-9 w-auto" />
+                <span className="relative block h-9 w-9">
+                  <Image src="/logo.png" alt="" fill sizes="36px" />
+                </span>
                 <div className="leading-none">
                   <div className="font-display text-lg font-black tracking-tight leading-none" style={{ color: "var(--text-primary)" }}>
                     MANGO PEOPLE

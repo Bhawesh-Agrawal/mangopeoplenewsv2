@@ -2,6 +2,7 @@
 
 import { useState, useEffect, type ReactNode } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { usePathname } from "next/navigation"
 import {
   LayoutDashboard, FileText, Users, Mail,
@@ -150,7 +151,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                 <div className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0 overflow-hidden"
                   style={{ background: "var(--accent-light)", color: "var(--accent)" }}>
                   {user?.avatar_url
-                    ? <img src={user.avatar_url} alt="" className="w-full h-full object-cover" />
+                    ? <Image src={user.avatar_url} alt="" className="w-full h-full object-cover" width={28} height={28} unoptimized sizes="28px" />
                     : user?.full_name?.charAt(0)?.toUpperCase()
                   }
                 </div>

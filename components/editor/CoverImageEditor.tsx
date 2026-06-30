@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef, useState, useCallback } from "react"
+import Image from "next/image"
 import {
   ZoomIn, ZoomOut, RotateCcw, Crop,
   ChevronDown, ChevronUp, Target,
@@ -154,11 +155,12 @@ export default function CoverImageEditor({ imageUrl, crop, onChange }: Props) {
             onTouchEnd={onTouchEnd}
             onWheel={onWheel}
           >
-            <img
+            <Image
               src={imageUrl}
               alt="Crop preview"
               draggable={false}
               style={cropImgStyle}
+              width={640} height={360} unoptimized sizes="100vw"
             />
 
             <div
@@ -380,10 +382,11 @@ export default function CoverImageEditor({ imageUrl, crop, onChange }: Props) {
               className="rounded-xl overflow-hidden"
               style={{ aspectRatio: "16 / 9", border: "1px solid var(--border)" }}
             >
-              <img
+              <Image
                 src={cloudinaryCropUrl(imageUrl, safeCrop, 1280, 720)}
                 alt="Output preview"
                 draggable={false}
+                width={640} height={360} unoptimized sizes="100vw"
                 style={{
                   width:           "100%",
                   height:          "100%",
