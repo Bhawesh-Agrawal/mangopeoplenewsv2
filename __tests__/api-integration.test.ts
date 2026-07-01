@@ -466,14 +466,36 @@ describe("categories API", () => {
     })
   })
 
-  it("deleteCategory sends DELETE", async () => {
-    const { deleteCategory } = await import("@/lib/api/categories")
-    mockFetch(true, { data: { message: "Deleted" } })
-    const result = await deleteCategory("c1")
+  it("archiveCategory sends DELETE", async () => {
+    const { archiveCategory } = await import("@/lib/api/categories")
+    mockFetch(true, { data: { message: "Archived" } })
+    const result = await archiveCategory("c1")
     expect(global.fetch).toHaveBeenCalledWith(
       "/api/backend/categories/c1",
       expect.objectContaining({ method: "DELETE" }),
     )
-    expect(result.data.message).toBe("Deleted")
+    expect(result.data.message).toBe("Archived")
+  })
+
+  it("restoreCategory sends PUT with is_active true", async () => {
+    const { restoreCategory } = await import("@/lib/api/categories")
+    mockFetch(true, { data: { id: "c1", name: "Test", is_active: true } })
+    const result = await restoreCategory("c1")
+    expect(global.fetch).toHaveBeenCalledWith(
+      "/api/backend/categories/c1",
+      expect.objectContaining({ method: "PUT" }),
+    )
+    expect(result.data.is_active).toBe(true)
+  })
+
+  it("getAdminCategories fetches from admin endpoint", async () => {
+    const { getAdminCategories } = await import("@/lib/api/categories")
+    mockFetch(true, { data: [{ id: "c1", name: "Test" }] })
+    const result = await getAdminCategories()
+    expect(global.fetch).toHaveBeenCalledWith(
+      "/api/backend/categories/admin",
+      expect.anything(),
+    )
+    expect(result.data).toHaveLength(1)
   })
 })

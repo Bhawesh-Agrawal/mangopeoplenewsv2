@@ -18,6 +18,10 @@ export function getCategories(): Promise<ApiResponse<Category[]>> {
   return apiFetch("/categories")
 }
 
+export function getAdminCategories(): Promise<ApiResponse<Category[]>> {
+  return apiFetch("/categories/admin")
+}
+
 export function createCategory(
   category: { name: string; color?: string; sort_order?: number },
 ): Promise<ApiResponse<Category>> {
@@ -37,6 +41,13 @@ export function updateCategory(
   })
 }
 
-export function deleteCategory(id: string): Promise<ApiResponse<{ message: string }>> {
+export function archiveCategory(id: string): Promise<ApiResponse<{ message: string }>> {
   return apiFetch(`/categories/${id}`, { method: "DELETE" })
+}
+
+export function restoreCategory(id: string): Promise<ApiResponse<Category>> {
+  return apiFetch(`/categories/${id}`, {
+    method: "PUT",
+    body: JSON.stringify({ is_active: true }),
+  })
 }
