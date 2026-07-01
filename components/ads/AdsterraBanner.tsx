@@ -7,9 +7,10 @@ interface AdsterraBannerProps {
   width: number
   height: number
   className?: string
+  minHeight?: number
 }
 
-export default function AdsterraBanner({ adKey, width, height, className }: AdsterraBannerProps) {
+export default function AdsterraBanner({ adKey, width, height, className, minHeight }: AdsterraBannerProps) {
   const loaded = useRef(false)
 
   useEffect(() => {
@@ -38,7 +39,7 @@ export default function AdsterraBanner({ adKey, width, height, className }: Adst
     <div className={className ?? "flex justify-center my-6 lg:my-8"}>
       <div
         className="rounded-xl overflow-hidden"
-        style={{ width, height, background: "var(--bg-subtle)" }}
+        style={{ width, minHeight: minHeight ?? height, background: "var(--bg-subtle)" }}
       />
     </div>
   )

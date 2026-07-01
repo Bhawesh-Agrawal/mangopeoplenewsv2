@@ -19,6 +19,16 @@ export default function HomeClient({ data }: { data: HomeData }) {
     <>
       <BreakingBar articles={data.breaking ?? []} />
       <Hero articles={data.hero ?? []} />
+
+      <section className="page-container py-4 md:py-6">
+        <AdsterraBanner
+          adKey="d6e86cf02fe889b919c4b77553264518"
+          width={728}
+          height={90}
+          className="flex justify-center my-4 lg:my-6"
+        />
+      </section>
+
       <TopStories articles={data.hero ?? []} />
       <CategorySections
         categories={data.categories ?? []}
@@ -26,14 +36,27 @@ export default function HomeClient({ data }: { data: HomeData }) {
         marketQuotes={data.marketQuotes ?? []}
       />
       <AdsterraNative />
-      <CategoryTabs categoryArticles={data.categoryArticles ?? {}} categories={data.categories ?? []} />
+      <CategoryTabs
+        categoryArticles={data.categoryArticles ?? {}}
+        categories={data.categories ?? []}
+        renderAd={() => <AdsterraNative />}
+      />
       <AdsterraBanner
-        adKey="8d055c53f1c74b83fa3b87dec958f87b"
-        width={320}
-        height={50}
-        className="flex justify-center sm:hidden"
+        adKey="d6e86cf02fe889b919c4b77553264518"
+        width={728}
+        height={90}
+        className="flex justify-center"
       />
       <DailyAISummary articles={data.hero ?? []} />
+
+      <section className="page-container py-4 md:py-6">
+        <AdsterraBanner
+          adKey="8d055c53f1c74b83fa3b87dec958f87b"
+          width={728}
+          height={90}
+          className="flex justify-center my-4 lg:my-6"
+        />
+      </section>
     </>
   )
 }

@@ -1,6 +1,6 @@
 "use client"
 
-import { memo, useState, useEffect, useMemo } from "react"
+import { memo, useState, useEffect, useMemo, Fragment, type ReactNode } from "react"
 import Link from "next/link"
 import { Clock, ArrowRight } from "lucide-react"
 import { useCategories } from "@/lib/categories/CategoriesProvider"
@@ -75,14 +75,21 @@ function CardSkeleton() {
   )
 }
 
-const TabContent = memo(function TabContent({ category, articles, loading }: { category: Category; articles: Article[]; loading: boolean }) {
+const TabContent = memo(function TabContent({ category, articles, loading, renderAd }: { category: Category; articles: Article[]; loading: boolean; renderAd?: () => ReactNode }) {
   return (
     <div>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
         {loading
           ? Array(6).fill(null).map((_, i) => <CardSkeleton key={i} />)
-          : articles.map(article => (
-            <CategoryArticleCard key={article.id} article={article} />
+          : articles.map((article, i) => (
+            <Fragment key={article.id}>
+              <CategoryArticleCard article={article} />
+              {(i + 1) % 6 === 0 && i + 1 < articles.length && renderAd && (
+                <div className="col-span-full my-4">
+                  {renderAd()}
+                </div>
+              )}
+            </Fragment>
           ))
         }
       </div>
@@ -101,7 +108,7 @@ const TabContent = memo(function TabContent({ category, articles, loading }: { c
   )
 })
 
-export default memo(function CategoryTabs({ categoryArticles, categories: initialCategories }: { categoryArticles: Record<string, Article[]>; categories?: Category[] }) {
+export default memo(function CategoryTabs({ categoryArticles, categories: initialCategories, renderAd }: { categoryArticles: Record<string, Article[]>; categories?: Category[]; renderAd?: () => ReactNode }) {
   const { categories: ctxCategories, loading } = useCategories()
   const categories = initialCategories?.length ? initialCategories : ctxCategories
   const [activeSlug, setActiveSlug] = useState<string>("")
@@ -159,7 +166,7 @@ export default memo(function CategoryTabs({ categoryArticles, categories: initia
         </div>
       )}
 
-      {activeCategory && <TabContent key={activeCategory.slug} category={activeCategory} articles={activeArticles} loading={false} />}
+      {activeCategory && <TabContent key={activeCategory.slug} category={activeCategory} articles={activeArticles} loading={false} renderAd={renderAd} />}
     </section>
   )
 })

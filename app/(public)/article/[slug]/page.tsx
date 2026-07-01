@@ -14,6 +14,8 @@ import ShareBar from "@/components/article/ShareBar"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 import AdsterraBanner from "@/components/ads/AdsterraBanner"
 import AdsterraNative from "@/components/ads/AdsterraNative"
+import { processArticleBody, getDefaultArticleAdConfig } from "@/lib/ads/article-ads"
+import ArticleAdInjector from "@/components/ads/ArticleAdInjector"
 
 export const revalidate = 60
 
@@ -106,6 +108,10 @@ export default async function ArticlePage({ params }: PageProps) {
     .slice(0, 8)
 
   const siteUrl = getSiteUrl()
+
+  const { modifiedBody, adSlots } = article.body
+    ? processArticleBody(article.body, getDefaultArticleAdConfig())
+    : { modifiedBody: null, adSlots: [] }
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -206,13 +212,15 @@ export default async function ArticlePage({ params }: PageProps) {
 
               {article.ai_summary && <AISummaryBlock summary={article.ai_summary} />}
 
-              {article.body ? (
+              {modifiedBody ? (
                 <div className="article-body prose-article">
-                  <div dangerouslySetInnerHTML={{ __html: article.body }} />
+                  <div dangerouslySetInnerHTML={{ __html: modifiedBody }} />
                 </div>
               ) : article.excerpt ? (
                 <div className="article-body"><p>{article.excerpt}</p></div>
               ) : null}
+
+              <ArticleAdInjector slots={adSlots} />
 
               {article.tags && article.tags.length > 0 && (
                 <div className="flex flex-wrap gap-2 mt-10 pt-6" style={{ borderTop: "1px solid var(--border)" }}>
