@@ -236,7 +236,7 @@ export default function AdminCategories() {
               </div>
             </div>
             <p className="text-sm mb-6" style={{ color: "var(--text-secondary)" }}>
-              Are you sure you want to archive <strong>&quot;{categoryToArchive.name}&quot;</strong>? This category will be hidden from the public site. Articles in this category will remain published.
+              Are you sure you want to archive <strong>&quot;{categoryToArchive.name}&quot;</strong>? This category will be hidden from the public site. All articles in this category will also be archived. They will be restored when you restore this category.
             </p>
             <div className="flex gap-3">
               <button onClick={handleArchive} disabled={archiving}
