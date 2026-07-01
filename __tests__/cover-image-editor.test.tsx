@@ -67,9 +67,11 @@ describe("cloudinaryCropUrl", () => {
     expect(result).toBe("")
   })
 
-  it("appends c_fill,g_auto for null crop", () => {
+  it("appends c_limit for null crop — no server-side crop", () => {
     const result = cloudinaryCropUrl(cloudinaryUrl, null, 800, 450)
-    expect(result).toContain("/image/upload/w_800,h_450,c_fill,g_auto,f_auto,q_auto/")
+    expect(result).toContain("/image/upload/w_800,h_450,c_limit,f_auto,q_auto/")
+    expect(result).not.toContain("c_fill")
+    expect(result).not.toContain("g_auto")
   })
 
   it("appends c_limit when crop is provided (CSS handles focal point)", () => {

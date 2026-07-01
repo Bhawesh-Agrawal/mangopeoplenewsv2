@@ -40,6 +40,23 @@ import type { CoverCrop } from "./types"
 
 const SRC_SET_BREAKPOINTS = [480, 768, 1200]
 
+/**
+ * Returns a Cloudinary URL with format/quality optimization only — no resize, no crop.
+ * Use for inline article-body images where the original dimensions should be preserved.
+ */
+export function cloudinaryOptimizedUrl(
+  url: string | null | undefined,
+): string {
+  if (!url) return ''
+  if (!url.includes('res.cloudinary.com')) return url
+  return url.replace('/image/upload/', '/image/upload/f_auto,q_auto/')
+}
+
+/**
+ * Returns a Cloudinary URL scaled down to fit within the given dimensions.
+ * Uses c_limit: never upscales, never crops — preserves the full original image.
+ * CSS object-fit/object-position handles visual framing in the browser.
+ */
 export function cloudinaryUrl(
   url: string | null | undefined,
   width: number,
@@ -47,28 +64,35 @@ export function cloudinaryUrl(
 ): string {
   if (!url) return ''
   if (!url.includes('res.cloudinary.com')) return url
-  const transform = `w_${Math.round(width)},h_${Math.round(height)},c_fill,g_auto,f_auto,q_auto`
+  const transform = `w_${Math.round(width)},h_${Math.round(height)},c_limit,f_auto,q_auto`
   return url.replace('/image/upload/', `/image/upload/${transform}/`)
 }
 
+/**
+ * Generates a srcSet string for responsive images.
+ * Each breakpoint uses c_limit (width-only) — no cropping, natural aspect ratio.
+ */
 export function cloudinarySrcSet(
   url: string | null | undefined,
   width: number,
-  height: number,
+  _height: number,
 ): string {
   if (!url) return ''
   if (!url.includes('res.cloudinary.com')) return ''
-  const aspect = width / height
   return SRC_SET_BREAKPOINTS
     .map(w => {
-      const h = Math.round(w / aspect)
-      const t = `w_${w},h_${h},c_fill,g_auto,f_auto,q_auto`
+      const t = `w_${w},c_limit,f_auto,q_auto`
       const u = url.replace('/image/upload/', `/image/upload/${t}/`)
       return `${u} ${w}w`
     })
     .join(', ')
 }
 
+/**
+ * Returns a Cloudinary URL scaled to fit within the given dimensions.
+ * crop data is used only by CSS (objectPosition + scale) — never sent to Cloudinary.
+ * Both branches use c_limit so the original image is never cropped server-side.
+ */
 export function cloudinaryCropUrl(
   url: string | null | undefined,
   crop: CoverCrop | null | undefined,
@@ -77,37 +101,25 @@ export function cloudinaryCropUrl(
 ): string {
   if (!url) return ''
   if (!url.includes('res.cloudinary.com')) return url
-  if (!crop) {
-    const transform = `w_${Math.round(width)},h_${Math.round(height)},c_fill,g_auto,f_auto,q_auto`
-    return url.replace('/image/upload/', `/image/upload/${transform}/`)
-  }
   const transform = `w_${Math.round(width)},h_${Math.round(height)},c_limit,f_auto,q_auto`
   return url.replace('/image/upload/', `/image/upload/${transform}/`)
 }
 
+/**
+ * Generates a srcSet string for responsive cover images.
+ * crop data is CSS-only; all breakpoints use c_limit (no server-side crop).
+ */
 export function cloudinaryCropSrcSet(
   url: string | null | undefined,
   crop: CoverCrop | null | undefined,
   width: number,
-  height: number,
+  _height: number,
 ): string {
   if (!url) return ''
   if (!url.includes('res.cloudinary.com')) return ''
-  const aspect = width / height
-  if (!crop) {
-    return SRC_SET_BREAKPOINTS
-      .map(w => {
-        const h = Math.round(w / aspect)
-        const t = `w_${w},h_${h},c_fill,g_auto,f_auto,q_auto`
-        const u = url.replace('/image/upload/', `/image/upload/${t}/`)
-        return `${u} ${w}w`
-      })
-      .join(', ')
-  }
   return SRC_SET_BREAKPOINTS
     .map(w => {
-      const h = Math.round(w / aspect)
-      const t = `w_${w},h_${h},c_limit,f_auto,q_auto`
+      const t = `w_${w},c_limit,f_auto,q_auto`
       const u = url.replace('/image/upload/', `/image/upload/${t}/`)
       return `${u} ${w}w`
     })

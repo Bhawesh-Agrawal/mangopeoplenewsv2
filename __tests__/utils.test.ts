@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formatCount, timeAgo, formatDate, hexToRgba, truncate, cloudinaryUrl, cloudinaryCropUrl, cloudinaryCropSrcSet } from '../lib/utils'
+import { formatCount, timeAgo, formatDate, hexToRgba, truncate, cloudinaryUrl, cloudinaryOptimizedUrl, cloudinaryCropUrl, cloudinaryCropSrcSet } from '../lib/utils'
 
 describe('formatCount', () => {
   it('returns raw number for values under 1000', () => {
@@ -60,7 +60,9 @@ describe('cloudinaryUrl', () => {
     const result = cloudinaryUrl(url, 200, 150)
     expect(result).toContain('w_200')
     expect(result).toContain('h_150')
-    expect(result).toContain('c_fill')
+    expect(result).toContain('c_limit')
+    expect(result).not.toContain('c_fill')
+    expect(result).not.toContain('g_auto')
     expect(result).toContain('f_auto')
     expect(result).toContain('q_auto')
   })
@@ -69,6 +71,27 @@ describe('cloudinaryUrl', () => {
     const result = cloudinaryUrl(url, 100, 100)
     expect(result).toContain('/v123/')
     expect(result).toContain('photo.jpg')
+  })
+})
+
+describe('cloudinaryOptimizedUrl', () => {
+  it('returns empty string for null/undefined', () => {
+    expect(cloudinaryOptimizedUrl(null)).toBe('')
+    expect(cloudinaryOptimizedUrl(undefined)).toBe('')
+  })
+  it('returns URL unchanged for non-cloudinary URLs', () => {
+    const url = 'https://example.com/image.jpg'
+    expect(cloudinaryOptimizedUrl(url)).toBe(url)
+  })
+  it('injects only f_auto,q_auto — no dimensions, no crop', () => {
+    const url = 'https://res.cloudinary.com/demo/image/upload/v123/photo.jpg'
+    const result = cloudinaryOptimizedUrl(url)
+    expect(result).toContain('f_auto')
+    expect(result).toContain('q_auto')
+    expect(result).not.toContain('c_fill')
+    expect(result).not.toContain('c_limit')
+    expect(result).not.toContain('w_')
+    expect(result).not.toContain('h_')
   })
 })
 
@@ -121,16 +144,19 @@ describe('cloudinaryCropUrl', () => {
     expect(cloudinaryCropUrl(url, null, 800, 450)).toBe(url)
   })
 
-  it('uses c_fill,g_auto when crop is null', () => {
+  it('uses c_limit when crop is null — no server-side crop', () => {
     const result = cloudinaryCropUrl(testUrl, null, 800, 450)
-    expect(result).toContain('w_800,h_450,c_fill,g_auto,f_auto,q_auto')
+    expect(result).toContain('w_800,h_450,c_limit,f_auto,q_auto')
+    expect(result).not.toContain('c_fill')
+    expect(result).not.toContain('g_auto')
   })
 
-  it('uses c_limit when crop exists (CSS handles focal point)', () => {
+  it('uses c_limit when crop exists — CSS handles focal point', () => {
     const crop = { x: 80, y: 50, zoom: 1.5 }
     const result = cloudinaryCropUrl(testUrl, crop, 800, 450)
     expect(result).toContain('w_800,h_450,c_limit,f_auto,q_auto')
     expect(result).not.toContain('c_fill')
+    expect(result).not.toContain('g_auto')
   })
 
   it('does not scale dimensions by zoom (zoom is CSS-only)', () => {
@@ -140,15 +166,11 @@ describe('cloudinaryCropUrl', () => {
     expect(result).not.toContain('w_1600')
   })
 
-  it('rounds focal point coordinates in URL', () => {
-    const crop = { x: 33.33, y: 66.67, zoom: 1 }
-    const result = cloudinaryCropUrl(testUrl, crop, 800, 450)
-    expect(result).toContain('c_limit')
-  })
-
-  it('uses default center when crop is null', () => {
-    const result = cloudinaryCropUrl(testUrl, null, 800, 450)
-    expect(result).toContain('g_auto')
+  it('both null and non-null crop produce identical c_limit transform', () => {
+    const crop = { x: 33, y: 67, zoom: 1 }
+    const withCrop    = cloudinaryCropUrl(testUrl, crop, 800, 450)
+    const withoutCrop = cloudinaryCropUrl(testUrl, null, 800, 450)
+    expect(withCrop).toBe(withoutCrop)
   })
 })
 
@@ -170,16 +192,17 @@ describe('cloudinaryCropSrcSet', () => {
     expect(result).toContain('1200w')
   })
 
-  it('uses c_fill,g_auto in srcSet when crop is null', () => {
+  it('uses c_limit in srcSet when crop is null — no server-side crop', () => {
     const result = cloudinaryCropSrcSet(testUrl, null, 800, 450)
     const entries = result.split(', ')
     entries.forEach(entry => {
-      expect(entry).toContain('c_fill')
-      expect(entry).toContain('g_auto')
+      expect(entry).toContain('c_limit')
+      expect(entry).not.toContain('c_fill')
+      expect(entry).not.toContain('g_auto')
     })
   })
 
-  it('uses c_limit in srcSet when crop exists', () => {
+  it('uses c_limit in srcSet when crop exists — same as null crop', () => {
     const crop = { x: 75, y: 25, zoom: 2 }
     const result = cloudinaryCropSrcSet(testUrl, crop, 800, 450)
     const entries = result.split(', ')
@@ -187,6 +210,14 @@ describe('cloudinaryCropSrcSet', () => {
     entries.forEach(entry => {
       expect(entry).toContain('c_limit')
       expect(entry).not.toContain('c_fill')
+      expect(entry).not.toContain('g_auto')
     })
+  })
+
+  it('both null and non-null crop produce identical srcSet', () => {
+    const crop = { x: 50, y: 50, zoom: 1.5 }
+    const withCrop    = cloudinaryCropSrcSet(testUrl, crop, 800, 450)
+    const withoutCrop = cloudinaryCropSrcSet(testUrl, null, 800, 450)
+    expect(withCrop).toBe(withoutCrop)
   })
 })
