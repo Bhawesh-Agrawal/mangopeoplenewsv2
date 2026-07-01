@@ -88,6 +88,7 @@ export default memo(function Hero({ articles }: { articles: Article[] }) {
               priority
             />
           )}
+        </Link>
 
         <div className="px-4" style={{ background: "var(--bg)" }}>
           <div className="flex items-center justify-between pt-4 pb-1">
