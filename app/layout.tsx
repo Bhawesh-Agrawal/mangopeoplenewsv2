@@ -154,6 +154,10 @@ export default async function RootLayout({
             __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-K0H4C45SLB')`,
           }}
         />
+        <Script
+          src="https://pl30119626.effectivecpmnetwork.com/f4/26/c4/f426c4b78e93e7469dc2777556bff9c5.js"
+          strategy="lazyOnload"
+        />
         <ThemeProvider initialTheme={initialTheme}>
           <AuthProvider>
             <CategoriesProvider>
