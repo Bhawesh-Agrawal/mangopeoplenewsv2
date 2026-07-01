@@ -12,6 +12,8 @@ import AISummaryBlock from "@/components/article/AISummaryBlock"
 import ArticleClient from "@/components/article/ArticleClient"
 import ShareBar from "@/components/article/ShareBar"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
+import AdsterraBanner from "@/components/ads/AdsterraBanner"
+import AdsterraNative from "@/components/ads/AdsterraNative"
 
 export const revalidate = 60
 
@@ -304,6 +306,12 @@ export default async function ArticlePage({ params }: PageProps) {
 
             <aside className="hidden lg:block">
               <div className="sticky top-24 space-y-8">
+                <AdsterraBanner
+                  adKey="d6e86cf02fe889b919c4b77553264518"
+                  width={300}
+                  height={250}
+                  className="flex justify-center"
+                />
                 <div>
                   <div className="pb-3 mb-4" style={{ borderBottom: "1px solid var(--border)" }}>
                     <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Related</h2>
@@ -351,12 +359,19 @@ export default async function ArticlePage({ params }: PageProps) {
                     Subscribe free
                   </Link>
                 </div>
+                <AdsterraNative />
               </div>
             </aside>
           </div>
 
           {related.length > 0 && (
             <div className="lg:hidden pb-16">
+              <AdsterraBanner
+                adKey="8d055c53f1c74b83fa3b87dec958f87b"
+                width={320}
+                height={50}
+                className="flex justify-center"
+              />
               <div className="pb-3 mb-5" style={{ borderBottom: "1px solid var(--border)" }}>
                 <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
                   Related stories
