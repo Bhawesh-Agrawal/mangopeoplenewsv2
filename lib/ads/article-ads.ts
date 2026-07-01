@@ -123,9 +123,11 @@ function buildAdContainerHtml(slotId: string, config: AdSlotConfig): string {
 export function getDefaultArticleAdConfig(): ArticleBodyConfig {
   return {
     afterParagraph2: {
-      type: "native",
-      containerId: NATIVE_CONTAINER_ID,
-      minHeight: 200,
+      type: "banner",
+      adKey: MOBILE_BANNER_AD_KEY,
+      width: 300,
+      height: 250,
+      minHeight: 250,
     },
     atMidpoint: {
       type: "banner",
