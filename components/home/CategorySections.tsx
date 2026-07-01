@@ -2,26 +2,23 @@
 
 import { memo, useMemo } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { ArrowRight, Clock, Eye } from "lucide-react"
-import { cloudinaryCropUrl, cloudinaryCropSrcSet, cloudinaryUrl, timeAgo, formatCount } from "@/lib/utils"
-import { applyCropStyle } from "@/lib/crop"
+import { cloudinaryCropUrl, timeAgo, formatCount } from "@/lib/utils"
+import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 import type { Article, Category, Quote } from "@/lib/types"
 import MarketTicker from "@/components/ui/MarketTicker"
 
 const ArticleCover = memo(function ArticleCover({ article, className = "" }: { article: Article; className?: string }) {
-  const styles = applyCropStyle(article.cover_crop ?? null)
-  const crop = article.cover_crop ?? null
-  const hasCropZoom = (crop?.zoom ?? 1) > 1
+  if (!article.cover_image) return null
   return (
-    <div className={`w-full rounded-lg overflow-hidden ${className}`}
-      style={{ ...styles.container, aspectRatio: "16 / 9" }}>
-      <Image src={cloudinaryCropUrl(article.cover_image!, crop, 720, 405)}
-        alt={article.title}
-        width={720} height={405} unoptimized
-        className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
-        style={styles.img} draggable={false} />
-    </div>
+    <ArticleCoverImage
+      src={article.cover_image}
+      alt={article.title}
+      crop={article.cover_crop ?? null}
+      cloudW={720}
+      cloudH={405}
+      className={`rounded-lg ${className}`}
+    />
   )
 })
 
@@ -140,12 +137,16 @@ const SmallStackCard = memo(function SmallStackCard({ article }: { article: Arti
       className="group py-3 flex items-start gap-3"
       style={{ borderBottom: "1px solid var(--border-muted)" }}>
       {article.cover_image && (
-        <div className="flex-shrink-0 rounded-lg overflow-hidden" style={{ width: "120px", aspectRatio: "16 / 9" }}>
-          <Image src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 240, 135)} alt={article.title}
-            width={240} height={135} unoptimized
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-            draggable={false} />
-        </div>
+        <ArticleCoverImage
+          src={article.cover_image}
+          alt={article.title}
+          crop={article.cover_crop ?? null}
+          cloudW={240}
+          cloudH={135}
+          className="flex-shrink-0 rounded-lg"
+          style={{ width: "120px" }}
+          noHover
+        />
       )}
       <div className="flex-1 min-w-0">
         <h4 className="font-display font-semibold leading-tight tracking-tight line-clamp-2 transition-colors duration-150 group-hover:text-[var(--accent)]"

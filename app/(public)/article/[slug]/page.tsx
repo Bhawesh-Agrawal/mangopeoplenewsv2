@@ -11,6 +11,7 @@ import { applyCropStyle } from "@/lib/crop"
 import AISummaryBlock from "@/components/article/AISummaryBlock"
 import ArticleClient from "@/components/article/ArticleClient"
 import ShareBar from "@/components/article/ShareBar"
+import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 
 export const revalidate = 60
 
@@ -76,15 +77,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 function CoverImage({ article }: { article: Article }) {
-  const styles = applyCropStyle(article.cover_crop ?? null)
-  const crop = article.cover_crop ?? null
-  const hasCropZoom = (crop?.zoom ?? 1) > 1
+  if (!article.cover_image) return null
   return (
-    <Image src={cloudinaryCropUrl(article.cover_image!, crop, 1280, 720)}
+    <ArticleCoverImage
+      src={article.cover_image}
       alt={article.title}
-      className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
-      width={1280} height={720} unoptimized sizes="100vw"
-      style={styles.img} draggable={false} />
+      crop={article.cover_crop ?? null}
+      cloudW={1280}
+      cloudH={720}
+      className="w-full rounded-2xl"
+      sizes="100vw"
+      priority
+    />
   )
 }
 
@@ -310,9 +314,14 @@ export default async function ArticlePage({ params }: PageProps) {
                         className="flex items-start gap-3 group">
                         {a.cover_image && (
                           <div className="flex-shrink-0 rounded-lg overflow-hidden" style={{ width: "120px", aspectRatio: "16 / 9" }}>
-                            <Image src={cloudinaryCropUrl(a.cover_image, a.cover_crop ?? null, 240, 135)} alt={a.title}
-                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                              width={120} height={67} unoptimized sizes="120px" draggable={false} />
+                            <ArticleCoverImage
+                              src={a.cover_image}
+                              alt={a.title}
+                              crop={a.cover_crop ?? null}
+                              cloudW={240}
+                              cloudH={135}
+                              noHover
+                            />
                           </div>
                         )}
                         <div className="flex-1 min-w-0">
@@ -358,11 +367,15 @@ export default async function ArticlePage({ params }: PageProps) {
                   <Link key={a.id ?? i} href={`/article/${a.slug}`}
                     className="flex sm:flex-col gap-3 group">
                     {a.cover_image && (
-                      <div className="flex-shrink-0 rounded-lg overflow-hidden sm:w-full sm:flex-shrink"
-                        style={{ width: "120px", aspectRatio: "16 / 9" }}>
-                        <Image src={cloudinaryCropUrl(a.cover_image, a.cover_crop ?? null, 240, 135)} alt={a.title}
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                          width={120} height={67} unoptimized sizes="120px" draggable={false} />
+                      <div className="flex-shrink-0 rounded-lg overflow-hidden sm:w-full sm:flex-shrink" style={{ width: "120px", aspectRatio: "16 / 9" }}>
+                        <ArticleCoverImage
+                          src={a.cover_image}
+                          alt={a.title}
+                          crop={a.cover_crop ?? null}
+                          cloudW={240}
+                          cloudH={135}
+                          noHover
+                        />
                       </div>
                     )}
                     <div className="flex-1 sm:mt-2">

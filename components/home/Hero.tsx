@@ -4,61 +4,24 @@ import { memo, useMemo } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Clock, Eye, ArrowRight, BookOpen } from "lucide-react"
-import { cloudinaryCropUrl, cloudinaryCropSrcSet, cloudinaryUrl, timeAgo, formatCount, truncate } from "@/lib/utils"
-import { applyCropStyle } from "@/lib/crop"
+import { cloudinaryUrl, timeAgo, formatCount, truncate } from "@/lib/utils"
+import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 import type { Article } from "@/lib/types"
 
-const CoverImage = memo(function CoverImage({
-  article,
-  cloudW,
-  cloudH,
-  className = "",
-  eager = false,
-  applyCrop = true,
-}: {
-  article: Article
-  cloudW: number
-  cloudH: number
-  className?: string
-  eager?: boolean
-  applyCrop?: boolean
-}) {
-  const styles = applyCrop ? applyCropStyle(article.cover_crop ?? null) : { container: {}, img: {} }
-  const crop = applyCrop ? article.cover_crop ?? null : null
-  const hasCropZoom = (crop?.zoom ?? 1) > 1
-
-  return (
-    <div className={`w-full overflow-hidden ${className}`}
-      style={{ ...styles.container, aspectRatio: "16 / 9" }}>
-      {article.cover_image ? (
-        <Image
-          src={cloudinaryCropUrl(article.cover_image, crop, cloudW, cloudH)}
-          alt={article.title}
-          width={cloudW}
-          height={cloudH}
-          unoptimized
-          className={`w-full h-full object-cover transition-transform duration-700 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
-          priority={eager}
-          style={applyCrop ? styles.img : undefined}
-          draggable={false}
-        />
-      ) : (
-        <div className="w-full h-full" style={{ background: "var(--bg-muted)" }} />
-      )}
-    </div>
-  )
-})
 
 const ArticleRow = memo(function ArticleRow({ article }: { article: Article }) {
   return (
     <Link href={`/article/${article.slug}`} className="flex items-start gap-3 group py-2.5">
       {article.cover_image && (
-        <div className="flex-shrink-0 rounded-lg overflow-hidden" style={{ width: "120px", aspectRatio: "16 / 9" }}>
-          <Image src={cloudinaryUrl(article.cover_image, 240, 135)} alt={article.title}
-            width={240} height={135} unoptimized
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-            draggable={false} />
-        </div>
+        <ArticleCoverImage
+          src={article.cover_image}
+          alt={article.title}
+          cloudW={240}
+          cloudH={135}
+          className="flex-shrink-0 rounded-lg"
+          style={{ width: "120px" }}
+          noHover
+        />
       )}
       <div className="flex-1 min-w-0">
         {article.category_name && (
@@ -114,8 +77,17 @@ export default memo(function Hero({ articles }: { articles: Article[] }) {
         </div>
 
         <Link href={`/article/${main.slug}`} className="block group px-4 pb-4" style={{ background: "var(--bg-surface)" }}>
-          <CoverImage article={main} cloudW={720} cloudH={405} eager applyCrop className="rounded-xl" />
-        </Link>
+          {main.cover_image && (
+            <ArticleCoverImage
+              src={main.cover_image}
+              alt={main.title}
+              crop={main.cover_crop ?? null}
+              cloudW={720}
+              cloudH={405}
+              className="rounded-xl"
+              priority
+            />
+          )}
 
         <div className="px-4" style={{ background: "var(--bg)" }}>
           <div className="flex items-center justify-between pt-4 pb-1">
@@ -174,7 +146,17 @@ export default memo(function Hero({ articles }: { articles: Article[] }) {
 
             <Link href={`/article/${main.slug}`}
               className="block relative rounded-2xl overflow-hidden group">
-              <CoverImage article={main} cloudW={1280} cloudH={720} className="rounded-2xl" eager applyCrop />
+              {main.cover_image && (
+                <ArticleCoverImage
+                  src={main.cover_image}
+                  alt={main.title}
+                  crop={main.cover_crop ?? null}
+                  cloudW={1280}
+                  cloudH={720}
+                  className="rounded-2xl"
+                  priority
+                />
+              )}
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden" aria-hidden="true">
                 <span className="font-display font-bold uppercase select-none whitespace-nowrap"
                   style={{ fontSize: "clamp(80px, 12vw, 140px)", letterSpacing: "-0.04em", color: "rgba(255,255,255,0.05)", lineHeight: "1" }}>

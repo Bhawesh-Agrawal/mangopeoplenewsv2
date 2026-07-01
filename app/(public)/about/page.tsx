@@ -6,6 +6,7 @@ import { ArrowRight, Shield, Users, Zap, CheckCircle } from "lucide-react"
 import { useArticles } from "@/hooks/useArticles"
 import { cloudinaryCropUrl } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
+import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 
 function ArticleCard({ article }: { article: any }) {
   const styles = applyCropStyle(article.cover_crop ?? null)
@@ -18,19 +19,15 @@ function ArticleCard({ article }: { article: any }) {
       style={{ border: "1px solid var(--border)" }}
     >
       {article.cover_image && (
-        <div className="flex-shrink-0 w-20 rounded-xl overflow-hidden"
-          style={{ ...styles.container, aspectRatio: "16/9" }}>
-          <Image
-            src={cloudinaryCropUrl(article.cover_image, crop, 160, 90)}
-            alt={article.title}
-            className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
-            style={styles.img}
-            width={160}
-            height={90}
-            unoptimized
-            sizes="80px"
-          />
-        </div>
+        <ArticleCoverImage
+          src={article.cover_image}
+          alt={article.title}
+          crop={article.cover_crop ?? null}
+          cloudW={160}
+          cloudH={90}
+          className="flex-shrink-0 w-20 rounded-xl"
+          noHover
+        />
       )}
       <div className="flex-1 min-w-0">
         {article.category_name && (

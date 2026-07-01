@@ -2,10 +2,10 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { TrendingUp, Clock, Eye } from "lucide-react"
 import type { Article } from "@/lib/types"
-import { cloudinaryCropUrl, timeAgo, formatCount } from "@/lib/utils"
+import { timeAgo, formatCount } from "@/lib/utils"
+import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 import { applyCropStyle } from "@/lib/crop"
 
 type Period = "today" | "week" | "month" | "all"
@@ -18,33 +18,22 @@ const PERIODS: { key: Period; label: string; days: number | null }[] = [
 ]
 
 function FeaturedRow({ article, rank }: { article: Article; rank: number }) {
-  const styles = applyCropStyle(article.cover_crop ?? null)
-  const crop = article.cover_crop ?? null
-  const hasCropZoom = (crop?.zoom ?? 1) > 1
   return (
     <Link href={`/article/${article.slug}`}
       className="group flex flex-col md:flex-row gap-5 pb-6 mb-6"
       style={{ borderBottom: "1px solid var(--border)" }}>
-      <div className="w-full md:w-72 flex-shrink-0 rounded-xl overflow-hidden"
-        style={styles.container}>
-        {article.cover_image ? (
-          <Image
-            src={cloudinaryCropUrl(article.cover_image, crop, 576, 324)}
-            alt={article.title}
-            className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
-            style={{ ...styles.img, aspectRatio: "16/9" }}
-            width={288} height={162} unoptimized sizes="(max-width: 768px) 100vw, 288px"
-            draggable={false}
-          />
-        ) : (
-          <div
-            className="w-full flex items-center justify-center text-xs font-bold"
-            style={{ aspectRatio: "16/9", background: "var(--bg-subtle)", color: "var(--text-muted)" }}
-          >
-            No image
-          </div>
-        )}
-      </div>
+      {article.cover_image && (
+        <ArticleCoverImage
+          src={article.cover_image}
+          alt={article.title}
+          crop={article.cover_crop ?? null}
+          cloudW={576}
+          cloudH={324}
+          className="w-full md:w-72 flex-shrink-0 rounded-xl"
+          sizes="(max-width: 768px) 100vw, 288px"
+          noHover
+        />
+      )}
       <div className="flex-1 min-w-0 space-y-2">
         <div className="flex items-center gap-3">
           <span className="font-display font-black text-2xl leading-none" style={{ color: "var(--accent)" }}>

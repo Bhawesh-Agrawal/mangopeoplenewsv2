@@ -2,18 +2,13 @@
 
 import { memo, useState, useEffect, useMemo } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { Clock, ArrowRight } from "lucide-react"
 import { useCategories } from "@/lib/categories/CategoriesProvider"
-import { cloudinaryCropUrl, cloudinaryCropSrcSet, cloudinaryUrl, timeAgo } from "@/lib/utils"
-import { applyCropStyle } from "@/lib/crop"
+import { timeAgo } from "@/lib/utils"
+import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 import type { Article, Category } from "@/lib/types"
 
 const CategoryArticleCard = memo(function CategoryArticleCard({ article }: { article: Article }) {
-  const crop = article.cover_crop ?? null
-  const styles = applyCropStyle(crop)
-  const hasCropZoom = (crop?.zoom ?? 1) > 1
-
   return (
     <Link href={`/article/${article.slug}`}
       className="group cat-article-card flex flex-col"
@@ -26,14 +21,13 @@ const CategoryArticleCard = memo(function CategoryArticleCard({ article }: { art
       }}
     >
       {article.cover_image && (
-        <div className="w-full overflow-hidden flex-shrink-0 img-zoom"
-          style={{ ...styles.container, aspectRatio: "16/9" }}>
-          <Image src={cloudinaryCropUrl(article.cover_image, crop, 640, 360)}
-            alt={article.title}
-            width={640} height={360} unoptimized
-            className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
-            style={styles.img} />
-        </div>
+        <ArticleCoverImage
+          src={article.cover_image}
+          alt={article.title}
+          crop={article.cover_crop ?? null}
+          cloudW={640}
+          cloudH={360}
+        />
       )}
 
       <div className="flex flex-col flex-1 p-3.5">

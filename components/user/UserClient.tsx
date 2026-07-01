@@ -6,6 +6,7 @@ import Image from "next/image"
 import { Clock, Eye, ArrowRight, SlidersHorizontal } from "lucide-react"
 import { cloudinaryCropUrl, timeAgo, formatCount } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
+import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 import type { Article } from "@/lib/types"
 
 interface UserProfile {
@@ -71,13 +72,15 @@ function ArticleCard({ article, featured = false }: { article: Article; featured
         style={{ background: "var(--bg-surface)", border: "1px solid var(--border)", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
         <div className="grid grid-cols-1 md:grid-cols-[1fr_400px]">
           {article.cover_image ? (
-            <div className="overflow-hidden"
-              style={{ ...styles.container, aspectRatio: "16/9", minHeight: "200px" }}>
-              <Image src={cloudinaryCropUrl(article.cover_image, crop, 1280, 720)}
-                alt={article.title}
-                className={`w-full h-full object-cover transition-transform duration-300 ${hasCropZoom ? "" : "group-hover:scale-[1.03]"}`}
-                width={1280} height={720} unoptimized sizes="(max-width: 768px) 100vw, 400px" style={styles.img} />
-            </div>
+            <ArticleCoverImage
+              src={article.cover_image}
+              alt={article.title}
+              crop={crop}
+              cloudW={1280}
+              cloudH={720}
+              className="w-full h-full object-cover"
+              sizes="(max-width: 768px) 100vw, 800px"
+            />
           ) : (
             <div className="flex items-center justify-center"
               style={{ aspectRatio: "16/9", background: "var(--bg-subtle)" }}>
@@ -125,13 +128,14 @@ function ArticleCard({ article, featured = false }: { article: Article; featured
       className="group flex flex-col rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5"
       style={{ background: "var(--bg-surface)", border: "1px solid var(--border)", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
       {article.cover_image ? (
-        <div className="overflow-hidden flex-shrink-0"
-          style={{ ...styles.container, aspectRatio: "16/9" }}>
-          <Image src={cloudinaryCropUrl(article.cover_image, crop, 720, 405)}
-            alt={article.title}
-            className={`w-full h-full object-cover transition-transform duration-300 ${hasCropZoom ? "" : "group-hover:scale-[1.03]"}`}
-            width={720} height={405} unoptimized sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" style={styles.img} />
-        </div>
+        <ArticleCoverImage
+          src={article.cover_image}
+          alt={article.title}
+          crop={article.cover_crop ?? null}
+          cloudW={720}
+          cloudH={405}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        />
       ) : (
         <div className="flex-shrink-0 flex items-center justify-center"
           style={{ aspectRatio: "16/9", background: "var(--bg-subtle)" }}>

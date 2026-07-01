@@ -10,6 +10,7 @@ import { getCategories } from "@/lib/api/categories"
 import type { Article, Category } from "@/lib/types"
 import { cloudinaryCropUrl, formatCount } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
+import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 
 const LIMIT = 20
 
@@ -94,13 +95,16 @@ function ArticleRow({ article }: { article: Article }) {
         </div>
       </div>
       {article.cover_image && (
-        <div className="flex-shrink-0 rounded-lg overflow-hidden"
-          style={{ ...applyCropStyle(article.cover_crop ?? null).container, width: "120px", aspectRatio: "16 / 9" }}>
-          <Image src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 240, 135)} alt={article.title}
-            className={`w-full h-full object-cover transition-transform duration-300 ${(article.cover_crop?.zoom ?? 1) > 1 ? '' : 'group-hover:scale-105'}`}
-            style={applyCropStyle(article.cover_crop ?? null).img}
-            width={120} height={67} unoptimized sizes="120px" draggable={false} />
-        </div>
+        <ArticleCoverImage
+          src={article.cover_image}
+          alt={article.title}
+          crop={article.cover_crop ?? null}
+          cloudW={240}
+          cloudH={135}
+          className="flex-shrink-0 rounded-lg"
+          style={{ width: "120px" }}
+          noHover
+        />
       )}
     </Link>
   )

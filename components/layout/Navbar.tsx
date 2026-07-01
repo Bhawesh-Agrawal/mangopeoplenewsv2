@@ -17,6 +17,7 @@ import { getArticles } from "@/lib/api/articles"
 import type { Article, User } from "@/lib/types"
 import { cloudinaryCropUrl, cloudinaryUrl, timeAgo } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
+import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 import dynamic from "next/dynamic"
 
 const SearchOverlay = dynamic(() => import("@/components/ui/SearchOverlay"), { ssr: false })
@@ -469,11 +470,15 @@ export default function Navbar() {
                         className="flex gap-3 py-3 group focus-visible:outline-none focus-visible:bg-(--bg-surface) rounded-md"
                         style={{ borderBottom: idx < menuArticles[cat.slug].length - 1 ? "1px solid var(--border-muted)" : "none" }}>
                         {article.cover_image && (
-                          <div className="w-14 rounded-md shrink-0 overflow-hidden"
-                            style={{ ...applyCropStyle(article.cover_crop ?? null).container, aspectRatio: "16/9" }}>
-                            <Image src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 112, 63)} alt=""
-                              className="w-full h-full object-cover" style={applyCropStyle(article.cover_crop ?? null).img}
-                              width={56} height={32} unoptimized sizes="56px" />
+                          <div className="w-14 rounded-md shrink-0 overflow-hidden" style={{ aspectRatio: "16/9" }}>
+                            <ArticleCoverImage
+                              src={article.cover_image}
+                              alt=""
+                              crop={article.cover_crop ?? null}
+                              cloudW={112}
+                              cloudH={63}
+                              noHover
+                            />
                           </div>
                         )}
                         <div className="flex-1 min-w-0 pt-0.5">

@@ -1,21 +1,20 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import Image from "next/image"
 import {
   CheckCircle, XCircle, RotateCcw, Eye, Clock,
   AlertTriangle, FileText, ChevronDown, ChevronUp,
   User, Tag, BookOpen,
 } from "lucide-react"
 import { getReviewQueue, reviewAction } from "@/lib/api/articles"
-import { cloudinaryCropUrl } from "@/lib/utils"
+import { cloudinaryCropUrl, timeAgo } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
+import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 import type { ApiResponse, ReviewArticle } from "@/lib/types"
 
 type ActionState = "idle" | "loading" | "done" | "error"
 type ReviewActionResponse = ApiResponse<{ id: string; slug: string; title: string; status: string }>
 
-function timeAgo(iso: string): string {
   const secs = Math.floor((Date.now() - new Date(iso).getTime()) / 1000)
   if (secs < 60) return "just now"
   if (secs < 3600) return `${Math.floor(secs / 60)}m ago`
@@ -68,12 +67,16 @@ function ArticleReviewCard({ article, onAction, }: {
             </div>
           </div>
           {article.cover_image && (
-            <div className="flex-shrink-0 rounded-xl overflow-hidden"
-              style={{ ...applyCropStyle(article.cover_crop ?? null).container, width: "80px", aspectRatio: "16/9" }}>
-              <Image src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 160, 90)} alt=""
-                className="w-full h-full object-cover" style={applyCropStyle(article.cover_crop ?? null).img}
-                width={80} height={45} unoptimized sizes="80px" />
-            </div>
+            <ArticleCoverImage
+              src={article.cover_image}
+              alt=""
+              crop={article.cover_crop ?? null}
+              cloudW={160}
+              cloudH={90}
+              className="flex-shrink-0 rounded-xl"
+              style={{ width: "80px" }}
+              noHover
+            />
           )}
         </div>
         {article.excerpt && <p className="text-sm mt-3 leading-relaxed line-clamp-2" style={{ color: "var(--text-secondary)" }}>{article.excerpt}</p>}

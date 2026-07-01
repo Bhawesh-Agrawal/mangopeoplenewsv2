@@ -2,48 +2,27 @@
 
 import { memo, useMemo } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { Clock, Eye, TrendingUp } from "lucide-react"
 import { useTrending } from "@/hooks/useTrending"
-import { cloudinaryCropUrl, cloudinaryCropSrcSet, cloudinaryUrl, timeAgo, formatCount } from "@/lib/utils"
-import { applyCropStyle } from "@/lib/crop"
+import { timeAgo, formatCount } from "@/lib/utils"
+import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 import type { Article } from "@/lib/types"
 
-const CoverImage = memo(function CoverImage({
-  article,
-  cloudW,
-  cloudH,
-  className = "",
-}: {
-  article: Article
-  cloudW: number
-  cloudH: number
-  className?: string
-}) {
-  const styles = applyCropStyle(article.cover_crop ?? null)
-  const crop = article.cover_crop ?? null
-  const hasCropZoom = (crop?.zoom ?? 1) > 1
-  if (!article.cover_image) return null
-  return (
-    <div className={`w-full overflow-hidden ${className}`}
-      style={{ ...styles.container, aspectRatio: "16 / 9" }}>
-      <Image src={cloudinaryCropUrl(article.cover_image, crop, cloudW, cloudH)}
-        alt={article.title}
-        width={cloudW} height={cloudH} unoptimized
-        className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
-        style={styles.img} draggable={false} />
-    </div>
-  )
-})
 
 const ArticleCard = memo(function ArticleCard({ article, size = "normal" }: { article: Article; size?: "large" | "normal" }) {
   return (
     <Link href={`/article/${article.slug}`} className="group flex flex-col"
       style={{ borderBottom: "1px solid var(--border-muted)", paddingBottom: "16px", marginBottom: "16px" }}>
-      <CoverImage article={article}
-        cloudW={size === "large" ? 1200 : 720}
-        cloudH={size === "large" ? 675 : 405}
-        className="rounded-xl mb-3" />
+      {article.cover_image && (
+        <ArticleCoverImage
+          src={article.cover_image}
+          alt={article.title}
+          crop={article.cover_crop ?? null}
+          cloudW={size === "large" ? 1200 : 720}
+          cloudH={size === "large" ? 675 : 405}
+          className="rounded-xl mb-3"
+        />
+      )}
       <span className="cat-label block mb-1.5" style={{ color: article.category_color }}>
         {article.category_name}
       </span>

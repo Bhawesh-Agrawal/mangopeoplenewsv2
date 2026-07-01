@@ -8,6 +8,7 @@ import { getArticles } from "@/lib/api/articles"
 import type { Article } from "@/lib/types"
 import { cloudinaryCropUrl, timeAgo } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
+import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 
 function useDebounce<T>(value: T, delay: number): T {
   const [dv, setDv] = useState(value)
@@ -260,11 +261,16 @@ function Results({
       {results.map(article => (
         <button key={article.id} type="button" onClick={() => onArticleClick(article.slug)} className="w-full flex items-start gap-3 px-3 py-3 rounded-xl text-left transition-colors hover:bg-[var(--bg-subtle)]">
           <div className="flex-shrink-0 rounded-lg overflow-hidden"
-            style={{ ...applyCropStyle(article.cover_crop ?? null).container, width: "56px", aspectRatio: "16/9", background: "var(--bg-subtle)" }}>
+            style={{ width: "56px", aspectRatio: "16/9", background: "var(--bg-subtle)" }}>
             {article.cover_image && (
-              <Image src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 112, 63)} alt=""
-                className="w-full h-full object-cover" style={applyCropStyle(article.cover_crop ?? null).img}
-                width={56} height={32} unoptimized sizes="56px" />
+              <ArticleCoverImage
+                src={article.cover_image}
+                alt=""
+                crop={article.cover_crop ?? null}
+                cloudW={112}
+                cloudH={63}
+                noHover
+              />
             )}
           </div>
           <div className="flex-1 min-w-0">

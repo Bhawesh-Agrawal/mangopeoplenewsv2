@@ -17,40 +17,40 @@ describe("applyCropStyle", () => {
   it("returns default styles for null crop", () => {
     const { container, img } = applyCropStyle(null)
     expect(container).toEqual({ overflow: "hidden", position: "relative" })
-    expect(img.transform).toBe("scale(1)")
-    expect(img.objectPosition).toBe("50% 50%")
-    expect(img.transformOrigin).toBe("center center")
+    expect(img.objectFit).toBe("contain")
+    expect(img.objectPosition).toBeUndefined()
   })
 
   it("returns default styles for undefined crop", () => {
     const { img } = applyCropStyle(undefined)
-    expect(img.transform).toBe("scale(1)")
-    expect(img.objectPosition).toBe("50% 50%")
-    expect(img.transformOrigin).toBe("center center")
+    expect(img.objectFit).toBe("contain")
+    expect(img.objectPosition).toBeUndefined()
   })
 
-  it("applies custom crop values with objectPosition", () => {
+  it("crop values are accepted but do not affect CSS styles — CSS focal point removed", () => {
     const crop: CoverCrop = { x: 25, y: 75, zoom: 2 }
     const { img } = applyCropStyle(crop)
-    expect(img.transform).toBe("scale(2)")
-    expect(img.objectPosition).toBe("25% 75%")
-    expect(img.transformOrigin).toBe("center center")
+    expect(img.objectFit).toBe("contain")
+    expect(img.objectPosition).toBeUndefined()
+    expect(img.transform).toBeUndefined()
   })
 
-  it("clamps zoom to minimum of 1", () => {
-    const crop: CoverCrop = { x: 50, y: 50, zoom: 0.5 }
+  it("objectFit is contain — full image always visible", () => {
+    const { img } = applyCropStyle(null)
+    expect(img.objectFit).toBe("contain")
+  })
+
+  it("objectFit is contain even with crop provided", () => {
+    const crop: CoverCrop = { x: 30, y: 70, zoom: 1.5 }
     const { img } = applyCropStyle(crop)
-    expect(img.transform).toBe("scale(1)")
+    expect(img.objectFit).toBe("contain")
   })
 
-  it("sets transition on img", () => {
-    const { img } = applyCropStyle(null)
-    expect(img.transition).toBe("transform 0.2s ease")
-  })
-
-  it("sets objectFit cover on img", () => {
-    const { img } = applyCropStyle(null)
-    expect(img.objectFit).toBe("cover")
+  it("does not apply objectPosition or transform — CSS focal point is removed", () => {
+    const crop: CoverCrop = { x: 30, y: 70, zoom: 1.5 }
+    const { img } = applyCropStyle(crop)
+    expect(img.objectPosition).toBeUndefined()
+    expect(img.transform).toBeUndefined()
   })
 })
 

@@ -2,20 +2,15 @@
 
 import { useState, useEffect, useCallback } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { Clock, Eye, ChevronRight, ArrowRight } from "lucide-react"
 import { useCategories } from "@/lib/categories/CategoriesProvider"
 import { getArticles } from "@/lib/api/articles"
 import type { Article, Category } from "@/lib/types"
-import { cloudinaryCropUrl, cloudinaryUrl, timeAgo, formatCount, truncate } from "@/lib/utils"
+import { timeAgo, formatCount, truncate } from "@/lib/utils"
 import MarketTicker from "@/components/ui/MarketTicker"
-import { applyCropStyle } from "@/lib/crop"
+import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 
 function HeroArticle({ article }: { article: Article }) {
-  const crop = article.cover_crop ?? null
-  const styles = applyCropStyle(crop)
-  const hasCropZoom = (crop?.zoom ?? 1) > 1
-
   return (
     <Link href={`/article/${article.slug}`} className="group block">
       <div className="flex items-center gap-2 mb-3">
@@ -44,13 +39,15 @@ function HeroArticle({ article }: { article: Article }) {
         </p>
       )}
       {article.cover_image && (
-        <div className="w-full rounded-xl overflow-hidden img-zoom"
-          style={{ ...styles.container, aspectRatio: "16/9" }}>
-          <Image src={cloudinaryCropUrl(article.cover_image, crop, 1280, 720)}
-            alt={article.title}
-            className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
-            width={1280} height={720} unoptimized sizes="100vw" style={styles.img} />
-        </div>
+        <ArticleCoverImage
+          src={article.cover_image}
+          alt={article.title}
+          crop={article.cover_crop ?? null}
+          cloudW={1280}
+          cloudH={720}
+          className="w-full rounded-xl"
+          sizes="100vw"
+        />
       )}
     </Link>
   )
@@ -64,11 +61,16 @@ function SecondaryList({ articles }: { articles: Article[] }) {
           className="flex gap-3 py-4 group"
           style={{ borderBottom: i < articles.length - 1 ? "1px solid var(--border-muted)" : "none" }}>
           {article.cover_image && (
-            <div className="flex-shrink-0 rounded-lg overflow-hidden" style={{ width: "120px", aspectRatio: "16 / 9" }}>
-              <Image src={cloudinaryCropUrl(article.cover_image, article.cover_crop ?? null, 240, 135)} alt={article.title}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                width={120} height={67} unoptimized sizes="120px" draggable={false} />
-            </div>
+            <ArticleCoverImage
+              src={article.cover_image}
+              alt={article.title}
+              crop={article.cover_crop ?? null}
+              cloudW={240}
+              cloudH={135}
+              className="flex-shrink-0 rounded-lg"
+              style={{ width: "120px" }}
+              noHover
+            />
           )}
           <div className="flex-1 min-w-0">
             {article.is_breaking && <span className="breaking-strip mb-1.5 inline-block">● Breaking</span>}
@@ -87,22 +89,21 @@ function SecondaryList({ articles }: { articles: Article[] }) {
 }
 
 function FeaturedCard({ article }: { article: Article }) {
-  const crop = article.cover_crop ?? null
-  const styles = applyCropStyle(crop)
-  const hasCropZoom = (crop?.zoom ?? 1) > 1
-
   return (
     <Link href={`/article/${article.slug}`} className="group block min-w-[240px] md:min-w-0">
-      <div className="rounded-[1.5rem] overflow-hidden mb-4" style={{ ...styles.container, aspectRatio: "16 / 9" }}>
-        {article.cover_image ? (
-          <Image src={cloudinaryCropUrl(article.cover_image, crop, 720, 405)}
-            alt={article.title}
-            className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
-            width={720} height={405} unoptimized sizes="(max-width: 768px) 240px, 384px" style={styles.img} />
-        ) : (
-          <div className="w-full h-full" style={{ background: "var(--bg-muted)" }} />
-        )}
-      </div>
+      {article.cover_image ? (
+        <ArticleCoverImage
+          src={article.cover_image}
+          alt={article.title}
+          crop={article.cover_crop ?? null}
+          cloudW={720}
+          cloudH={405}
+          className="rounded-[1.5rem] mb-4"
+          sizes="(max-width: 768px) 240px, 384px"
+        />
+      ) : (
+        <div className="rounded-[1.5rem] mb-4" style={{ aspectRatio: "16 / 9", background: "var(--bg-muted)" }} />
+      )}
       <div className="flex items-center gap-2 mb-3">
         {article.is_breaking && <span className="breaking-strip">● Breaking</span>}
         {article.is_featured && !article.is_breaking && (
@@ -144,10 +145,6 @@ function FeaturedCarousel({ articles }: { articles: Article[] }) {
 }
 
 function MoreStoryCard({ article, isLast }: { article: Article; isLast: boolean }) {
-  const crop = article.cover_crop ?? null
-  const styles = applyCropStyle(crop)
-  const hasCropZoom = (crop?.zoom ?? 1) > 1
-
   return (
     <Link href={`/article/${article.slug}`}
       className={`group block py-5 ${isLast ? "" : "border-b border-[var(--border-muted)]"} transition-colors duration-200 hover:bg-[var(--bg-surface)]`}>
@@ -170,13 +167,16 @@ function MoreStoryCard({ article, isLast }: { article: Article; isLast: boolean 
           </div>
         </div>
         {article.cover_image && (
-          <div className="hidden sm:block flex-shrink-0 rounded-xl overflow-hidden"
-            style={{ ...styles.container, width: "120px", aspectRatio: "16/9" }}>
-            <Image src={cloudinaryCropUrl(article.cover_image, crop, 120, 67.5)}
-              alt={article.title}
-              className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
-              width={120} height={67} unoptimized sizes="120px" style={styles.img} />
-          </div>
+          <ArticleCoverImage
+            src={article.cover_image}
+            alt={article.title}
+            crop={article.cover_crop ?? null}
+            cloudW={240}
+            cloudH={135}
+            className="hidden sm:block flex-shrink-0 rounded-xl"
+            style={{ width: "120px" }}
+            noHover
+          />
         )}
       </div>
     </Link>
@@ -184,9 +184,6 @@ function MoreStoryCard({ article, isLast }: { article: Article; isLast: boolean 
 }
 
 function ArticleRow({ article, isLast, size = "normal" }: { article: Article; isLast: boolean; size?: "large" | "normal" | "small" }) {
-  const crop = article.cover_crop ?? null
-  const styles = applyCropStyle(crop)
-  const hasCropZoom = (crop?.zoom ?? 1) > 1
   const imgW = size === "large" ? 160 : size === "small" ? 80 : 112
   const imgH = size === "large" ? 90 : size === "small" ? 45 : 63
 
@@ -223,13 +220,16 @@ function ArticleRow({ article, isLast, size = "normal" }: { article: Article; is
         </div>
       </div>
       {article.cover_image && (
-        <div className="flex-shrink-0 rounded-xl overflow-hidden img-zoom self-start"
-          style={{ ...styles.container, width: `${imgW}px`, aspectRatio: "16/9" }}>
-          <Image src={cloudinaryCropUrl(article.cover_image, crop, imgW, imgH)}
-            alt=""
-            className={`w-full h-full object-cover transition-transform duration-500 ${hasCropZoom ? '' : 'group-hover:scale-105'}`}
-            width={imgW} height={imgH} unoptimized sizes={`${imgW}px`} style={styles.img} />
-        </div>
+        <ArticleCoverImage
+          src={article.cover_image}
+          alt=""
+          crop={article.cover_crop ?? null}
+          cloudW={imgW * 2}
+          cloudH={imgH * 2}
+          className="flex-shrink-0 rounded-xl self-start"
+          style={{ width: `${imgW}px` }}
+          noHover
+        />
       )}
     </Link>
   )
