@@ -12,6 +12,17 @@ import {
 import { useAdmin } from "@/lib/admin/AdminContext"
 import { formatCount } from "@/lib/utils"
 
+// Suppress Recharts React 19 calc() warnings
+if (typeof console !== "undefined") {
+  const originalError = console.error
+  console.error = (...args: any[]) => {
+    if (typeof args[0] === "string" && args[0].includes("Unexpected value calc") && args[0].includes("parsing")) {
+      return
+    }
+    originalError(...args)
+  }
+}
+
 type Period = "7" | "30" | "90"
 
 const PERIODS: { key: Period; label: string }[] = [

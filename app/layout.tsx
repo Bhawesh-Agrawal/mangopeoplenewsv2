@@ -16,12 +16,16 @@ const barlowCondensed = Barlow_Condensed({
   variable: "--font-display",
   subsets: ["latin"],
   weight: ["700", "800"],
+  display: "swap",
+  preload: false,
 })
 
 const dmSans = DM_Sans({
   variable: "--font-body",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+  display: "swap",
+  preload: false,
 })
 
 const faustina = Faustina({
@@ -29,6 +33,8 @@ const faustina = Faustina({
   subsets: ["latin"],
   weight: ["400"],
   style: ["italic"],
+  display: "swap",
+  preload: false,
 })
 
 const siteUrl = getSiteUrl()

@@ -10,11 +10,11 @@ import {
 } from "@tiptap/react"
 import StarterKit           from "@tiptap/starter-kit"
 import ImageExtension       from "@tiptap/extension-image"
-import LinkExtension        from "@tiptap/extension-link"
-import ListItem             from "@tiptap/extension-list-item"
 import Placeholder          from "@tiptap/extension-placeholder"
 import CharacterCount       from "@tiptap/extension-character-count"
-import Underline            from "@tiptap/extension-underline"
+import ArticleMentionExtension, { setPreselectedText } from "./mentionNode"
+
+import LinkExtension        from "@tiptap/extension-link"
 
 import {
   Bold, Italic, UnderlineIcon, Heading2, Heading3,
@@ -186,6 +186,19 @@ function Toolbar({
       {sep}
       <ToolBtn onClick={setLink} active={editor.isActive("link")} title="Link"><LinkIcon size={14} /></ToolBtn>
       <ToolBtn
+        onClick={() => {
+          const { from, to } = editor.state.selection
+          const selectedText = from !== to
+            ? editor.state.doc.textBetween(from, to)
+            : ""
+          if (selectedText) setPreselectedText(selectedText)
+          editor.chain().focus().insertContent("@").run()
+        }}
+        title="Link to article"
+      >
+        <LinkIcon size={14} style={{ color: "#10b981" }} />
+      </ToolBtn>
+      <ToolBtn
         onClick={() => !imageUploading && imgInputRef.current?.click()}
         disabled={imageUploading}
         title={imageUploading ? "Uploading image…" : "Upload image to article"}
@@ -331,6 +344,7 @@ function ReviewReadOnlyView({
             .prose h3 { font-size: 1.1rem; font-weight: 700; margin: 1.2em 0 0.4em; color: var(--text-primary); }
             .prose blockquote { border-left: 3px solid var(--accent); padding-left: 1rem; margin: 1.2em 0; color: var(--text-secondary); font-style: italic; }
             .prose a { color: var(--accent); text-decoration: underline; }
+            .prose a.mention-article { color: var(--accent); background: var(--accent-light); padding: 1px 6px; border-radius: 4px; text-decoration: underline; text-underline-offset: 2px; font-weight: 500; }
             .prose ul { padding-left: 1.5rem; margin: 0.8em 0; list-style: disc; }
             .prose ol { padding-left: 1.5rem; margin: 0.8em 0; list-style: decimal; }
             .prose li { display: list-item; margin: 0.3em 0; }
@@ -410,9 +424,14 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
   }, [router])
 
   const editor = useEditor({
+    immediatelyRender: false,
     extensions: [
-      StarterKit, ListItem, Underline, ImageExtension,
-      LinkExtension.configure({ openOnClick: false }),
+      StarterKit,
+      LinkExtension.configure({
+        openOnClick: false,
+      }),
+      ImageExtension,
+      ArticleMentionExtension,
       Placeholder.configure({ placeholder: "Start writing your article…" }),
       CharacterCount,
     ],
@@ -1009,6 +1028,8 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
                 .ProseMirror h3 { font-size: 1.1rem; font-weight: 700; margin: 1.2em 0 0.4em; color: var(--text-primary); }
                 .ProseMirror blockquote { border-left: 3px solid var(--accent); padding-left: 1rem; margin: 1.2em 0; color: var(--text-secondary); font-style: italic; }
                 .ProseMirror a { color: var(--accent); text-decoration: underline; }
+                .ProseMirror a.mention-article { color: var(--accent); background: var(--accent-light); padding: 1px 6px; border-radius: 4px; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; font-weight: 500; cursor: pointer; transition: background 0.15s; }
+                .ProseMirror a.mention-article:hover { background: var(--accent); color: #fff; }
                 .ProseMirror ul { padding-left: 1.5rem; margin: 0.8em 0; list-style: disc; }
                 .ProseMirror ol { padding-left: 1.5rem; margin: 0.8em 0; list-style: decimal; }
                 .ProseMirror li { display: list-item; margin: 0.3em 0; color: var(--text-primary); }
