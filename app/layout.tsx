@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/lib/theme/ThemeProvider"
 import { AuthProvider } from "@/lib/auth/AuthContext"
 import { CategoriesProvider } from "@/lib/categories/CategoriesProvider"
 import { getSiteUrl } from "@/lib/api/auth-helpers"
+import { buildHreflang } from "@/lib/seo"
 import GAPageview from "@/components/ui/GAPageview"
 import AnalyticsProviders from "@/components/ui/AnalyticsProviders"
 import "./globals.css"
@@ -77,6 +78,7 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: '/',
+    languages: buildHreflang('/', siteUrl),
   },
   other: {
     'publisher': 'Mango People News',

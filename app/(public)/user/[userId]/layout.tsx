@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { apiFetch } from "@/lib/api/server"
 import { getSiteUrl } from "@/lib/api/auth-helpers"
+import { buildHreflang } from "@/lib/seo"
 
 interface ProfileData {
   id: string
@@ -22,6 +23,7 @@ export async function generateMetadata(
     const name = profile.display_name || profile.full_name
     const description = profile.bio || `Articles by ${name} on Mango People News.`
     const ogImage = profile.avatar_url || "/logo.png"
+    const siteUrl = getSiteUrl()
 
     return {
       title: `${name} — Author`,
@@ -29,7 +31,7 @@ export async function generateMetadata(
       openGraph: {
         title: `${name} — Mango People News`,
         description,
-        url: `${getSiteUrl()}/user/${userId}`,
+        url: `${siteUrl}/user/${userId}`,
         images: [{ url: ogImage, width: 400, height: 400 }],
       },
       twitter: {
@@ -41,6 +43,7 @@ export async function generateMetadata(
       robots: { index: true, follow: true },
       alternates: {
         canonical: `/user/${userId}`,
+        languages: buildHreflang(`/user/${userId}`, siteUrl),
       },
     }
   } catch {

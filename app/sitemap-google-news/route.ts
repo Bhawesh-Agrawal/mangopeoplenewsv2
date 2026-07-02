@@ -21,6 +21,11 @@ function escapeXml(str: string): string {
     .replace(/'/g, "&apos;")
 }
 
+function hreflangLinks(loc: string): string {
+  return `    <xhtml:link rel="alternate" hreflang="en-in" href="${escapeXml(loc)}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(loc)}" />`
+}
+
 function formatDate(value: string | undefined | null): string {
   if (!value) return new Date().toISOString()
   const d = new Date(value)
@@ -75,9 +80,11 @@ export async function GET() {
       .map(a => {
         const lastMod = formatDate(a.updated_at || a.published_at)
         const keywords = `${escapeXml(a.author_name)}, ${escapeXml(a.category_name)}`
+        const loc = `${siteUrl}/article/${escapeXml(a.slug)}`
         return `  <url>
-    <loc>${siteUrl}/article/${escapeXml(a.slug)}</loc>
+    <loc>${loc}</loc>
     <lastmod>${lastMod}</lastmod>
+${hreflangLinks(loc)}
     <news:news>
       <news:publication>
         <news:name>MangoPeople News</news:name>
@@ -93,7 +100,8 @@ export async function GET() {
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls}
 </urlset>`
 
@@ -106,6 +114,7 @@ ${urls}
 function emptyXml(): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
 </urlset>`
 }

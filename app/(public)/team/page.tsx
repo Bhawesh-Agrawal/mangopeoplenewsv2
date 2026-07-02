@@ -2,6 +2,10 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
 import { Mail, Phone, ArrowRight } from "lucide-react"
+import { getSiteUrl } from "@/lib/api/auth-helpers"
+import { buildHreflang } from "@/lib/seo"
+
+const siteUrl = getSiteUrl()
 
 export const metadata: Metadata = {
   title: "Our Team",
@@ -9,6 +13,7 @@ export const metadata: Metadata = {
     "Meet the team behind Mango People News — students building India's clearest business and financial news platform.",
   alternates: {
     canonical: '/team',
+    languages: buildHreflang('/team', siteUrl),
   },
 }
 

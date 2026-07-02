@@ -1,9 +1,13 @@
 import type { Metadata } from "next"
 import { apiFetch } from "@/lib/api/server"
+import { getSiteUrl } from "@/lib/api/auth-helpers"
+import { buildHreflang } from "@/lib/seo"
 import type { HomeData } from "@/lib/types"
 import HomeClient from "@/components/home/HomeClient"
 
 export const revalidate = 300
+
+const siteUrl = getSiteUrl()
 
 export const metadata: Metadata = {
   title: "Mango People News — News for Every Indian",
@@ -11,6 +15,7 @@ export const metadata: Metadata = {
     "India's financial and business news platform. Markets, economy, policy and more — daily coverage for every Indian.",
   alternates: {
     canonical: '/',
+    languages: buildHreflang('/', siteUrl),
   },
 }
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { apiFetch } from "@/lib/api/server"
 import { getSiteUrl } from "@/lib/api/auth-helpers"
+import { buildHreflang } from "@/lib/seo"
 import type { Category } from "@/lib/types"
 
 export async function generateMetadata(
@@ -15,6 +16,7 @@ export async function generateMetadata(
     if (!category) return { title: "Category Not Found" }
     const name = category.name
     const description = category.description || `Latest ${name} news, articles and updates on Mango People News.`
+    const siteUrl = getSiteUrl()
 
     return {
       title: `${name} News`,
@@ -22,7 +24,7 @@ export async function generateMetadata(
       openGraph: {
         title: `${name} News — Mango People News`,
         description,
-        url: `${getSiteUrl()}/category/${slug}`,
+        url: `${siteUrl}/category/${slug}`,
       },
       twitter: {
         card: "summary_large_image",
@@ -31,6 +33,7 @@ export async function generateMetadata(
       },
       alternates: {
         canonical: `/category/${slug}`,
+        languages: buildHreflang(`/category/${slug}`, siteUrl),
       },
     }
   } catch {

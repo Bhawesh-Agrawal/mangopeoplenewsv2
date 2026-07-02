@@ -5,6 +5,7 @@ import { notFound } from "next/navigation"
 import { ChevronRight, Clock, Eye } from "lucide-react"
 import { apiFetch } from "@/lib/api/server"
 import { getSiteUrl } from "@/lib/api/auth-helpers"
+import { buildHreflang } from "@/lib/seo"
 import type { Article } from "@/lib/types"
 import { cloudinaryCropUrl, cloudinaryUrl, timeAgo, formatCount, formatDate } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
@@ -12,10 +13,6 @@ import AISummaryBlock from "@/components/article/AISummaryBlock"
 import ArticleClient from "@/components/article/ArticleClient"
 import ShareBar from "@/components/article/ShareBar"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
-import AdsterraBanner from "@/components/ads/AdsterraBanner"
-import AdsterraNative from "@/components/ads/AdsterraNative"
-import { processArticleBody, getDefaultArticleAdConfig } from "@/lib/ads/article-ads"
-import ArticleAdInjector from "@/components/ads/ArticleAdInjector"
 
 export const revalidate = 60
 
@@ -73,6 +70,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
     alternates: {
       canonical: `/article/${slug}`,
+      languages: buildHreflang(`/article/${slug}`, siteUrl),
     },
     other: {
       'publisher': 'Mango People News',
@@ -108,10 +106,6 @@ export default async function ArticlePage({ params }: PageProps) {
     .slice(0, 8)
 
   const siteUrl = getSiteUrl()
-
-  const { modifiedBody, adSlots } = article.body
-    ? processArticleBody(article.body, getDefaultArticleAdConfig())
-    : { modifiedBody: null, adSlots: [] }
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -212,15 +206,13 @@ export default async function ArticlePage({ params }: PageProps) {
 
               {article.ai_summary && <AISummaryBlock summary={article.ai_summary} />}
 
-              {modifiedBody ? (
+              {article.body ? (
                 <div className="article-body prose-article">
-                  <div dangerouslySetInnerHTML={{ __html: modifiedBody }} />
+                  <div dangerouslySetInnerHTML={{ __html: article.body }} />
                 </div>
               ) : article.excerpt ? (
                 <div className="article-body"><p>{article.excerpt}</p></div>
               ) : null}
-
-              <ArticleAdInjector slots={adSlots} />
 
               {article.tags && article.tags.length > 0 && (
                 <div className="flex flex-wrap gap-2 mt-10 pt-6" style={{ borderTop: "1px solid var(--border)" }}>
@@ -314,12 +306,6 @@ export default async function ArticlePage({ params }: PageProps) {
 
             <aside className="hidden lg:block">
               <div className="sticky top-24 space-y-8">
-                <AdsterraBanner
-                  adKey="d6e86cf02fe889b919c4b77553264518"
-                  width={300}
-                  height={250}
-                  className="flex justify-center"
-                />
                 <div>
                   <div className="pb-3 mb-4" style={{ borderBottom: "1px solid var(--border)" }}>
                     <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Related</h2>
@@ -367,19 +353,12 @@ export default async function ArticlePage({ params }: PageProps) {
                     Subscribe free
                   </Link>
                 </div>
-                <AdsterraNative />
               </div>
             </aside>
           </div>
 
           {related.length > 0 && (
             <div className="lg:hidden pb-16">
-              <AdsterraBanner
-                adKey="8d055c53f1c74b83fa3b87dec958f87b"
-                width={320}
-                height={50}
-                className="flex justify-center"
-              />
               <div className="pb-3 mb-5" style={{ borderBottom: "1px solid var(--border)" }}>
                 <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
                   Related stories

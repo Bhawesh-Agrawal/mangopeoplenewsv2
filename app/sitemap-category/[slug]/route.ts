@@ -22,6 +22,11 @@ function escapeXml(str: string): string {
     .replace(/'/g, "&apos;")
 }
 
+function hreflangLinks(loc: string): string {
+  return `    <xhtml:link rel="alternate" hreflang="en-in" href="${escapeXml(loc)}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(loc)}" />`
+}
+
 function formatDate(value: string | undefined | null): string {
   if (!value) return new Date().toISOString()
   const d = new Date(value)
@@ -30,7 +35,8 @@ function formatDate(value: string | undefined | null): string {
 
 function wrapXml(urls: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls}
 </urlset>`
 }
@@ -97,6 +103,7 @@ async function buildStaticSitemap(): Promise<string> {
     <lastmod>${now}</lastmod>
     <changefreq>${p.changefreq}</changefreq>
     <priority>${p.priority}</priority>
+${hreflangLinks(p.loc)}
   </url>`,
     )
     .join("\n")
@@ -123,12 +130,16 @@ async function buildAuthorsSitemap(): Promise<string> {
     const now = new Date().toISOString()
     const urls = uniqueAuthorIds
       .map(
-        id => `  <url>
-    <loc>${siteUrl}/user/${escapeXml(id)}</loc>
+        id => {
+          const loc = `${siteUrl}/user/${escapeXml(id)}`
+          return `  <url>
+    <loc>${loc}</loc>
     <lastmod>${now}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
-  </url>`,
+${hreflangLinks(loc)}
+  </url>`
+        },
       )
       .join("\n")
 
@@ -158,11 +169,13 @@ async function buildCategorySitemap(slug: string): Promise<string> {
     const urls = articles
       .map(a => {
         const lastMod = formatDate(a.updated_at || a.published_at)
+        const loc = `${siteUrl}/article/${escapeXml(a.slug)}`
         return `  <url>
-    <loc>${siteUrl}/article/${escapeXml(a.slug)}</loc>
+    <loc>${loc}</loc>
     <lastmod>${lastMod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+${hreflangLinks(loc)}
   </url>`
       })
       .join("\n")

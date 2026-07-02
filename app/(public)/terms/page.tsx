@@ -1,5 +1,8 @@
 import type { Metadata } from "next"
 import { getSiteUrl } from "@/lib/api/auth-helpers"
+import { buildHreflang } from "@/lib/seo"
+
+const siteUrl = getSiteUrl()
 
 export const metadata: Metadata = {
   title: "Terms and Conditions",
@@ -8,6 +11,7 @@ export const metadata: Metadata = {
   robots: { index: false },
   alternates: {
     canonical: '/terms',
+    languages: buildHreflang('/terms', siteUrl),
   },
 }
 

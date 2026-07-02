@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { apiFetch } from "@/lib/api/server"
+import { getSiteUrl } from "@/lib/api/auth-helpers"
+import { buildHreflang } from "@/lib/seo"
 import type { Article, Category, PaginatedResponse } from "@/lib/types"
 import CategoryClient from "@/components/category/CategoryClient"
 
@@ -22,11 +24,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const category = await getCategoryData(slug)
   if (!category) return { title: "Section Not Found" }
 
+  const siteUrl = getSiteUrl()
+
   return {
     title: `${category.name} News`,
     description: category.description || `Latest ${category.name} news, analysis, and updates on Mango People News.`,
     alternates: {
       canonical: `/category/${slug}`,
+      languages: buildHreflang(`/category/${slug}`, siteUrl),
     },
   }
 }

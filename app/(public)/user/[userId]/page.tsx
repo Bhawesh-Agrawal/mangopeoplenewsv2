@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { apiFetch } from "@/lib/api/server"
 import { getSiteUrl } from "@/lib/api/auth-helpers"
+import { buildHreflang } from "@/lib/seo"
 import type { Article } from "@/lib/types"
 import UserClient from "@/components/user/UserClient"
 
@@ -45,12 +46,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!profile) return { title: "Profile Not Found" }
 
   const roleLabel = profile.role === "author" ? "Author" : profile.role === "editor" ? "Editor" : "Writer"
+  const siteUrl = getSiteUrl()
 
   return {
     title: `${profile.full_name} — ${roleLabel}`,
     description: profile.bio || `${profile.full_name} is a ${roleLabel.toLowerCase()} at Mango People News.`,
     alternates: {
       canonical: `/user/${userId}`,
+      languages: buildHreflang(`/user/${userId}`, siteUrl),
     },
   }
 }
