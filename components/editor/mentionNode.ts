@@ -179,7 +179,7 @@ const ArticleMentionExtension = Mention.extend({
     },
 
     command: (props) => {
-      const item = props.props
+      const item = props.props as ArticleMentionAttrs
       
       if (preselectedText) {
         const textToRestore = preselectedText
@@ -195,7 +195,7 @@ const ArticleMentionExtension = Mention.extend({
             to: props.range.from + textToRestore.length,
           })
           .setLink({ href: `/article/${item.slug}` })
-          .collapseToEnd()
+          .setTextSelection(props.range.from + textToRestore.length)
           .run()
       } else {
         props.editor
