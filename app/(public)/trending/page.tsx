@@ -11,8 +11,8 @@ import { applyCropStyle } from "@/lib/crop"
 type Period = "today" | "week" | "month" | "all"
 
 const PERIODS: { key: Period; label: string; days: number | null }[] = [
-  { key: "today", label: "Today", days: 1 },
-  { key: "week", label: "This Week", days: 7 },
+  { key: "today", label: "Today", days: 2 },
+  { key: "week", label: "This Week", days: 8 },
   { key: "month", label: "This Month", days: 30 },
   { key: "all", label: "All Time", days: 3650 },
 ]
@@ -140,7 +140,9 @@ export default function TrendingPage() {
       .then(res => {
         if (cancelled) return
         const data: Article[] = res.data ?? []
-        setArticles(data)
+        const cutoff = new Date(Date.now() - (days ?? 30) * 24 * 60 * 60 * 1000)
+        const filtered = data.filter(a => new Date(a.published_at) >= cutoff)
+        setArticles(filtered)
       })
       .catch(() => {
         if (!cancelled) setArticles([])
