@@ -189,13 +189,12 @@ const ArticleMentionExtension = Mention.extend({
           .chain()
           .focus()
           .deleteRange(props.range)
-          .insertContent(textToRestore)
-          .setTextSelection({
-            from: props.range.from,
-            to: props.range.from + textToRestore.length,
+          .insertContent({
+            type: 'text',
+            text: textToRestore,
+            marks: [{ type: 'link', attrs: { href: `/article/${item.slug}` } }],
           })
-          .setLink({ href: `/article/${item.slug}` })
-          .setTextSelection(props.range.from + textToRestore.length)
+          .insertContent(' ')
           .run()
       } else {
         props.editor

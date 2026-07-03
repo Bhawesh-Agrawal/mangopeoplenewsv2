@@ -23,7 +23,7 @@ import {
   ChevronDown, ChevronUp, Upload, X, Save,
   Globe, AlertTriangle, Loader2, Eye, Trash2,
   ArrowLeft, Zap, Star, RefreshCw, ShieldAlert, CheckCircle2,
-  Clock, Archive,
+  Clock, Archive, Unlink,
 } from "lucide-react"
 
 import { useAuth } from "@/lib/auth/AuthContext"
@@ -185,6 +185,9 @@ function Toolbar({
       <ToolBtn onClick={() => editor.chain().focus().toggleOrderedList().run()} active={editor.isActive("orderedList")} title="Ordered list"><ListOrdered size={14} /></ToolBtn>
       {sep}
       <ToolBtn onClick={setLink} active={editor.isActive("link")} title="Link"><LinkIcon size={14} /></ToolBtn>
+      {editor.isActive("link") && (
+        <ToolBtn onClick={() => editor.chain().focus().unsetLink().run()} title="Unlink"><Unlink size={14} /></ToolBtn>
+      )}
       <ToolBtn
         onClick={() => {
           const { from, to } = editor.state.selection
@@ -427,7 +430,26 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
     immediatelyRender: false,
     extensions: [
       StarterKit,
-      LinkExtension.configure({
+      LinkExtension.extend({
+        addKeyboardShortcuts() {
+          return {
+            Escape: () => {
+              if (this.editor.isActive("link")) {
+                this.editor.chain().focus().unsetLink().run()
+                return true
+              }
+              return false
+            },
+            "Mod-Shift-u": () => {
+              if (this.editor.isActive("link")) {
+                this.editor.chain().focus().unsetLink().run()
+                return true
+              }
+              return false
+            },
+          }
+        },
+      }).configure({
         openOnClick: false,
       }),
       ImageExtension,
