@@ -48,7 +48,7 @@ export default memo(function Hero({ articles }: { articles: Article[] }) {
   if (articles.length === 0) return null
 
   const main = articles[0]
-  const highlights = useMemo(() => articles.slice(1, 9), [articles])
+  const highlights = useMemo(() => articles.slice(1, 8), [articles])
 
   return (
     <section>
