@@ -80,7 +80,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         )}
 
         <aside
-          className={`fixed inset-y-0 left-0 z-50 flex flex-col transition-all duration-300 md:relative md:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"} ${collapsed ? "w-16" : "w-60"}`}
+          className={`fixed inset-y-0 left-0 z-50 flex flex-col transition-all duration-300 md:sticky md:top-0 md:h-screen md:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"} ${collapsed ? "w-16" : "w-60"}`}
           style={{ background: "var(--bg-surface)", borderRight: "1px solid var(--border)" }}
         >
           <div className="flex items-center gap-3 px-3 h-16 flex-shrink-0" style={{ borderBottom: "1px solid var(--border)" }}>
@@ -217,7 +217,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             </div>
           </header>
 
-          <main className="flex-1 overflow-auto p-4 sm:p-6">
+          <main className="flex-1 p-4 sm:p-6">
             {children}
           </main>
         </div>

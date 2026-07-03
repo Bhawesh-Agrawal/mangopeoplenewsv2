@@ -166,7 +166,7 @@ function Toolbar({
         background: "var(--bg-subtle)",
         border:     "1px solid var(--border)",
         position:   "sticky",
-        top:        0,
+        top:        "4rem",
         zIndex:     10,
       }}
     >
