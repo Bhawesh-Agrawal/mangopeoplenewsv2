@@ -186,7 +186,7 @@ function Toolbar({
       {sep}
       <ToolBtn onClick={setLink} active={editor.isActive("link")} title="Link"><LinkIcon size={14} /></ToolBtn>
       {editor.isActive("link") && (
-        <ToolBtn onClick={() => editor.chain().focus().unsetLink().run()} title="Unlink"><Unlink size={14} /></ToolBtn>
+        <ToolBtn onClick={() => editor.chain().focus().unsetMark("link").run()} title="Unlink"><Unlink size={14} /></ToolBtn>
       )}
       <ToolBtn
         onClick={() => {
@@ -435,14 +435,14 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
           return {
             Escape: () => {
               if (this.editor.isActive("link")) {
-                this.editor.chain().focus().unsetLink().run()
+                this.editor.chain().focus().unsetMark("link").run()
                 return true
               }
               return false
             },
             "Mod-Shift-u": () => {
               if (this.editor.isActive("link")) {
-                this.editor.chain().focus().unsetLink().run()
+                this.editor.chain().focus().unsetMark("link").run()
                 return true
               }
               return false
