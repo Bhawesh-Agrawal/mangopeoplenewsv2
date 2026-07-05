@@ -19,10 +19,14 @@ function PasswordStrength({ password }: { password: string }) {
   ]
   const score = checks.filter(c => c.ok).length
   const barColor = score === 3 ? "#16a34a" : score === 2 ? "#f59e0b" : "var(--breaking)"
+  const strengthLabel = score === 3 ? "strong" : score === 2 ? "moderate" : "weak"
 
   return (
     <div className="mt-3 space-y-2">
-      <div className="flex gap-1.5">
+      <div role="status" aria-live="polite" className="sr-only">
+        Password strength: {strengthLabel}, {score} of 3 criteria met
+      </div>
+      <div className="flex gap-1.5" aria-hidden="true">
         {[0, 1, 2].map(i => (
           <div
             key={i}
@@ -34,7 +38,7 @@ function PasswordStrength({ password }: { password: string }) {
           />
         ))}
       </div>
-      <div className="flex gap-4 flex-wrap">
+      <div className="flex gap-4 flex-wrap" aria-hidden="true">
         {checks.map(c => (
           <span
             key={c.label}
@@ -228,6 +232,7 @@ export default function RegisterForm() {
 
             {(error || googleError) && (
               <div
+                role="alert"
                 className="mb-6 px-4 py-3 rounded-xl text-sm font-medium"
                 style={{
                   background: "rgba(185,28,28,0.07)",

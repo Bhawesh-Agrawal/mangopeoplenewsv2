@@ -18,6 +18,7 @@ import type { Article, User } from "@/lib/types"
 import { cloudinaryCropUrl, cloudinaryUrl, timeAgo } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
+import { useFocusTrap } from "@/hooks/useFocusTrap"
 import dynamic from "next/dynamic"
 
 const SearchOverlay = dynamic(() => import("@/components/ui/SearchOverlay"), { ssr: false })
@@ -153,6 +154,8 @@ export default function Navbar() {
   const lastScrollY = useRef(0)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const mobileMenuRef = useRef<HTMLDivElement>(null)
+
+  useFocusTrap(menuOpen, mobileMenuRef, menuButtonRef)
 
   // Scroll handling: ref instead of state for lastScrollY avoids re-binding the listener every frame
   useEffect(() => {

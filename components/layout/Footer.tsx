@@ -66,7 +66,8 @@ export default function Footer() {
               </div>
             ) : (
               <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2 max-w-md mx-auto w-full px-4 sm:px-0">
-                <input type="email" value={email} onChange={e => setEmail(e.target.value)}
+                <label htmlFor="footer-email" className="sr-only">Email address for newsletter</label>
+                <input id="footer-email" type="email" value={email} onChange={e => setEmail(e.target.value)}
                   placeholder="Your email address" required
                   className="w-full px-4 h-11 rounded-xl text-sm outline-none transition-all duration-200"
                   style={{ background: "var(--bg)", border: "1px solid var(--border)", color: "var(--text-primary)" }}

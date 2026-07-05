@@ -167,7 +167,7 @@ export default function ContactPage() {
             </Field>
 
             {status === "error" && (
-              <p className="flex items-center gap-2 text-sm" style={{ color: "var(--breaking)" }}>
+              <p role="alert" className="flex items-center gap-2 text-sm" style={{ color: "var(--breaking)" }}>
                 <AlertCircle size={14} />
                 Something went wrong. Please email us directly at{" "}
                 <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold underline">{CONTACT_EMAIL}</a>
@@ -175,7 +175,7 @@ export default function ContactPage() {
             )}
 
             <div className="flex items-center justify-between gap-4 pt-1">
-              <p className="text-xs" style={{ color: "var(--text-muted)" }}>We typically reply within 1–2 business days.</p>
+              <p className="text-xs" style={{ color: "var(--text-muted)" }}>This will open your email app to send the message.</p>
               <button type="submit" disabled={status === "loading"}
                 className="btn-accent text-sm h-10 px-6 flex items-center gap-2 flex-shrink-0 disabled:opacity-60">
                 {status === "loading" ? "Opening…" : <>Send message <Send size={13} /></>}

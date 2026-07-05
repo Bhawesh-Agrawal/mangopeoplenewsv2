@@ -216,9 +216,9 @@ export default function AccountPage() {
               </div>
               <button
                 onClick={() => setShowAvatarPicker(v => !v)}
-                className="absolute -bottom-1 -right-1 w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center transition-opacity hover:opacity-80"
+                className="absolute -bottom-1 -right-1 w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center transition-opacity hover:opacity-80"
                 style={{ background: "var(--accent)", color: "#fff" }}
-                title="Change photo"
+                aria-label="Change profile photo"
               >
                 <Camera size={11} />
               </button>
@@ -263,9 +263,9 @@ export default function AccountPage() {
                   </h2>
                   <button
                     onClick={() => setEditingName(true)}
-                    className="flex-shrink-0 p-1 rounded-lg transition-colors hover:bg-[var(--bg-subtle)]"
+                    className="flex-shrink-0 p-1.5 rounded-lg transition-colors hover:bg-[var(--bg-subtle)]"
                     style={{ color: "var(--text-muted)" }}
-                    title="Edit name"
+                    aria-label="Edit name"
                   >
                     <Edit2 size={12} />
                   </button>
@@ -359,8 +359,9 @@ export default function AccountPage() {
               {!editingBio && (
                 <button
                   onClick={() => setEditingBio(true)}
-                  className="p-1 rounded transition-colors hover:bg-[var(--bg-subtle)]"
+                  className="p-1.5 rounded-lg transition-colors hover:bg-[var(--bg-subtle)]"
                   style={{ color: "var(--text-muted)" }}
+                  aria-label="Edit bio"
                 >
                   <Edit2 size={11} />
                 </button>
@@ -421,8 +422,9 @@ export default function AccountPage() {
               {!editingSocial && (
                 <button
                   onClick={() => setEditingSocial(true)}
-                  className="p-1 rounded transition-colors hover:bg-[var(--bg-subtle)]"
+                  className="p-1.5 rounded-lg transition-colors hover:bg-[var(--bg-subtle)]"
                   style={{ color: "var(--text-muted)" }}
+                  aria-label="Edit social profiles"
                 >
                   <Edit2 size={11} />
                 </button>

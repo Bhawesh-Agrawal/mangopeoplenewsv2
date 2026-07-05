@@ -8,6 +8,7 @@ import Link from "next/link"
 import {
   useEditor, EditorContent, type Editor,
 } from "@tiptap/react"
+import { useFocusTrap } from "@/hooks/useFocusTrap"
 import StarterKit           from "@tiptap/starter-kit"
 import ImageExtension       from "@tiptap/extension-image"
 import Placeholder          from "@tiptap/extension-placeholder"
@@ -407,6 +408,8 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
   const saveInFlight  = useRef(false)
   const formRef       = useRef<ArticleForm>(form)
   const dirtyRef      = useRef(dirty)
+  const publishModalRef = useRef<HTMLDivElement>(null)
+  const publishTriggerRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => { formRef.current  = form  }, [form])
   useEffect(() => { dirtyRef.current = dirty }, [dirty])
@@ -640,6 +643,8 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
   const [showPublishModal, setShowPublishModal] = useState(false)
   const [publishIntent,    setPublishIntent]   = useState<"publish" | "update" | "submit" | "archive">("publish")
   const [archiveSuccess,   setArchiveSuccess]  = useState(false)
+
+  useFocusTrap(showPublishModal, publishModalRef, publishTriggerRef)
 
   const serverStatusSet = useRef(false)
   useEffect(() => {
@@ -879,6 +884,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
             <span className="hidden sm:inline">{form.status === "archived" ? "Save Archived" : form.status === "published" ? "Save Published" : "Save Draft"}</span>
           </button>
           <button
+            ref={publishTriggerRef}
             onClick={requestPublish}
             disabled={saving}
             className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold
@@ -916,6 +922,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
 
       {saveError && (
         <div
+          role="alert"
           className="flex items-center gap-2 p-3 rounded-xl mb-4 text-sm"
           style={{ background: "rgba(185,28,28,0.07)", color: "var(--breaking)", border: "1px solid rgba(185,28,28,0.12)" }}
         >
@@ -925,6 +932,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
 
       {archiveSuccess && (
         <div
+          role="status"
           className="flex items-center gap-2 p-3 rounded-xl mb-4 text-sm font-medium"
           style={{ background: "rgba(22,163,74,0.08)", color: "#166534", border: "1px solid rgba(22,163,74,0.2)" }}
         >
@@ -956,6 +964,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
               onChange={e => handleTitleChange(e.target.value)}
               placeholder="Article headline…"
               rows={2}
+              aria-label="Article headline"
               className="w-full bg-transparent outline-none resize-none font-display
                          text-2xl sm:text-3xl font-black leading-tight"
               style={{ color: "var(--text-primary)" }}
@@ -964,6 +973,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
               value={form.subtitle}
               onChange={e => dispatch({ type: "SET_FIELD", field: "subtitle", value: e.target.value })}
               placeholder="Subtitle (optional)…"
+              aria-label="Subtitle"
               className="w-full bg-transparent outline-none text-base mt-2"
               style={{ color: "var(--text-secondary)" }}
             />
@@ -977,6 +987,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
                 onChange={e => dispatch({ type: "SET_FIELD", field: "slug", value: e.target.value })}
                 disabled={slugLocked}
                 placeholder="url-slug"
+                aria-label="URL slug"
                 className="flex-1 bg-transparent outline-none text-xs font-mono"
                 style={{ color: slugLocked ? "var(--text-muted)" : "var(--text-primary)", opacity: slugLocked ? 0.6 : 1 }}
               />
@@ -1022,6 +1033,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
 
             {imageError && (
               <div
+                role="alert"
                 className="flex items-center gap-2 p-2.5 rounded-xl mb-3 text-xs"
                 style={{ background: "rgba(185,28,28,0.07)", color: "var(--breaking)", border: "1px solid rgba(185,28,28,0.12)" }}
               >
@@ -1209,7 +1221,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
               </div>
             )}
             {coverError && (
-              <p className="text-xs mb-2" style={{ color: "var(--breaking)" }}>{coverError}</p>
+              <p role="alert" className="text-xs mb-2" style={{ color: "var(--breaking)" }}>{coverError}</p>
             )}
 
             {form.cover_image ? (
@@ -1325,6 +1337,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
             <button
               type="button"
               onClick={() => setSeoOpen(v => !v)}
+              aria-expanded={seoOpen}
               className="w-full flex items-center justify-between px-4 py-3 transition-colors hover:bg-[var(--bg-subtle)]"
             >
               <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>SEO</p>
@@ -1377,6 +1390,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
               <button
                 type="button"
                 onClick={() => setDangerOpen(v => !v)}
+                aria-expanded={dangerOpen}
                 className="w-full flex items-center justify-between px-4 py-3 transition-opacity hover:opacity-70"
               >
                 <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--breaking)" }}>
@@ -1390,7 +1404,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
               {dangerOpen && (
                 <div className="px-4 pb-4">
                   {deleteError && (
-                    <p className="text-xs mb-3" style={{ color: "var(--breaking)" }}>{deleteError}</p>
+                    <p role="alert" className="text-xs mb-3" style={{ color: "var(--breaking)" }}>{deleteError}</p>
                   )}
                   <button
                     onClick={handleDelete}
@@ -1416,6 +1430,8 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
           onClick={() => setShowPublishModal(false)}
         >
           <div
+            ref={publishModalRef}
+            tabIndex={-1}
             className="w-full max-w-md rounded-2xl shadow-2xl overflow-hidden"
             style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}
             onClick={e => e.stopPropagation()}
@@ -1583,6 +1599,9 @@ function Toggle({
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
       onClick={() => onChange(!checked)}
       className="flex items-center justify-between w-full px-3 py-2 rounded-xl
                  transition-colors hover:bg-[var(--bg-subtle)]"

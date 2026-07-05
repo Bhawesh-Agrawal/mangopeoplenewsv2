@@ -293,7 +293,8 @@ function CommentsSection({
       </div>
 
       <form onSubmit={submit} className="mb-10">
-        <textarea value={body} onChange={e => { setBody(e.target.value); if (showAuthNudge) setShowAuthNudge(false) }}
+        <label htmlFor="comment-input" className="sr-only">Post a comment</label>
+        <textarea id="comment-input" value={body} onChange={e => { setBody(e.target.value); if (showAuthNudge) setShowAuthNudge(false) }}
           placeholder="Share your thoughts…" rows={3}
           className="w-full px-0 py-3 text-sm resize-none outline-none"
           style={{ background: "transparent", color: "var(--text-primary)", borderBottom: "1px solid var(--border)", borderTop: "none", borderLeft: "none", borderRight: "none", borderRadius: 0, lineHeight: "1.6" }} />
@@ -313,8 +314,8 @@ function CommentsSection({
             Please verify your email to post comments.
           </p>
         )}
-        {error && <p className="text-xs mt-2" style={{ color: "var(--breaking)" }}>{error}</p>}
-        {successMsg && <p className="text-xs mt-2" style={{ color: "var(--text-muted)" }}>{successMsg}</p>}
+        {error && <p role="alert" className="text-xs mt-2" style={{ color: "var(--breaking)" }}>{error}</p>}
+        {successMsg && <p role="status" className="text-xs mt-2" style={{ color: "var(--text-muted)" }}>{successMsg}</p>}
       </form>
 
       {loading ? (
@@ -356,7 +357,7 @@ function CommentsSection({
                   </div>
                   <p className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>{comment.body}</p>
                   <button onClick={() => replyingTo === comment.id ? closeReply() : (setReplyingTo(comment.id), setReplyBody(""), setReplyError(""), setReplyAuthNudge(false))}
-                    className="mt-2 text-[11px] flex items-center gap-1 transition-opacity hover:opacity-60"
+                    className="mt-2 text-[11px] flex items-center gap-1 transition-opacity hover:opacity-60 p-1 -m-1 rounded"
                     style={{ color: "var(--text-muted)" }}>
                     <CornerDownRight size={11} />
                     {replyingTo === comment.id ? "Cancel" : "Reply"}
@@ -364,7 +365,8 @@ function CommentsSection({
 
                   {replyingTo === comment.id && (
                     <div className="mt-3 pl-4" style={{ borderLeft: "2px solid var(--border)" }}>
-                      <textarea ref={replyRef} value={replyBody}
+                      <label htmlFor={`reply-${comment.id}`} className="sr-only">Reply to {comment.author_name ?? "this comment"}</label>
+                      <textarea id={`reply-${comment.id}`} ref={replyRef} value={replyBody}
                         onChange={e => { setReplyBody(e.target.value); if (replyAuthNudge) setReplyAuthNudge(false) }}
                         placeholder={`Reply to ${comment.author_name ?? "this comment"}…`} rows={2}
                         className="w-full px-0 py-2 text-sm resize-none outline-none"
@@ -380,7 +382,7 @@ function CommentsSection({
                         </button>
                       </div>
                       {replyAuthNudge && <SignInPrompt />}
-                      {replyError && <p className="text-xs mt-1" style={{ color: "var(--breaking)" }}>{replyError}</p>}
+                      {replyError && <p role="alert" className="text-xs mt-1" style={{ color: "var(--breaking)" }}>{replyError}</p>}
                     </div>
                   )}
 
@@ -406,8 +408,8 @@ function CommentsSection({
                           </div>
                           {user?.id && (
                             <button onClick={() => remove(reply.id)}
-                              className="opacity-0 group-hover/reply:opacity-100 transition-opacity p-1 self-start mt-0.5"
-                              style={{ color: "var(--text-muted)" }} title="Delete">
+                              className="opacity-0 group-hover/reply:opacity-100 transition-opacity p-1.5 self-start mt-0.5 rounded"
+                              style={{ color: "var(--text-muted)" }} aria-label="Delete reply">
                               <Trash2 size={11} />
                             </button>
                           )}
@@ -419,8 +421,8 @@ function CommentsSection({
 
                 {user?.id && (
                   <button onClick={() => remove(comment.id)}
-                    className="opacity-0 group-hover:opacity-100 transition-opacity p-1 self-start mt-0.5"
-                    style={{ color: "var(--text-muted)" }} title="Delete">
+                    className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 self-start mt-0.5 rounded"
+                    style={{ color: "var(--text-muted)" }} aria-label="Delete comment">
                     <Trash2 size={12} />
                   </button>
                 )}

@@ -59,7 +59,7 @@ export default function NewsletterPage() {
               </h2>
 
               {status === "done" ? (
-                <div className="p-4 rounded-lg border-2 flex items-start gap-3"
+                <div role="status" className="p-4 rounded-lg border-2 flex items-start gap-3"
                   style={{ background: "var(--positive-bg)", borderColor: "var(--positive)" }}>
                   <CheckCircle2 size={24} style={{ color: "var(--positive)" }} className="flex-shrink-0 mt-0.5" />
                   <div>
@@ -68,7 +68,7 @@ export default function NewsletterPage() {
                   </div>
                 </div>
               ) : status === "error" ? (
-                <div className="p-4 rounded-lg border-2 flex items-start gap-3 mb-6"
+                <div role="alert" className="p-4 rounded-lg border-2 flex items-start gap-3 mb-6"
                   style={{ background: "var(--breaking-bg)", borderColor: "var(--breaking)" }}>
                   <div className="flex-shrink-0 mt-0.5" style={{ color: "var(--breaking)" }}>✕</div>
                   <div>

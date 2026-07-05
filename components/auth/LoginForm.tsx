@@ -172,6 +172,7 @@ export default function LoginForm() {
 
             {(error || googleError) && (
               <div
+                role="alert"
                 className="mb-6 px-4 py-3 rounded-xl text-sm font-medium"
                 style={{
                   background: "rgba(185,28,28,0.07)",

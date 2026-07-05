@@ -9,6 +9,7 @@ import type { Article } from "@/lib/types"
 import { cloudinaryCropUrl, timeAgo } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
+import { useFocusTrap } from "@/hooks/useFocusTrap"
 
 function useDebounce<T>(value: T, delay: number): T {
   const [dv, setDv] = useState(value)
@@ -29,6 +30,10 @@ const POPULAR = ["Markets", "Budget", "RBI", "Sensex", "Startups", "IPO"]
 export default function SearchOverlay({ open, onClose }: Props) {
   const router = useRouter()
   const inputRef = useRef<HTMLInputElement>(null)
+  const overlayRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLElement | null>(null)
+
+  useFocusTrap(open, overlayRef, triggerRef)
 
   const [query, setQuery] = useState("")
   const [results, setResults] = useState<Article[]>([])
@@ -39,6 +44,7 @@ export default function SearchOverlay({ open, onClose }: Props) {
 
   useEffect(() => {
     if (open) {
+      triggerRef.current = document.activeElement as HTMLElement
       document.body.style.overflow = "hidden"
       requestAnimationFrame(() => setTimeout(() => inputRef.current?.focus(), 80))
     } else {
@@ -94,7 +100,7 @@ export default function SearchOverlay({ open, onClose }: Props) {
   if (!open) return null
 
   return (
-    <>
+    <div ref={overlayRef} tabIndex={-1}>
       <div
         onClick={onClose}
         className="fixed inset-0 z-[200]"
@@ -131,7 +137,9 @@ export default function SearchOverlay({ open, onClose }: Props) {
           </button>
           <form onSubmit={handleSubmit} className="flex-1 flex items-center gap-3 rounded-2xl px-4" style={{ height: "44px", background: "var(--bg)", border: "1px solid var(--border)" }}>
             {loading ? <Spinner size={16} /> : <Search size={16} style={{ color: "var(--text-muted)", flexShrink: 0 }} />}
+            <label htmlFor="search-input-mobile" className="sr-only">Search articles</label>
             <input
+              id="search-input-mobile"
               ref={inputRef}
               value={query}
               onChange={e => setQuery(e.target.value)}
@@ -170,7 +178,8 @@ export default function SearchOverlay({ open, onClose }: Props) {
         >
           <form onSubmit={handleSubmit} className="flex items-center gap-3 px-5" style={{ height: "60px", borderBottom: "1px solid var(--border)" }}>
             {loading ? <Spinner size={18} /> : <Search size={18} style={{ color: "var(--text-muted)", flexShrink: 0 }} />}
-            <input ref={inputRef} value={query} onChange={e => setQuery(e.target.value)} placeholder="Search articles, topics, keywords…" className="flex-1 text-base outline-none bg-transparent" style={{ color: "var(--text-primary)" }} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} />
+            <label htmlFor="search-input-desktop" className="sr-only">Search articles</label>
+            <input id="search-input-desktop" ref={inputRef} value={query} onChange={e => setQuery(e.target.value)} placeholder="Search articles, topics, keywords…" className="flex-1 text-base outline-none bg-transparent" style={{ color: "var(--text-primary)" }} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} />
             {query ? (
               <button type="button" onClick={() => { setQuery(""); inputRef.current?.focus() }} className="p-1.5 rounded-lg transition-opacity hover:opacity-60 flex-shrink-0" style={{ color: "var(--text-muted)" }} aria-label="Clear">
                 <X size={16} />
@@ -192,7 +201,7 @@ export default function SearchOverlay({ open, onClose }: Props) {
         @keyframes srchSlideDown { from { opacity: 0.4; transform: translateY(-100%) } to { opacity: 1; transform: translateY(0) } }
         @keyframes srchDropDown { from { opacity: 0; transform: translateY(-10px) scale(0.98) } to { opacity: 1; transform: translateY(0) scale(1) } }
       `}</style>
-    </>
+    </div>
   )
 }
 
