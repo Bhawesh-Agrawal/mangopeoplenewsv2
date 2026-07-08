@@ -28,3 +28,12 @@ export function subscribeNewsletterFooter(
     body: JSON.stringify({ email, full_name, source: "footer" }),
   })
 }
+
+export function subscribeNewsletterModal(
+  email: string,
+): Promise<{ success: boolean; message: string }> {
+  return apiFetch("/newsletter/subscribe", {
+    method: "POST",
+    body: JSON.stringify({ email, source: "modal" }),
+  })
+}

@@ -30,7 +30,13 @@ function getInitialTheme(): "light" | "dark" {
 }
 
 export function ThemeProvider({ children, initialTheme }: { children: ReactNode; initialTheme?: "light" | "dark" }) {
-  const [theme, setTheme] = useState<"light" | "dark">(() => initialTheme ?? getInitialTheme())
+  const [theme, setTheme] = useState<"light" | "dark">(() => initialTheme ?? "light")
+
+  useEffect(() => {
+    if (initialTheme) return
+    const actual = getInitialTheme()
+    if (actual !== theme) setTheme(actual)
+  }, [])
 
   useEffect(() => {
     const root = document.documentElement

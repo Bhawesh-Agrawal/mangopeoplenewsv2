@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Script from "next/script"
 import { Suspense } from "react"
 import { cookies } from "next/headers"
 import { Barlow_Condensed, DM_Sans, Faustina } from "next/font/google"
@@ -144,24 +143,13 @@ export default async function RootLayout({
             },
           }),
         }} />
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-K0H4C45SLB" />
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{
+          __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-K0H4C45SLB')`,
+        }} />
       </head>
       <body className="min-h-full flex flex-col">
-        <Script
-          id="theme-init"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{ __html: themeInitScript }}
-        />
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-K0H4C45SLB"
-          strategy="lazyOnload"
-        />
-        <Script
-          id="ga-config"
-          strategy="lazyOnload"
-          dangerouslySetInnerHTML={{
-            __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-K0H4C45SLB')`,
-          }}
-        />
         <ThemeProvider initialTheme={initialTheme}>
           <AuthProvider>
             <CategoriesProvider>

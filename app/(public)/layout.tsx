@@ -1,9 +1,15 @@
 "use client"
 
 import { usePathname } from "next/navigation"
+import dynamic from "next/dynamic"
 import type { ReactNode } from "react"
 import Navbar from "@/components/layout/Navbar"
 import Footer from "@/components/layout/Footer"
+
+const EngagementModal = dynamic(
+  () => import("@/components/ui/EngagementModal"),
+  { ssr: false },
+)
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname()
@@ -15,6 +21,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
       <Footer />
+      <EngagementModal />
     </div>
   )
 }

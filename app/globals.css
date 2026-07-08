@@ -84,6 +84,36 @@
   to   { transform: scaleX(1); }
 }
 
+@keyframes modalOverlayIn {
+  from { opacity: 0 }
+  to { opacity: 1 }
+}
+
+@keyframes modalPanelIn {
+  from { opacity: 0; transform: translateY(12px) }
+  to { opacity: 1; transform: translateY(0) }
+}
+
+@keyframes modalOverlayOut {
+  from { opacity: 1 }
+  to { opacity: 0 }
+}
+
+@keyframes modalPanelOut {
+  from { opacity: 1; transform: translateY(0) }
+  to { opacity: 0; transform: translateY(8px) }
+}
+
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(12px) }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) }
+}
+
+@keyframes toastFadeOut {
+  from { opacity: 1 }
+  to { opacity: 0 }
+}
+
 @layer base {
 :root {
   --bg:             #F7F6F2;
