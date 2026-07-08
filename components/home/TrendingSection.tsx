@@ -12,8 +12,7 @@ import type { Article } from "@/lib/types"
 const TrendingCard = memo(function TrendingCard({ article, rank }: { article: Article; rank: number }) {
   return (
     <Link href={`/article/${article.slug}`}
-      className="group flex flex-col rounded-xl overflow-hidden transition-colors hover:bg-[var(--bg-subtle)]"
-      style={{ border: "1px solid var(--border-muted)" }}>
+      className="group flex flex-col rounded-xl overflow-hidden transition-colors hover:bg-[var(--bg-subtle)]">
       {article.cover_image && (
         <div className="relative aspect-[16/9] overflow-hidden">
           <ArticleCoverImage
