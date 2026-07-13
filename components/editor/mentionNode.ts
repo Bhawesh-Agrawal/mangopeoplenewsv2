@@ -1,6 +1,7 @@
 import Mention from "@tiptap/extension-mention"
 import { mergeAttributes } from "@tiptap/core"
 import { type SuggestionProps, type SuggestionKeyDownProps } from "@tiptap/suggestion"
+import { shift } from "@floating-ui/dom"
 import React from "react"
 import { createRoot, type Root } from "react-dom/client"
 import ArticleMentionSuggestion from "./ArticleMentionSuggestion"
@@ -113,6 +114,10 @@ const ArticleMentionExtension = Mention.extend({
     allowedPrefixes: null,
     debounce: 300,
     minQueryLength: 0,
+    placement: "bottom",
+    floatingUi: {
+      middleware: [shift()],
+    },
 
     items: () => [],
 
