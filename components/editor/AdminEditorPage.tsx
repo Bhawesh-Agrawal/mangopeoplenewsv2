@@ -838,7 +838,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
 
   return (
     <div style={{ color: "var(--text-primary)" }}>
-      <div className="flex items-center justify-between gap-3 mb-6">
+      <div className="flex items-center justify-between gap-3 mb-6 flex-wrap overflow-hidden">
         <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={() => safeNavigate("/admin/editor")}
