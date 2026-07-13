@@ -71,7 +71,7 @@ const ArticleCell = memo(function ArticleCell({
           {article.is_breaking && <span className="breaking-strip">● Breaking</span>}
         </div>
       )}
-      <h3 className="font-display font-bold leading-tight tracking-tight transition-colors duration-150 group-hover:text-[var(--accent)]"
+      <h3 className="font-bold leading-tight tracking-tight transition-colors duration-150 group-hover:text-[var(--accent)]"
         style={{ fontSize: headingSize, color: "var(--text-primary)" }}>
         {article.title}
       </h3>
@@ -149,8 +149,8 @@ const SmallStackCard = memo(function SmallStackCard({ article }: { article: Arti
         />
       )}
       <div className="flex-1 min-w-0">
-        <h4 className="font-display font-semibold leading-tight tracking-tight line-clamp-2 transition-colors duration-150 group-hover:text-[var(--accent)]"
-          style={{ fontSize: "13px", color: "var(--text-primary)" }}>
+        <h4 className="font-semibold leading-tight tracking-tight line-clamp-2 transition-colors duration-150 group-hover:text-[var(--accent)]"
+          style={{ color: "var(--text-primary)" }}>
           {article.title}
         </h4>
         {article.excerpt && (
@@ -245,8 +245,8 @@ const CategoryBlock = memo(function CategoryBlock({
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2.5">
           <div className="w-1.5 h-7 rounded-full flex-shrink-0" style={{ background: category.color }} />
-          <h2 className="font-display font-bold tracking-tight uppercase"
-            style={{ fontSize: "clamp(20px, 3.5vw, 28px)", color: "var(--text-primary)" }}>
+          <h2 className="text-display-lg font-bold tracking-tight uppercase"
+            style={{ color: "var(--text-primary)" }}>
             {category.name}
           </h2>
           {category.article_count > 0 && (
@@ -285,8 +285,8 @@ export default function CategorySections({
   return (
     <section className="page-container py-8 md:py-14">
       <div className="flex items-center justify-between pb-3" style={{ borderBottom: "2px solid var(--border)" }}>
-        <h2 className="font-display font-bold tracking-tight uppercase"
-          style={{ fontSize: "clamp(28px, 5vw, 42px)", color: "var(--text-primary)" }}>
+          <h2 className="text-display-lg font-bold tracking-tight uppercase"
+            style={{ color: "var(--text-primary)" }}>
           Latest News
         </h2>
         <Link href="/articles"

@@ -36,7 +36,7 @@ function FeaturedRow({ article, rank }: { article: Article; rank: number }) {
       )}
       <div className="flex-1 min-w-0 space-y-2">
         <div className="flex items-center gap-3">
-          <span className="font-display font-black text-2xl leading-none" style={{ color: "var(--accent)" }}>
+          <span className="font-black text-2xl leading-none" style={{ color: "var(--accent)" }}>
             #{rank}
           </span>
           {article.category_name && (
@@ -46,8 +46,8 @@ function FeaturedRow({ article, rank }: { article: Article; rank: number }) {
             </span>
           )}
         </div>
-        <h2 className="font-display font-bold leading-tight tracking-tight line-clamp-2 transition-colors duration-150 group-hover:text-[var(--accent)]"
-          style={{ fontSize: "clamp(18px, 2.5vw, 28px)", color: "var(--text-primary)" }}>
+        <h2 className="font-bold leading-tight tracking-tight line-clamp-2 transition-colors duration-150 group-hover:text-[var(--accent)]"
+          style={{ color: "var(--text-primary)" }}>
           {article.title}
         </h2>
         {article.excerpt && (
@@ -73,7 +73,7 @@ function CompactRow({ article, rank }: { article: Article; rank: number }) {
     <Link href={`/article/${article.slug}`}
       className="group flex items-start gap-4 py-4 transition-colors hover:bg-[var(--bg-subtle)] px-3 -mx-3 rounded-xl"
       style={{ borderBottom: "1px solid var(--border-muted)" }}>
-      <span className="font-display font-black text-xl leading-none flex-shrink-0 w-8 pt-0.5 select-none"
+      <span className="font-black text-xl leading-none flex-shrink-0 w-8 pt-0.5 select-none"
         style={{ color: rank <= 3 ? "var(--accent)" : "var(--border)" }}>
         {rank}
       </span>
@@ -164,8 +164,8 @@ export default function TrendingPage() {
                   Most Read
                 </span>
               </div>
-              <h1 className="font-display font-bold leading-none"
-                style={{ fontSize: "clamp(28px, 5vw, 42px)", color: "var(--text-primary)", letterSpacing: "-0.02em" }}>
+              <h1 className="font-bold leading-none"
+                style={{ color: "var(--text-primary)", letterSpacing: "-0.02em" }}>
                 Trending Stories
               </h1>
             </div>

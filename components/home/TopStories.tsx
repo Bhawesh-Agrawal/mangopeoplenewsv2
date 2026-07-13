@@ -23,10 +23,10 @@ const ArticleCard = memo(function ArticleCard({ article, size = "normal" }: { ar
           className="rounded-xl mb-3"
         />
       )}
-      <span className="cat-label block mb-1.5" style={{ color: article.category_color }}>
+      <span className="text-label block mb-1.5" style={{ color: article.category_color }}>
         {article.category_name}
       </span>
-      <h3 className={`font-display font-bold leading-tight tracking-tight transition-colors duration-150 group-hover:text-[var(--accent)] ${size === "large" ? "text-xl md:text-2xl" : "text-base md:text-lg"}`}
+      <h3 className={`font-bold leading-tight tracking-tight transition-colors duration-150 group-hover:text-[var(--accent)] ${size === "large" ? "text-xl md:text-2xl" : "text-base md:text-lg"}`}
         style={{ color: "var(--text-primary)" }}>
         {article.title}
       </h3>
@@ -54,12 +54,12 @@ const TrendingItem = memo(function TrendingItem({ article, rank }: { article: Ar
     <Link href={`/article/${article.slug}`}
       className="flex items-start gap-3 group py-3"
       style={{ borderBottom: "1px solid var(--border-muted)" }}>
-      <span className="font-display text-3xl font-bold leading-none flex-shrink-0 w-7 pt-0.5 select-none"
+      <span className="text-3xl font-bold leading-none flex-shrink-0 w-7 pt-0.5 select-none"
         style={{ color: rank <= 3 ? "var(--accent)" : "var(--border)" }}>
         {rank}
       </span>
       <div className="flex-1 min-w-0">
-        <span className="cat-label block mb-1" style={{ color: article.category_color }}>
+        <span className="text-label block mb-1" style={{ color: article.category_color }}>
           {article.category_name}
         </span>
         <h4 className="text-sm font-bold leading-snug line-clamp-2 transition-colors duration-150 group-hover:text-[var(--accent)]"
@@ -122,8 +122,8 @@ export default memo(function TopStories({ articles }: { articles: Article[] }) {
   return (
     <section className="page-container py-8 md:py-14">
       <div className="mb-6 pb-4" style={{ borderBottom: "3px solid var(--border)" }}>
-        <h2 className="font-display font-black uppercase leading-none"
-          style={{ fontSize: "clamp(52px, 10vw, 96px)", letterSpacing: "0.08em", color: "var(--text-primary)" }}>
+        <h2 className="text-display-xl font-black uppercase leading-none"
+          style={{ letterSpacing: "0.08em", color: "var(--text-primary)" }}>
           Top Stories
         </h2>
       </div>
@@ -143,7 +143,7 @@ export default memo(function TopStories({ articles }: { articles: Article[] }) {
             style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
             <div className="flex items-center gap-2 px-4 py-3" style={{ borderBottom: "1px solid var(--border)" }}>
               <TrendingUp size={14} style={{ color: "var(--accent)" }} />
-              <span className="section-label">Trending Now</span>
+              <span className="text-label">Trending Now</span>
             </div>
             <div className="px-4">
               {trendingArticles.map((article, i) => (

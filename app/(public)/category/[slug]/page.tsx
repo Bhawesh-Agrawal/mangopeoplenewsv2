@@ -46,7 +46,7 @@ export default async function CategoryPage({ params }: PageProps) {
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-8 text-center"
         style={{ background: "var(--bg)" }}>
         <p className="text-5xl">{"📂"}</p>
-        <h1 className="font-display font-black text-display-xl" style={{ color: "var(--text-primary)" }}>
+        <h1 className="font-black text-display-xl" style={{ color: "var(--text-primary)" }}>
           Section not found
         </h1>
         <Link href="/" className="btn-accent mt-2">Back to homepage</Link>

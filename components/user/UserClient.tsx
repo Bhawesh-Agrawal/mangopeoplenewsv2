@@ -101,8 +101,8 @@ function ArticleCard({ article, featured = false }: { article: Article; featured
                 </span>
               )}
             </div>
-            <h2 className="font-display font-black leading-tight tracking-tight mb-3 transition-colors duration-150 group-hover:text-[var(--accent)]"
-              style={{ color: "var(--text-primary)", fontSize: "clamp(20px, 3vw, 28px)" }}>
+            <h2 className="font-black leading-tight tracking-tight mb-3 transition-colors duration-150 group-hover:text-[var(--accent)]"
+              style={{ color: "var(--text-primary)" }}>
               {article.title}
             </h2>
             {(article.subtitle || article.excerpt) && (
@@ -258,8 +258,8 @@ export default function UserClient({ profile, articles: initialArticles, paginat
             {/* Info */}
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3 mb-1">
-                <h1 className="font-display font-black leading-tight tracking-tight"
-                  style={{ color: "var(--text-primary)", fontSize: "clamp(28px, 5vw, 40px)" }}>
+                <h1 className="font-black leading-tight tracking-tight"
+                  style={{ color: "var(--text-primary)" }}>
                   {profile.full_name}
                 </h1>
                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider flex-shrink-0"
@@ -335,7 +335,7 @@ export default function UserClient({ profile, articles: initialArticles, paginat
         {articles.length === 0 && !loadingMore ? (
           <div className="text-center py-20">
             <p className="text-5xl mb-4">{"\uD83D\uDCF0"}</p>
-            <h2 className="font-display font-bold text-display-sm mb-2" style={{ color: "var(--text-primary)" }}>
+            <h2 className="font-bold text-heading-md mb-2" style={{ color: "var(--text-primary)" }}>
               No articles yet
             </h2>
             <p className="text-sm" style={{ color: "var(--text-muted)" }}>
@@ -390,7 +390,7 @@ export default function UserClient({ profile, articles: initialArticles, paginat
             {displayArticles.length === 0 ? (
               <div className="text-center py-16">
                 <p className="text-4xl mb-3">{"\uD83D\uDD0D"}</p>
-                <h3 className="font-display font-semibold text-lg mb-1" style={{ color: "var(--text-primary)" }}>
+                <h3 className="font-semibold text-lg mb-1" style={{ color: "var(--text-primary)" }}>
                   No articles in this category
                 </h3>
                 <p className="text-sm" style={{ color: "var(--text-muted)" }}>

@@ -201,8 +201,8 @@ function ArticlesContent() {
               <span className="text-xs font-bold uppercase tracking-widest block mb-1" style={{ color: "var(--accent)" }}>
                 Complete Archive
               </span>
-              <h1 className="font-display font-bold leading-none"
-                style={{ fontSize: "clamp(28px, 5vw, 42px)", color: "var(--text-primary)", letterSpacing: "-0.02em" }}>
+              <h1 className="font-bold leading-none"
+                style={{ color: "var(--text-primary)", letterSpacing: "-0.02em" }}>
                 All News
               </h1>
             </div>

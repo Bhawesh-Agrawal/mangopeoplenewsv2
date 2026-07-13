@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { cookies } from "next/headers"
-import { Barlow_Condensed, DM_Sans, Faustina } from "next/font/google"
+import { Space_Grotesk } from "next/font/google"
+import { GeistSans } from "geist/font/sans"
+import { GeistMono } from "geist/font/mono"
 import { ThemeProvider } from "@/lib/theme/ThemeProvider"
 import { AuthProvider } from "@/lib/auth/AuthContext"
 import { CategoriesProvider } from "@/lib/categories/CategoriesProvider"
@@ -11,29 +13,11 @@ import GAPageview from "@/components/ui/GAPageview"
 import AnalyticsProviders from "@/components/ui/AnalyticsProviders"
 import "./globals.css"
 
-const barlowCondensed = Barlow_Condensed({
-  variable: "--font-display",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--",
   subsets: ["latin"],
-  weight: ["700", "800"],
+  weight: ["700"],
   display: "swap",
-  preload: false,
-})
-
-const dmSans = DM_Sans({
-  variable: "--font-body",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-  preload: false,
-})
-
-const faustina = Faustina({
-  variable: "--font-serif",
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["italic"],
-  display: "swap",
-  preload: false,
 })
 
 const siteUrl = getSiteUrl()
@@ -109,7 +93,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${barlowCondensed.variable} ${dmSans.variable} ${faustina.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

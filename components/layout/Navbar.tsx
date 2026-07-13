@@ -243,7 +243,7 @@ export default function Navbar() {
                 <Image src="/logo.png" alt="" fill sizes="72px" className="object-contain" />
               </span>
               <div className="leading-none select-none">
-                <div className="font-display text-xl font-bold tracking-tight leading-none" style={{ color: "var(--text-primary)" }}>
+                <div className="text-xl font-bold tracking-tight leading-none" style={{ color: "var(--text-primary)" }}>
                   MANGO PEOPLE
                 </div>
                 <div className="text-[9px] font-bold tracking-[0.16em] uppercase mt-0.5" style={{ color: "var(--accent)" }}>
@@ -418,7 +418,7 @@ export default function Navbar() {
             <Link href="/" onClick={() => setMenuOpen(false)}
               className="flex items-center justify-between px-4 py-3.5 transition-colors hover:bg-(--bg-subtle) focus-visible:outline-none focus-visible:bg-(--bg-subtle) group"
               style={{ borderBottom: "1px solid var(--border-muted)" }}>
-              <span className="font-display text-2xl font-bold tracking-tight uppercase group-hover:text-(--accent) transition-colors"
+              <span className="text-2xl font-bold tracking-tight uppercase group-hover:text-(--accent) transition-colors"
                 style={{ color: "var(--text-primary)" }}>Home</span>
               <ChevronRight size={15} style={{ color: "var(--text-faint)" }} aria-hidden="true" />
             </Link>
@@ -429,7 +429,7 @@ export default function Navbar() {
                   className="w-full flex items-center justify-between px-4 py-3.5 text-left transition-colors hover:bg-(--bg-subtle) focus-visible:outline-none focus-visible:bg-(--bg-subtle)"
                   aria-expanded={expanded === cat.slug}
                   aria-controls={`cat-panel-${cat.slug}`}>
-                  <span className="font-display text-2xl font-bold tracking-tight uppercase transition-colors"
+                  <span className="text-2xl font-bold tracking-tight uppercase transition-colors"
                     style={{ color: expanded === cat.slug ? cat.color : "var(--text-primary)" }}>
                     {cat.name}
                   </span>
@@ -509,7 +509,7 @@ export default function Navbar() {
             <Link href="/articles" onClick={() => setMenuOpen(false)}
               className="flex items-center justify-between px-4 py-3.5 transition-colors hover:bg-(--bg-subtle) focus-visible:outline-none focus-visible:bg-(--bg-subtle)"
               style={{ borderTop: "2px solid var(--border)" }}>
-              <span className="font-display text-2xl font-bold tracking-tight uppercase" style={{ color: "var(--accent)" }}>All News</span>
+              <span className="text-2xl font-bold tracking-tight uppercase" style={{ color: "var(--accent)" }}>All News</span>
               <ChevronRight size={15} style={{ color: "var(--accent)" }} aria-hidden="true" />
             </Link>
 
@@ -517,7 +517,7 @@ export default function Navbar() {
               <button onClick={handleMobileLogout} disabled={loggingOutMobile}
                 className="w-full flex items-center justify-between px-4 py-3.5 transition-colors hover:bg-(--bg-subtle) focus-visible:outline-none focus-visible:bg-(--bg-subtle) disabled:opacity-60"
                 style={{ borderTop: "1px solid var(--border)" }}>
-                <span className="font-display text-2xl font-bold tracking-tight uppercase" style={{ color: "var(--breaking)" }}>
+                <span className="text-2xl font-bold tracking-tight uppercase" style={{ color: "var(--breaking)" }}>
                   {loggingOutMobile ? "Signing out…" : "Sign Out"}
                 </span>
                 <ChevronRight size={15} style={{ color: "var(--breaking)" }} aria-hidden="true" />
@@ -528,9 +528,7 @@ export default function Navbar() {
       )}
 
       <nav
-        className={`md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center rounded-2xl px-1.5 py-1.5 transition-all duration-300 motion-reduce:transition-none ${
-          menuOpen || !navVisible ? "opacity-0 pointer-events-none translate-y-4" : "opacity-100 pointer-events-auto translate-y-0"
-        }`}
+        className={`md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center rounded-2xl px-1.5 py-1.5 transition-all duration-300 motion-reduce:transition-none ${ menuOpen || !navVisible ? "opacity-0 pointer-events-none translate-y-4" : "opacity-100 pointer-events-auto translate-y-0" }`}
         style={{
           background: theme === "dark" ? "rgba(22,27,34,0.96)" : "rgba(255,255,255,0.96)",
           backdropFilter: "blur(8px)",

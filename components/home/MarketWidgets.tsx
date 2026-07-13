@@ -42,7 +42,7 @@ export default function MarketWidget() {
       <div className="page-container">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <span className="section-label">Markets</span>
+            <span className="text-label">Markets</span>
             <span className="flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full"
                 style={{ background: "#22c55e", boxShadow: "0 0 4px #22c55e", animation: "pulse 2s infinite" }} />
@@ -92,7 +92,7 @@ export default function MarketWidget() {
                 <div className="text-[9px] font-semibold tracking-wide uppercase mb-1" style={{ color: "var(--text-muted)" }}>
                   {item.symbol}
                 </div>
-                <div className="text-sm font-bold font-display leading-none" style={{ color: "var(--text-primary)" }}>
+                <div className="text-sm font-bold leading-none" style={{ color: "var(--text-primary)" }}>
                   {item.value}
                 </div>
                 <div className="flex items-center gap-1 mt-1" style={{ color: item.up ? "#16a34a" : "#dc2626" }}>

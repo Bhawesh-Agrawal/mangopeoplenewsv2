@@ -64,7 +64,7 @@ function ResetPasswordForm() {
         <span className="relative block mx-auto h-10 w-10">
           <Image src="/logo.png" alt="Mango People News" fill sizes="80px" className="object-contain" />
         </span>
-        <div className="font-display font-bold tracking-tight mt-3" style={{ fontSize: "26px", color: "var(--text-primary)", letterSpacing: "-0.01em" }}>
+        <div className="font-bold tracking-tight mt-3" style={{ color: "var(--text-primary)", letterSpacing: "-0.01em" }}>
           Mango People News
         </div>
         <div className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>

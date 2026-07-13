@@ -220,7 +220,7 @@ export default function SiteAnalyticsContent() {
                 <XAxis dataKey="date" tick={{ fontSize: 10, fill: "var(--text-muted)" }} tickLine={false} axisLine={false} />
                 <YAxis tick={{ fontSize: 10, fill: "var(--text-muted)" }} tickLine={false} axisLine={false} tickFormatter={formatCount} />
                 <Tooltip
-                  contentStyle={{ background: "var(--bg-surface)", border: "1px solid var(--border)", borderRadius: "12px", fontSize: "12px" }}
+                  contentStyle={{ background: "var(--bg-surface)", border: "1px solid var(--border)", borderRadius: "12px" }}
                   labelStyle={{ color: "var(--text-primary)", fontWeight: 600 }}
                   formatter={(value) => [formatCount(Number(value)), "Views"]}
                 />

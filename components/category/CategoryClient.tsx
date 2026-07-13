@@ -20,8 +20,8 @@ function HeroArticle({ article }: { article: Article }) {
             style={{ background: "var(--accent-light)", color: "var(--accent-text)" }}>Featured</span>
         )}
       </div>
-      <h1 className="font-display font-black leading-tight tracking-tight mb-3 transition-colors duration-150 group-hover:text-[var(--accent)]"
-        style={{ color: "var(--text-primary)", fontSize: "clamp(24px, 3.5vw, 36px)" }}>
+      <h1 className="font-black leading-tight tracking-tight mb-3 transition-colors duration-150 group-hover:text-[var(--accent)]"
+        style={{ color: "var(--text-primary)" }}>
         {article.title}
       </h1>
       <div className="flex items-center gap-2 text-xs mb-5" style={{ color: "var(--text-muted)" }}>
@@ -111,8 +111,8 @@ function FeaturedCard({ article }: { article: Article }) {
             style={{ background: "var(--accent-light)", color: "var(--accent-text)" }}>Featured</span>
         )}
       </div>
-      <h3 className="font-display font-semibold leading-tight tracking-tight mb-2 transition-colors duration-150 group-hover:text-[var(--accent)]"
-        style={{ color: "var(--text-primary)", fontSize: "clamp(16px, 2vw, 22px)" }}>
+      <h3 className="font-semibold leading-tight tracking-tight mb-2 transition-colors duration-150 group-hover:text-[var(--accent)]"
+        style={{ color: "var(--text-primary)" }}>
         {article.title}
       </h3>
       {(article.subtitle || article.excerpt) && (
@@ -151,7 +151,7 @@ function MoreStoryCard({ article, isLast }: { article: Article; isLast: boolean 
       <div className="flex flex-col sm:flex-row gap-4 items-start">
         <div className="flex-1 min-w-0">
           {article.is_breaking && <span className="breaking-strip mb-2 inline-block">● Breaking</span>}
-          <h3 className="font-display font-semibold leading-tight tracking-tight text-lg sm:text-xl"
+          <h3 className="font-semibold leading-tight tracking-tight text-lg sm:text-xl"
             style={{ color: "var(--text-primary)" }}>
             {article.title}
           </h3>
@@ -201,7 +201,7 @@ function ArticleRow({ article, isLast, size = "normal" }: { article: Article; is
             )}
           </div>
         )}
-        <h2 className={`font-display font-bold leading-tight transition-colors duration-150 group-hover:text-[var(--accent)] ${size === "large" ? "text-display-md line-clamp-3" : "text-display-sm line-clamp-2"}`}
+        <h2 className={`font-bold leading-tight transition-colors duration-150 group-hover:text-[var(--accent)] ${size === "large" ? "text-heading-lg line-clamp-3" : "text-heading-md line-clamp-2"}`}
           style={{ color: "var(--text-primary)" }}>
           {article.title}
         </h2>
@@ -239,7 +239,7 @@ function SectionDivider({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-3 my-6">
       <div className="flex-1 h-px" style={{ background: "var(--border)" }} />
-      <span className="section-label px-2">{label}</span>
+      <span className="text-label px-2">{label}</span>
       <div className="flex-1 h-px" style={{ background: "var(--border)" }} />
     </div>
   )
@@ -332,7 +332,7 @@ export default function CategoryClient({
           {allArticles.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-24 text-center">
               <p className="text-5xl mb-4">📰</p>
-              <h2 className="font-display font-bold text-display-sm mb-2" style={{ color: "var(--text-primary)" }}>
+              <h2 className="font-bold text-heading-md mb-2" style={{ color: "var(--text-primary)" }}>
                 No stories yet in {category?.name ?? slug}
               </h2>
               <p className="text-sm" style={{ color: "var(--text-muted)" }}>Check back soon — we publish daily.</p>
@@ -345,7 +345,7 @@ export default function CategoryClient({
                   <HeroArticle article={heroArticle} />
                   {relatedArticles.length > 0 && (
                     <div className="lg:pl-8" style={{ borderLeft: "1px solid var(--border)" }}>
-                      <p className="section-label mb-0 pb-3" style={{ borderBottom: "1px solid var(--border-muted)" }}>
+                      <p className="text-label mb-0 pb-3" style={{ borderBottom: "1px solid var(--border-muted)" }}>
                         Related articles
                       </p>
                       <SecondaryList articles={relatedArticles} />
@@ -357,7 +357,7 @@ export default function CategoryClient({
               {spotlightArticles.length > 0 && (
                 <div className="mt-10">
                   <div className="flex items-center justify-between gap-4 mb-4">
-                    <h2 className="section-label mb-0">Spotlight</h2>
+                    <h2 className="text-label mb-0">Spotlight</h2>
                     <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
                       Swipe or scroll for more
                     </span>
@@ -411,7 +411,7 @@ export default function CategoryClient({
 
         {categories.length > 1 && (
           <div className="pb-10 pt-2" style={{ borderTop: "1px solid var(--border)" }}>
-            <p className="section-label mt-5 mb-3">Other sections</p>
+            <p className="text-label mt-5 mb-3">Other sections</p>
             <div className="flex gap-2 overflow-x-auto scrollbar-none pb-2">
               {categories.filter(c => c.slug !== slug).map(cat => (
                 <Link key={cat.id} href={`/category/${cat.slug}`}

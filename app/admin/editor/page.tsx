@@ -211,8 +211,7 @@ function AdminEditorListInner() {
         </div>
         <Link
           href="/admin/editor/new"
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm
-                     font-semibold transition-opacity hover:opacity-85"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-opacity hover:opacity-85"
           style={{ background: "var(--accent)", color: "#fff" }}
         >
           <Plus size={15} /> New Article
@@ -353,8 +352,7 @@ function AdminEditorListInner() {
             </p>
             <Link
               href="/admin/editor/new"
-              className="flex items-center gap-1.5 text-sm font-semibold mt-1
-                         transition-opacity hover:opacity-75"
+              className="flex items-center gap-1.5 text-sm font-semibold mt-1 transition-opacity hover:opacity-75"
               style={{ color: "var(--accent)" }}
             >
               <Plus size={14} />
@@ -368,8 +366,7 @@ function AdminEditorListInner() {
               return (
                 <div
                   key={article.id}
-                  className="flex flex-col md:grid gap-3 md:gap-4 px-5 py-4
-                             transition-colors hover:bg-[var(--bg-subtle)]"
+                  className="flex flex-col md:grid gap-3 md:gap-4 px-5 py-4 transition-colors hover:bg-[var(--bg-subtle)]"
                   style={{
                     gridTemplateColumns: isEditorOrAbove
                       ? "1fr 100px 130px 110px 90px 100px"
@@ -473,8 +470,7 @@ function AdminEditorListInner() {
                     {(!isAuthor || article.status !== "review") && (
                       <Link
                         href={`/admin/editor/${article.id}`}
-                        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs
-                                   font-semibold transition-colors hover:bg-[var(--accent-light)]"
+                        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors hover:bg-[var(--accent-light)]"
                         style={{ color: "var(--accent)" }}
                         title="Edit article"
                       >
@@ -493,8 +489,7 @@ function AdminEditorListInner() {
                     )}
                     <button
                       onClick={() => { setDeleteId(article.id); setDeleteError("") }}
-                      className="p-1.5 rounded-lg transition-colors
-                                 hover:bg-[rgba(185,28,28,0.08)]"
+                      className="p-1.5 rounded-lg transition-colors hover:bg-[rgba(185,28,28,0.08)]"
                       style={{ color: "var(--breaking)" }}
                       title="Delete article"
                     >
@@ -517,9 +512,7 @@ function AdminEditorListInner() {
             <button
               disabled={!hasPrevPage}
               onClick={() => setPage(p => p - 1)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm
-                         font-medium disabled:opacity-40 transition-colors
-                         hover:bg-[var(--bg-surface)]"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium disabled:opacity-40 transition-colors hover:bg-[var(--bg-surface)]"
               style={{ border: "1px solid var(--border)", color: "var(--text-secondary)" }}
             >
               <ChevronLeft size={14} /> Previous
@@ -527,9 +520,7 @@ function AdminEditorListInner() {
             <button
               disabled={!hasNextPage}
               onClick={() => setPage(p => p + 1)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm
-                         font-medium disabled:opacity-40 transition-colors
-                         hover:bg-[var(--bg-surface)]"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium disabled:opacity-40 transition-colors hover:bg-[var(--bg-surface)]"
               style={{ border: "1px solid var(--border)", color: "var(--text-secondary)" }}
             >
               Next <ChevronRight size={14} />
@@ -569,8 +560,7 @@ function AdminEditorListInner() {
               <button
                 onClick={confirmDelete}
                 disabled={deleting}
-                className="flex-1 py-2.5 rounded-xl text-sm font-semibold
-                           disabled:opacity-50 transition-opacity hover:opacity-80"
+                className="flex-1 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-50 transition-opacity hover:opacity-80"
                 style={{ background: "var(--breaking)", color: "#fff" }}
               >
                 {deleting ? "Deleting…" : "Yes, delete"}
@@ -578,8 +568,7 @@ function AdminEditorListInner() {
               <button
                 onClick={() => setDeleteId(null)}
                 disabled={deleting}
-                className="flex-1 py-2.5 rounded-xl text-sm font-medium
-                           transition-colors hover:bg-[var(--bg-subtle)]"
+                className="flex-1 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-[var(--bg-subtle)]"
                 style={{ border: "1px solid var(--border)", color: "var(--text-secondary)" }}
               >
                 Cancel

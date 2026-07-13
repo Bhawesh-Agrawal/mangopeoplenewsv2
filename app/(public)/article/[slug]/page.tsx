@@ -171,7 +171,7 @@ export default async function ArticlePage({ params }: PageProps) {
                 {article.is_breaking && <span className="breaking-strip">● Breaking</span>}
               </div>
 
-              <h1 className="font-display font-black text-display-lg leading-tight mb-3"
+              <h1 className="font-black text-display-lg leading-tight mb-3"
                 style={{ color: "var(--text-primary)" }}>
                 {article.title}
               </h1>
@@ -207,11 +207,11 @@ export default async function ArticlePage({ params }: PageProps) {
               {article.ai_summary && <AISummaryBlock summary={article.ai_summary} />}
 
               {article.body ? (
-                <div className="article-body prose-article">
+                <div className="text-body-lg prose-article">
                   <div dangerouslySetInnerHTML={{ __html: article.body }} />
                 </div>
               ) : article.excerpt ? (
-                <div className="article-body"><p>{article.excerpt}</p></div>
+                <div className="text-body-lg"><p>{article.excerpt}</p></div>
               ) : null}
 
               {article.tags && article.tags.length > 0 && (
@@ -327,7 +327,7 @@ export default async function ArticlePage({ params }: PageProps) {
                           </div>
                         )}
                         <div className="flex-1 min-w-0">
-                          <span className="cat-label block mb-1" style={{ color: a.category_color }}>
+                          <span className="text-label block mb-1" style={{ color: a.category_color }}>
                             {a.category_name}
                           </span>
                           <p className="text-sm font-medium leading-snug line-clamp-2 transition-opacity group-hover:opacity-70"
@@ -381,7 +381,7 @@ export default async function ArticlePage({ params }: PageProps) {
                       </div>
                     )}
                     <div className="flex-1 sm:mt-2">
-                      <span className="cat-label text-[10px] block mb-1" style={{ color: a.category_color }}>
+                      <span className="text-label text-[10px] block mb-1" style={{ color: a.category_color }}>
                         {a.category_name}
                       </span>
                       <p className="text-sm font-medium leading-snug line-clamp-2 transition-opacity group-hover:opacity-70"

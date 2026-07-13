@@ -21,8 +21,8 @@ export default function TermsPage() {
     <div style={{ background: "var(--bg)" }} className="py-12 md:py-16">
       <div className="page-container max-w-4xl">
         <div className="mb-12">
-          <h1 className="font-display font-black mb-3"
-            style={{ fontSize: "clamp(28px, 5vw, 42px)", color: "var(--text-primary)" }}>
+          <h1 className="font-black mb-3"
+            style={{ color: "var(--text-primary)" }}>
             Terms and Conditions
           </h1>
           <p className="text-base" style={{ color: "var(--text-secondary)" }}>

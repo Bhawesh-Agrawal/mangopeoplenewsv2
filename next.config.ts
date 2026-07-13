@@ -1,5 +1,9 @@
 import type { NextConfig } from "next"
 
+module.exports = {
+  allowedDevOrigins: ['192.168.101.5'],
+}
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
 
@@ -15,10 +19,10 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
-      { source: "/privacy-policy",     destination: "/privacy",     permanent: true },
-      { source: "/terms-and-conditions", destination: "/terms",       permanent: true },
-      { source: "/auth/verify-email",  destination: "/verify-email", permanent: true },
-      { source: "/auth/magic",         destination: "/magic-verify", permanent: true },
+      { source: "/privacy-policy", destination: "/privacy", permanent: true },
+      { source: "/terms-and-conditions", destination: "/terms", permanent: true },
+      { source: "/auth/verify-email", destination: "/verify-email", permanent: true },
+      { source: "/auth/magic", destination: "/magic-verify", permanent: true },
     ]
   },
 

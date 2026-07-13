@@ -24,7 +24,7 @@ const TrendingCard = memo(function TrendingCard({ article, rank }: { article: Ar
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
             noHover
           />
-          <span className="absolute top-2 left-2 font-display font-black text-sm leading-none px-2 py-1 rounded-lg select-none"
+          <span className="absolute top-2 left-2 font-black text-sm leading-none px-2 py-1 rounded-lg select-none"
             style={{ background: rank <= 3 ? "var(--accent)" : "var(--bg-surface)", color: rank <= 3 ? "#fff" : "var(--text-muted)" }}>
             #{rank}
           </span>
@@ -88,7 +88,7 @@ export default memo(function TrendingSection() {
       <div className="flex items-center justify-between mb-5 pb-3" style={{ borderBottom: "2px solid var(--border)" }}>
         <div className="flex items-center gap-2">
           <TrendingUp size={18} style={{ color: "var(--accent)" }} />
-          <h2 className="font-display font-black uppercase text-lg tracking-wide" style={{ color: "var(--text-primary)" }}>
+          <h2 className="text-display-lg uppercase tracking-wide" style={{ color: "var(--text-primary)" }}>
             Trending Now
           </h2>
         </div>

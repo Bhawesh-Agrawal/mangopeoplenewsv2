@@ -241,8 +241,7 @@ function ReviewReadOnlyView({
     <div style={{ color: "var(--text-primary)" }}>
       <button
         onClick={onBack}
-        className="flex items-center gap-2 mb-5 text-sm font-medium
-                   transition-opacity hover:opacity-70"
+        className="flex items-center gap-2 mb-5 text-sm font-medium transition-opacity hover:opacity-70"
         style={{ color: "var(--text-muted)" }}
       >
         <ArrowLeft size={15} /> Back to articles
@@ -865,8 +864,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
               href={`/article/${form.slug}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl
-                         text-xs font-medium transition-colors hover:bg-[var(--bg-subtle)]"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-colors hover:bg-[var(--bg-subtle)]"
               style={{ color: "var(--text-muted)", border: "1px solid var(--border)" }}
             >
               <Eye size={12} />
@@ -876,8 +874,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
           <button
             onClick={() => doSave(form.status === "archived" ? "archived" : form.status === "published" ? "published" : "draft")}
             disabled={saving || !dirty}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium
-                       disabled:opacity-40 transition-opacity hover:opacity-80"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium disabled:opacity-40 transition-opacity hover:opacity-80"
             style={{ border: "1px solid var(--border)", color: "var(--text-secondary)" }}
           >
             <Save size={14} />
@@ -887,8 +884,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
             ref={publishTriggerRef}
             onClick={requestPublish}
             disabled={saving}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold
-                       disabled:opacity-50 transition-opacity hover:opacity-85"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold disabled:opacity-50 transition-opacity hover:opacity-85"
             style={{ background: publishBtnBg, color: "#fff" }}
           >
             {publishBtnIcon}
@@ -965,8 +961,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
               placeholder="Article headline…"
               rows={2}
               aria-label="Article headline"
-              className="w-full bg-transparent outline-none resize-none font-display
-                         text-2xl sm:text-3xl font-black leading-tight"
+              className="w-full bg-transparent outline-none resize-none text-2xl sm:text-3xl font-black leading-tight"
               style={{ color: "var(--text-primary)" }}
             />
             <input
@@ -1252,8 +1247,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
                       dispatch({ type: "SET_FIELD", field: "cover_crop",  value: { ...DEFAULT_CROP } })
                       setCoverWarning("")
                     }}
-                    className="absolute top-2 right-2 w-6 h-6 rounded-lg flex items-center
-                               justify-center transition-opacity hover:opacity-80"
+                    className="absolute top-2 right-2 w-6 h-6 rounded-lg flex items-center justify-center transition-opacity hover:opacity-80"
                     style={{ background: "rgba(0,0,0,0.55)", color: "#fff" }}
                     title="Remove cover"
                   >
@@ -1263,8 +1257,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
 
                 <button
                   onClick={() => coverInputRef.current?.click()}
-                  className="mt-2 w-full py-1.5 rounded-xl text-xs font-medium
-                             transition-colors hover:bg-[var(--bg-subtle)]"
+                  className="mt-2 w-full py-1.5 rounded-xl text-xs font-medium transition-colors hover:bg-[var(--bg-subtle)]"
                   style={{ border: "1px solid var(--border)", color: "var(--text-muted)" }}
                 >
                   Replace image
@@ -1289,8 +1282,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
                   if (f) uploadCover(f)
                 }}
                 onClick={() => !coverUploading && coverInputRef.current?.click()}
-                className="flex flex-col items-center justify-center gap-2 rounded-xl
-                           cursor-pointer transition-all"
+                className="flex flex-col items-center justify-center gap-2 rounded-xl cursor-pointer transition-all"
                 style={{
                   border:       `2px dashed ${dragOver ? "var(--accent)" : "var(--border)"}`,
                   background:   dragOver ? "var(--accent-light)" : "var(--bg)",
@@ -1409,8 +1401,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
                   <button
                     onClick={handleDelete}
                     disabled={deleting}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl
-                               text-sm font-semibold disabled:opacity-50 transition-opacity hover:opacity-80"
+                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-50 transition-opacity hover:opacity-80"
                     style={{ background: "var(--breaking)", color: "#fff" }}
                   >
                     {deleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
@@ -1556,8 +1547,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
               <button
                 onClick={confirmPublish}
                 disabled={saving}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl
-                           text-sm font-bold disabled:opacity-50 transition-opacity hover:opacity-85"
+                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold disabled:opacity-50 transition-opacity hover:opacity-85"
                 style={{
                   background: publishIntent === "submit"
                     ? "#d97706"
@@ -1603,8 +1593,7 @@ function Toggle({
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className="flex items-center justify-between w-full px-3 py-2 rounded-xl
-                 transition-colors hover:bg-[var(--bg-subtle)]"
+      className="flex items-center justify-between w-full px-3 py-2 rounded-xl transition-colors hover:bg-[var(--bg-subtle)]"
       style={{ border: "1px solid var(--border)" }}
     >
       <div className="flex items-center gap-2">
@@ -1633,8 +1622,7 @@ function CheckItem({ text }: { text: string }) {
     <button
       type="button"
       onClick={() => setChecked(v => !v)}
-      className="flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-xl
-                 transition-colors hover:bg-[var(--bg-subtle)]"
+      className="flex items-center gap-3 w-full text-left px-3 py-2.5 rounded-xl transition-colors hover:bg-[var(--bg-subtle)]"
       style={{
         border:     `1px solid ${checked ? "rgba(22,163,74,0.3)" : "var(--border)"}`,
         background: checked ? "rgba(22,163,74,0.04)" : "transparent",

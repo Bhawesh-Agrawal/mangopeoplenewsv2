@@ -52,7 +52,6 @@ function PasswordStrength({ password }: { password: string }) {
             key={c.label}
             style={{
               fontFamily: "var(--font-body)",
-              fontSize: "var(--text-ui-xs)",
               color: c.ok ? "#16a34a" : "var(--text-muted)",
               transition: "color 200ms",
             }}
@@ -100,7 +99,6 @@ function InputField({
         color: "var(--text-primary)",
         border: "1px solid var(--border)",
         fontFamily: "var(--font-body)",
-        fontSize: "var(--text-ui-base)",
         outline: "none",
         marginBottom: "10px",
         transition: "border-color 150ms",
@@ -150,7 +148,6 @@ function PasswordField({
           color: "var(--text-primary)",
           border: "1px solid var(--border)",
           fontFamily: "var(--font-body)",
-          fontSize: "var(--text-ui-base)",
           outline: "none",
           marginBottom: "10px",
           transition: "border-color 150ms",
@@ -459,7 +456,6 @@ export default function EngagementModal() {
                 border: "none",
                 color: "var(--text-muted)",
                 fontFamily: "var(--font-body)",
-                fontSize: "var(--text-ui-sm)",
                 cursor: "pointer",
                 padding: 0,
                 marginBottom: "12px",
@@ -497,8 +493,7 @@ export default function EngagementModal() {
                 <h2
                   id="engagement-modal-title"
                   style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: "var(--text-display-md)",
+                    fontFamily: "var(--)",
                     fontWeight: 700,
                     lineHeight: 1.15,
                     color: "var(--text-primary)",
@@ -511,7 +506,6 @@ export default function EngagementModal() {
                 <p
                   style={{
                     fontFamily: "var(--font-body)",
-                    fontSize: "var(--text-ui-base)",
                     lineHeight: 1.6,
                     color: "var(--text-secondary)",
                     marginBottom: "20px",
@@ -526,8 +520,7 @@ export default function EngagementModal() {
                 <h2
                   id="engagement-modal-title"
                   style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: "var(--text-display-md)",
+                    fontFamily: "var(--)",
                     fontWeight: 700,
                     lineHeight: 1.15,
                     color: "var(--text-primary)",
@@ -540,7 +533,6 @@ export default function EngagementModal() {
                 <p
                   style={{
                     fontFamily: "var(--font-body)",
-                    fontSize: "var(--text-ui-sm)",
                     color: "var(--text-muted)",
                     marginBottom: "16px",
                   }}
@@ -554,8 +546,7 @@ export default function EngagementModal() {
               <h2
                 id="engagement-modal-title"
                 style={{
-                  fontFamily: "var(--font-display)",
-                  fontSize: "var(--text-display-md)",
+                  fontFamily: "var(--)",
                   fontWeight: 700,
                   lineHeight: 1.15,
                   color: "var(--text-primary)",
@@ -568,7 +559,6 @@ export default function EngagementModal() {
               <p
                 style={{
                   fontFamily: "var(--font-body)",
-                  fontSize: "var(--text-ui-base)",
                   lineHeight: 1.6,
                   color: "var(--text-secondary)",
                   marginBottom: "20px",
@@ -590,7 +580,6 @@ export default function EngagementModal() {
                 border: "1px solid rgba(185, 28, 28, 0.15)",
                 color: "var(--breaking)",
                 fontFamily: "var(--font-body)",
-                fontSize: "var(--text-ui-sm)",
                 fontWeight: 500,
               }}
             >
@@ -628,7 +617,6 @@ export default function EngagementModal() {
                   color: "#ffffff",
                   border: "none",
                   fontFamily: "var(--font-body)",
-                  fontSize: "var(--text-ui-base)",
                   fontWeight: 700,
                   cursor: "pointer",
                   transition: "opacity 150ms",
@@ -675,7 +663,6 @@ export default function EngagementModal() {
                   color: "#ffffff",
                   border: "none",
                   fontFamily: "var(--font-body)",
-                  fontSize: "var(--text-ui-base)",
                   fontWeight: 700,
                   cursor: submitting ? "wait" : "pointer",
                   opacity: submitting ? 0.6 : 1,
@@ -717,7 +704,6 @@ export default function EngagementModal() {
                   color: "#ffffff",
                   border: "none",
                   fontFamily: "var(--font-body)",
-                  fontSize: "var(--text-ui-base)",
                   fontWeight: 700,
                   cursor: submitting ? "wait" : "pointer",
                   opacity: submitting ? 0.6 : 1,
@@ -741,7 +727,6 @@ export default function EngagementModal() {
             <span
               style={{
                 fontFamily: "var(--font-body)",
-                fontSize: "var(--text-ui-sm)",
                 color: "var(--text-faint)",
                 textTransform: "lowercase",
               }}
@@ -762,7 +747,6 @@ export default function EngagementModal() {
             <p
               style={{
                 fontFamily: "var(--font-body)",
-                fontSize: "var(--text-ui-xs)",
                 lineHeight: 1.5,
                 color: "var(--text-muted)",
                 marginBottom: "14px",
@@ -780,7 +764,6 @@ export default function EngagementModal() {
             <p
               style={{
                 fontFamily: "var(--font-body)",
-                fontSize: "var(--text-ui-sm)",
                 color: "var(--text-secondary)",
                 textAlign: "center",
               }}
@@ -794,7 +777,6 @@ export default function EngagementModal() {
                   border: "none",
                   color: "var(--accent)",
                   fontFamily: "var(--font-body)",
-                  fontSize: "var(--text-ui-sm)",
                   fontWeight: 600,
                   cursor: "pointer",
                   textDecoration: "underline",
@@ -809,7 +791,6 @@ export default function EngagementModal() {
             <p
               style={{
                 fontFamily: "var(--font-body)",
-                fontSize: "var(--text-ui-sm)",
                 color: "var(--text-secondary)",
                 textAlign: "center",
               }}
@@ -823,7 +804,6 @@ export default function EngagementModal() {
                   border: "none",
                   color: "var(--accent)",
                   fontFamily: "var(--font-body)",
-                  fontSize: "var(--text-ui-sm)",
                   fontWeight: 600,
                   cursor: "pointer",
                   textDecoration: "underline",

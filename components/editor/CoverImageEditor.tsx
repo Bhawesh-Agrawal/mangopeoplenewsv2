@@ -270,8 +270,7 @@ export default function CoverImageEditor({ imageUrl, crop, onChange }: Props) {
             </div>
 
             <div
-              className="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1
-                         px-2 py-0.5 rounded-full pointer-events-none"
+              className="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2 py-0.5 rounded-full pointer-events-none"
               style={{ background: "rgba(0,0,0,0.55)" }}
             >
               <span className="text-[9px] font-medium" style={{ color: "#fff" }}>
@@ -356,8 +355,7 @@ export default function CoverImageEditor({ imageUrl, crop, onChange }: Props) {
           <div className="flex items-center gap-2">
             <button
               type="button" onClick={reset}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs
-                         font-medium transition-opacity hover:opacity-70"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-opacity hover:opacity-70"
               style={{ border: "1px solid var(--border)", color: "var(--text-muted)" }}
             >
               <RotateCcw size={11} /> Reset

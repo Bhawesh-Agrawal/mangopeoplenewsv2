@@ -64,8 +64,8 @@ function MagicVerifyForm() {
           className="mx-auto h-10 w-auto"
         />
         <div
-          className="font-display font-bold tracking-tight mt-3"
-          style={{ fontSize: "26px", color: "var(--text-primary)", letterSpacing: "-0.01em" }}
+          className="font-bold tracking-tight mt-3"
+          style={{ color: "var(--text-primary)", letterSpacing: "-0.01em" }}
         >
           Mango People News
         </div>

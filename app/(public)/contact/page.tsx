@@ -86,9 +86,9 @@ export default function ContactPage() {
   return (
     <main className="page-container py-10 md:py-16 max-w-3xl mx-auto">
       <div className="mb-12">
-        <span className="cat-label block mb-4">Contact</span>
-        <h1 className="font-display font-black leading-tight tracking-tight mb-4"
-          style={{ fontSize: "clamp(32px, 6vw, 52px)", color: "var(--text-primary)" }}>
+        <span className="text-label block mb-4">Contact</span>
+        <h1 className="font-black leading-tight tracking-tight mb-4"
+          style={{ color: "var(--text-primary)" }}>
           Let&apos;s talk.
         </h1>
         <p className="text-lg leading-relaxed" style={{ color: "var(--text-secondary)" }}>
@@ -119,14 +119,14 @@ export default function ContactPage() {
       <div className="h-px w-full mb-12" style={{ background: "var(--border)" }} />
 
       <div>
-        <span className="section-label block mb-6">Send us a message</span>
+        <span className="text-label block mb-6">Send us a message</span>
 
         {status === "done" ? (
           <div className="p-8 rounded-2xl text-center space-y-3" style={{ background: "var(--accent-light)", border: "1px solid var(--border)" }}>
             <div className="w-12 h-12 rounded-full flex items-center justify-center mx-auto" style={{ background: "var(--accent)" }}>
               <Send size={20} color="#fff" />
             </div>
-            <h2 className="font-display font-black text-xl" style={{ color: "var(--text-primary)" }}>
+            <h2 className="font-black text-xl" style={{ color: "var(--text-primary)" }}>
               Your mail client should have opened!
             </h2>
             <p className="text-sm" style={{ color: "var(--text-secondary)" }}>

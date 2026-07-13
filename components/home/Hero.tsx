@@ -25,12 +25,12 @@ const ArticleRow = memo(function ArticleRow({ article }: { article: Article }) {
       )}
       <div className="flex-1 min-w-0">
         {article.category_name && (
-          <span className="cat-label block mb-0.5" style={{ color: article.category_color }}>
+          <span className="text-label block mb-0.5" style={{ color: article.category_color }}>
             {article.category_name}
           </span>
         )}
         <h3 className="text-sm font-bold leading-snug line-clamp-2 transition-colors duration-150 group-hover:text-[var(--accent)]"
-          style={{ color: "var(--text-primary)", fontSize: "13px" }}>
+          style={{ color: "var(--text-primary)" }}>
           {article.title}
         </h3>
         <span className="flex items-center gap-1 text-xs mt-1" style={{ color: "var(--text-muted)" }}>
@@ -55,13 +55,13 @@ export default memo(function Hero({ articles }: { articles: Article[] }) {
       <div className="md:hidden">
         <div className="px-4 pt-5 pb-4 space-y-2" style={{ background: "var(--bg-surface)" }}>
           {main.category_name && (
-            <span className="cat-label" style={{ color: main.category_color }}>
+            <span className="text-label" style={{ color: main.category_color }}>
               {main.category_name}
             </span>
           )}
           <Link href={`/article/${main.slug}`} className="block group">
-            <h1 className="font-display font-black leading-tight tracking-tight transition-colors duration-150 group-hover:text-[var(--accent)]"
-              style={{ fontSize: "clamp(18px, 5.5vw, 24px)", color: "var(--text-primary)" }}>
+            <h1 className="text-display-xl transition-colors duration-150 group-hover:text-[var(--accent)]"
+              style={{ color: "var(--text-primary)" }}>
               {main.title}
             </h1>
           </Link>
@@ -92,7 +92,7 @@ export default memo(function Hero({ articles }: { articles: Article[] }) {
 
         <div className="px-4" style={{ background: "var(--bg)" }}>
           <div className="flex items-center justify-between pt-4 pb-1">
-            <span className="section-label">Top Stories</span>
+            <span className="text-label">Top Stories</span>
             <Link href="/articles"
               className="flex items-center gap-1 text-[10px] font-bold tracking-wide uppercase hover:opacity-70 transition-opacity"
               style={{ color: "var(--accent)" }}>
@@ -118,12 +118,12 @@ export default memo(function Hero({ articles }: { articles: Article[] }) {
               <div className="flex items-center gap-2">
                 {main.is_breaking && <span className="breaking-strip">● Breaking</span>}
                 {main.category_name && (
-                  <span className="cat-label" style={{ color: main.category_color }}>{main.category_name}</span>
+                  <span className="text-label" style={{ color: main.category_color }}>{main.category_name}</span>
                 )}
               </div>
               <Link href={`/article/${main.slug}`} className="block w-full group">
-                <h1 className="font-display font-black leading-tight tracking-tight transition-colors duration-150 group-hover:text-[var(--accent)]"
-                  style={{ fontSize: "clamp(28px, 3vw, 44px)", color: "var(--text-primary)" }}>
+                <h1 className="text-display-xl transition-colors duration-150 group-hover:text-[var(--accent)]"
+                  style={{ color: "var(--text-primary)" }}>
                   {main.title}
                 </h1>
               </Link>
@@ -159,8 +159,8 @@ export default memo(function Hero({ articles }: { articles: Article[] }) {
                 />
               )}
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden" aria-hidden="true">
-                <span className="font-display font-bold uppercase select-none whitespace-nowrap"
-                  style={{ fontSize: "clamp(80px, 12vw, 140px)", letterSpacing: "-0.04em", color: "rgba(255,255,255,0.05)", lineHeight: "1" }}>
+                <span className="font-bold uppercase select-none whitespace-nowrap"
+                  style={{ letterSpacing: "-0.04em", color: "rgba(255,255,255,0.05)", lineHeight: "1" }}>
                   {main.category_name}
                 </span>
               </div>
@@ -180,7 +180,7 @@ export default memo(function Hero({ articles }: { articles: Article[] }) {
             style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
             <div className="flex items-center justify-between px-4 py-3 flex-shrink-0"
               style={{ borderBottom: "1px solid var(--border)" }}>
-              <span className="section-label">Top Stories</span>
+              <span className="text-label">Top Stories</span>
               <Link href="/articles"
                 className="flex items-center gap-1 text-[10px] font-bold tracking-wide uppercase hover:opacity-70 transition-opacity"
                 style={{ color: "var(--accent)" }}>

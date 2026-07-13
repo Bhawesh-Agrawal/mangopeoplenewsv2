@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic"
 import BreakingBar from "@/components/home/BreakingBar"
 import Hero from "@/components/home/Hero"
-import TrendingSection from "@/components/home/TrendingSection"
 import CategorySections from "@/components/home/CategorySections"
 import CategoryTabs from "@/components/home/CategoryTabs"
 import type { HomeData } from "@/lib/types"
@@ -17,7 +16,6 @@ export default function HomeClient({ data }: { data: HomeData }) {
     <>
       <BreakingBar articles={data.breaking ?? []} />
       <Hero articles={data.hero ?? []} />
-      <TrendingSection />
       <CategorySections
         categories={data.categories ?? []}
         categoryArticles={data.categoryArticles ?? {}}

@@ -31,10 +31,10 @@ const CategoryArticleCard = memo(function CategoryArticleCard({ article }: { art
       )}
 
       <div className="flex flex-col flex-1 p-3.5">
-        <span className="cat-label block mb-2" style={{ color: article.category_color }}>
+        <span className="text-label block mb-2" style={{ color: article.category_color }}>
           {article.category_name}
         </span>
-        <h3 className="font-display font-bold text-base leading-tight tracking-tight line-clamp-2 flex-1 transition-colors duration-150 group-hover:text-[var(--accent)]"
+        <h3 className="font-bold text-base leading-tight tracking-tight line-clamp-2 flex-1 transition-colors duration-150 group-hover:text-[var(--accent)]"
           style={{ color: "var(--text-primary)" }}>
           {article.title}
         </h3>
@@ -121,8 +121,8 @@ export default memo(function CategoryTabs({ categoryArticles, categories: initia
   return (
     <section className="page-container py-8 md:py-14">
       <div className="flex items-center justify-between mb-5 pb-3" style={{ borderBottom: "2px solid var(--border)" }}>
-        <h2 className="font-display font-bold tracking-tight uppercase"
-          style={{ fontSize: "clamp(28px, 5vw, 42px)", color: "var(--text-primary)" }}>
+        <h2 className="text-display-lg font-bold tracking-tight uppercase"
+          style={{ color: "var(--text-primary)" }}>
           Browse by Topic
         </h2>
         <Link href="/articles"

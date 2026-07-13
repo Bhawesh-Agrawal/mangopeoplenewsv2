@@ -69,7 +69,7 @@ export default async function UserProfilePage({ params }: PageProps) {
         <div className="page-container py-12">
           <div className="text-center">
             <p className="text-5xl mb-4">{"👤"}</p>
-            <h1 className="font-display font-black text-display-sm mb-2" style={{ color: "var(--text-primary)" }}>
+            <h1 className="font-black text-heading-md mb-2" style={{ color: "var(--text-primary)" }}>
               Profile not found
             </h1>
             <p className="text-sm mb-4" style={{ color: "var(--text-muted)" }}>

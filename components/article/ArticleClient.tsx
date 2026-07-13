@@ -116,7 +116,6 @@ function ActionBar({
     height: "36px",
     padding: "0 11px",
     borderRadius: "8px",
-    fontSize: "13px",
     fontWeight: 500,
     whiteSpace: "nowrap",
     flexShrink: 0,

@@ -42,8 +42,8 @@ export default function NewsletterPage() {
               Newsletter
             </div>
 
-            <h1 className="font-display font-black leading-tight mb-4"
-              style={{ fontSize: "clamp(32px, 6vw, 56px)", color: "var(--text-primary)" }}>
+            <h1 className="font-black leading-tight mb-4"
+              style={{ color: "var(--text-primary)" }}>
               Stay Ahead of <span style={{ color: "var(--accent)" }}>Every Market Move</span>
             </h1>
 

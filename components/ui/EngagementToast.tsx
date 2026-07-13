@@ -31,7 +31,6 @@ export default function EngagementToast({ message, onDone }: EngagementToastProp
         border: "1px solid var(--border)",
         color: "var(--text-primary)",
         fontFamily: "var(--font-body)",
-        fontSize: "14px",
         fontWeight: 500,
         boxShadow: "var(--shadow-elevated)",
         animation: visible

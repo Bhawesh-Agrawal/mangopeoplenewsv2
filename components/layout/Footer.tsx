@@ -51,8 +51,8 @@ export default function Footer() {
       <div className="py-10" style={{ borderBottom: "1px solid var(--border)" }}>
         <div className="page-container">
           <div className="max-w-2xl mx-auto text-center space-y-4">
-            <p className="section-label">Newsletter</p>
-            <h2 className="font-display text-3xl md:text-4xl font-black tracking-tight leading-tight" style={{ color: "var(--text-primary)" }}>
+            <p className="text-label">Newsletter</p>
+            <h2 className="text-3xl md:text-4xl font-black tracking-tight leading-tight" style={{ color: "var(--text-primary)" }}>
               STAY AHEAD OF THE MARKET
             </h2>
             <p className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
@@ -95,7 +95,7 @@ export default function Footer() {
                   <Image src="/logo.png" alt="" fill sizes="72px" className="object-contain" />
                 </span>
                 <div className="leading-none">
-                  <div className="font-display text-lg font-black tracking-tight leading-none" style={{ color: "var(--text-primary)" }}>
+                  <div className="text-lg font-black tracking-tight leading-none" style={{ color: "var(--text-primary)" }}>
                     MANGO PEOPLE
                   </div>
                   <div className="text-[9px] font-bold tracking-[0.14em] uppercase mt-0.5" style={{ color: "var(--accent)" }}>
@@ -109,7 +109,7 @@ export default function Footer() {
             </div>
 
             <div className="space-y-3">
-              <h3 className="section-label">Coverage</h3>
+              <h3 className="text-label">Coverage</h3>
               <ul className="space-y-2">
                 {categoriesLoading
                   ? Array(5).fill(null).map((_, i) => (
@@ -129,7 +129,7 @@ export default function Footer() {
 
             {Object.entries(LINKS).map(([heading, links]) => (
               <div key={heading} className="space-y-3">
-                <h3 className="section-label">{heading}</h3>
+                <h3 className="text-label">{heading}</h3>
                 <ul className="space-y-2">
                   {links.map(link => (
                     <li key={link.label}>

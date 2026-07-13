@@ -31,7 +31,7 @@ function ArticleCard({ article }: { article: any }) {
       )}
       <div className="flex-1 min-w-0">
         {article.category_name && (
-          <span className="cat-label block mb-1" style={{ color: article.category_color }}>
+          <span className="text-label block mb-1" style={{ color: article.category_color }}>
             {article.category_name}
           </span>
         )}
@@ -57,9 +57,9 @@ export default function AboutPage() {
   return (
     <main className="page-container py-10 md:py-16 max-w-3xl mx-auto">
       <div className="mb-14">
-        <span className="cat-label block mb-4">About Us</span>
-        <h1 className="font-display font-black leading-tight tracking-tight mb-5"
-          style={{ fontSize: "clamp(32px, 6vw, 52px)", color: "var(--text-primary)" }}>
+        <span className="text-label block mb-4">About Us</span>
+        <h1 className="font-black leading-tight tracking-tight mb-5"
+          style={{ color: "var(--text-primary)" }}>
           News for the{" "}<span style={{ color: "var(--accent)" }}>Aam Aadmi.</span>
         </h1>
         <p className="text-lg leading-relaxed mb-4" style={{ color: "var(--text-secondary)" }}>
@@ -73,8 +73,8 @@ export default function AboutPage() {
       <div className="h-px w-full mb-14" style={{ background: "var(--border)" }} />
 
       <div className="mb-14 space-y-4">
-        <span className="section-label">Our Story</span>
-        <h2 className="font-display font-black text-2xl md:text-3xl leading-tight tracking-tight" style={{ color: "var(--text-primary)" }}>
+        <span className="text-label">Our Story</span>
+        <h2 className="font-black text-2xl md:text-3xl leading-tight tracking-tight" style={{ color: "var(--text-primary)" }}>
           Started by students. Driven by curiosity.
         </h2>
         <p className="text-base leading-relaxed" style={{ color: "var(--text-secondary)" }}>
@@ -89,7 +89,7 @@ export default function AboutPage() {
       </div>
 
       <div className="mb-14">
-        <span className="section-label block mb-6">What We Stand For</span>
+        <span className="text-label block mb-6">What We Stand For</span>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {pillars.map(({ icon: Icon, title, desc }) => (
             <div key={title} className="p-5 rounded-2xl space-y-3" style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
@@ -106,7 +106,7 @@ export default function AboutPage() {
       <div className="h-px w-full mb-14" style={{ background: "var(--border)" }} />
 
       <div className="mb-14 p-7 rounded-2xl" style={{ background: "var(--accent-light)", border: "1px solid var(--border)" }}>
-        <h2 className="font-display font-black text-xl md:text-2xl leading-tight tracking-tight mb-3" style={{ color: "var(--accent)" }}>
+        <h2 className="font-black text-xl md:text-2xl leading-tight tracking-tight mb-3" style={{ color: "var(--accent)" }}>
           Our promise to you
         </h2>
         <ul className="space-y-2">
@@ -136,7 +136,7 @@ export default function AboutPage() {
 
       <div>
         <div className="flex items-center justify-between mb-5">
-          <span className="section-label">Latest from us</span>
+          <span className="text-label">Latest from us</span>
           <Link href="/articles" className="flex items-center gap-1 text-[11px] font-bold tracking-wide uppercase hover:opacity-70 transition-opacity" style={{ color: "var(--accent)" }}>
             All News <ArrowRight size={11} />
           </Link>
