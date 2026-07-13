@@ -153,7 +153,7 @@ const ExternalLinkExtension = Mention.extend({
     },
 
     command: (props) => {
-      const item = props.props as ExternalLinkAttrs
+      const item = props.props as unknown as ExternalLinkAttrs
 
       if (preselectedText) {
         const textToRestore = preselectedText
