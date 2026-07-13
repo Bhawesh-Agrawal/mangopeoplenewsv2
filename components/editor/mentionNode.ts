@@ -119,61 +119,56 @@ const ArticleMentionExtension = Mention.extend({
     render: () => {
       let root: Root | null = null
       let el: HTMLDivElement | null = null
+      let unmount: (() => void) | null = null
 
-      const positionDropdown = (props: SuggestionProps) => {
-        if (!el) return
-        const rect = props.clientRect?.()
-        if (rect) {
-          el.style.left = `${rect.left}px`
-          el.style.top = `${rect.bottom + 4}px`
-        }
+      const cleanup = () => {
+        root?.unmount()
+        unmount?.()
+        root = null
+        unmount = null
+        el = null
+        dropdownRoot = null
+        dropdownElement = null
       }
 
       return {
         onStart: (props: SuggestionProps) => {
           el = document.createElement("div")
-          el.style.position = "absolute"
           el.style.zIndex = "9999"
           el.style.borderRadius = "12px"
           el.style.overflow = "hidden"
           el.style.boxShadow = "0 8px 30px rgba(0,0,0,0.12)"
-          el.style.background = "#fff"
-          el.style.border = "1px solid #e5e7eb"
           el.style.minWidth = "280px"
           el.style.maxWidth = "380px"
           el.style.maxHeight = "320px"
           el.style.overflowY = "auto"
-          document.body.appendChild(el)
-          dropdownElement = el
 
-          positionDropdown(props)
+          // Floating UI handles positioning, autoUpdate on scroll/resize, flip, outside-click dismiss
+          unmount = props.mount(el)
+
+          el.style.background = "var(--bg-surface, #fff)"
+          el.style.border = "1px solid var(--bg-muted, #e5e7eb)"
 
           root = createRoot(el)
           dropdownRoot = root
+          dropdownElement = el
           root.render(React.createElement(ArticleMentionSuggestion, props))
         },
 
         onUpdate(props: SuggestionProps) {
-          positionDropdown(props)
           root?.render(React.createElement(ArticleMentionSuggestion, props))
         },
 
         onKeyDown(props: SuggestionKeyDownProps) {
           if (props.event.key === "Escape") {
-            dropdownRoot?.unmount()
-            dropdownElement?.remove()
-            dropdownRoot = null
-            dropdownElement = null
+            cleanup()
             return true
           }
           return false
         },
 
         onExit() {
-          dropdownRoot?.unmount()
-          dropdownElement?.remove()
-          dropdownRoot = null
-          dropdownElement = null
+          cleanup()
         },
       }
     },
