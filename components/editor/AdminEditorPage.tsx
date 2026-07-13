@@ -14,12 +14,13 @@ import ImageExtension       from "@tiptap/extension-image"
 import Placeholder          from "@tiptap/extension-placeholder"
 import CharacterCount       from "@tiptap/extension-character-count"
 import ArticleMentionExtension, { setPreselectedText } from "./mentionNode"
+import ExternalLinkExtension, { setExternalLinkPreselectedText } from "./externalLinkNode"
 
 import LinkExtension        from "@tiptap/extension-link"
 
 import {
   Bold, Italic, UnderlineIcon, Heading2, Heading3,
-  Quote, List, ListOrdered, Link as LinkIcon,
+  Quote, List, ListOrdered, Link as LinkIcon, ExternalLink,
   ImageIcon, Minus, Undo, Redo, Lock, Unlock,
   ChevronDown, ChevronUp, Upload, X, Save,
   Globe, AlertTriangle, Loader2, Eye, Trash2,
@@ -203,6 +204,19 @@ function Toolbar({
         <LinkIcon size={14} style={{ color: "#10b981" }} />
       </ToolBtn>
       <ToolBtn
+        onClick={() => {
+          const { from, to } = editor.state.selection
+          const selectedText = from !== to
+            ? editor.state.doc.textBetween(from, to)
+            : ""
+          if (selectedText) setExternalLinkPreselectedText(selectedText)
+          editor.chain().focus().insertContent("*").run()
+        }}
+        title="External link (nofollow)"
+      >
+        <ExternalLink size={14} style={{ color: "#6366f1" }} />
+      </ToolBtn>
+      <ToolBtn
         onClick={() => !imageUploading && imgInputRef.current?.click()}
         disabled={imageUploading}
         title={imageUploading ? "Uploading image…" : "Upload image to article"}
@@ -348,6 +362,7 @@ function ReviewReadOnlyView({
             .prose blockquote { border-left: 3px solid var(--accent); padding-left: 1rem; margin: 1.2em 0; color: var(--text-secondary); font-style: italic; }
             .prose a { color: var(--accent); text-decoration: underline; }
             .prose a.mention-article { color: var(--accent); background: var(--accent-light); padding: 1px 6px; border-radius: 4px; text-decoration: underline; text-underline-offset: 2px; font-weight: 500; }
+            .prose a.external-link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; font-weight: 500; }
             .prose ul { padding-left: 1.5rem; margin: 0.8em 0; list-style: disc; }
             .prose ol { padding-left: 1.5rem; margin: 0.8em 0; list-style: decimal; }
             .prose li { display: list-item; margin: 0.3em 0; }
@@ -456,6 +471,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
       }),
       ImageExtension,
       ArticleMentionExtension,
+      ExternalLinkExtension,
       Placeholder.configure({ placeholder: "Start writing your article…" }),
       CharacterCount,
     ],
@@ -1059,6 +1075,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
                 .ProseMirror a { color: var(--accent); text-decoration: underline; }
                 .ProseMirror a.mention-article { color: var(--accent); background: var(--accent-light); padding: 1px 6px; border-radius: 4px; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; font-weight: 500; cursor: pointer; transition: background 0.15s; }
                 .ProseMirror a.mention-article:hover { background: var(--accent); color: #fff; }
+                .ProseMirror a.external-link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; font-weight: 500; }
                 .ProseMirror ul { padding-left: 1.5rem; margin: 0.8em 0; list-style: disc; }
                 .ProseMirror ol { padding-left: 1.5rem; margin: 0.8em 0; list-style: decimal; }
                 .ProseMirror li { display: list-item; margin: 0.3em 0; color: var(--text-primary); }
