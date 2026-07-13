@@ -84,7 +84,7 @@ export default memo(function DailyAISummary({ articles }: { articles: Article[] 
   if (aiSummaryArticles.length === 0) return null
 
   return (
-    <section className="page-container py-6 md:py-10">
+    <section className="page-container pt-6 md:pt-8 pb-6 md:pb-10">
       <div className="mb-4 md:mb-6">
         <h2 className="font-bold tracking-tight uppercase mb-0.5"
           style={{ color: "var(--text-primary)" }}>

@@ -297,7 +297,7 @@ export default function Navbar() {
             </div>
           </div>
 
-          <nav className="hidden md:flex items-center gap-0.75 overflow-x-auto scrollbar-none" style={{ borderTop: "1px solid var(--border)" }} aria-label="Primary">
+          <nav className="hidden md:flex items-center gap-4 overflow-x-auto scrollbar-none" style={{ borderTop: "1px solid var(--border)" }} aria-label="Primary">
             <Link href="/" aria-current={isActive("/") ? "page" : undefined}
               className="shrink-0 px-4 py-3 text-[13px] font-medium tracking-wide transition-colors duration-150 hover:text-(--accent) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-1 rounded-sm"
               style={{

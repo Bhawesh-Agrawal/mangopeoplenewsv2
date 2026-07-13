@@ -283,7 +283,7 @@ export default function CategorySections({
   marketQuotes: Quote[]
 }) {
   return (
-    <section className="page-container py-8 md:py-14">
+    <section className="page-container pt-8 md:pt-14 pb-0">
       <div className="flex items-center justify-between pb-3" style={{ borderBottom: "2px solid var(--border)" }}>
           <h2 className="text-display-lg font-bold tracking-tight uppercase"
             style={{ color: "var(--text-primary)" }}>
