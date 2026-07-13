@@ -139,7 +139,7 @@ const ArticleMentionExtension = Mention.extend({
           el.style.overflow = "hidden"
           el.style.boxShadow = "0 8px 30px rgba(0,0,0,0.12)"
           el.style.minWidth = "280px"
-          el.style.maxWidth = "380px"
+          el.style.maxWidth = "min(380px, calc(100vw - 32px))"
           el.style.maxHeight = "320px"
           el.style.overflowY = "auto"
 
