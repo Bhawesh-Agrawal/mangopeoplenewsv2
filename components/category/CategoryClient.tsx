@@ -20,7 +20,7 @@ function HeroArticle({ article }: { article: Article }) {
             style={{ background: "var(--accent-light)", color: "var(--accent-text)" }}>Featured</span>
         )}
       </div>
-      <h1 className="font-black leading-tight tracking-tight mb-3 transition-colors duration-150 group-hover:text-[var(--accent)]"
+      <h1 className="text-display-xl mb-3 transition-colors duration-150 group-hover:text-[var(--accent)]"
         style={{ color: "var(--text-primary)" }}>
         {article.title}
       </h1>
