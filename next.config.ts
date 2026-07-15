@@ -1,10 +1,7 @@
 import type { NextConfig } from "next"
 
-module.exports = {
-  allowedDevOrigins: ['192.168.101.5'],
-}
-
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ['192.168.101.5'],
   poweredByHeader: false,
 
   experimental: {
