@@ -191,7 +191,6 @@ export default async function ArticlePage({ params }: PageProps) {
                 </Link>
                 <span className="flex items-center gap-1"><Clock size={13} />{formatDate(article.published_at)}</span>
                 <span className="flex items-center gap-1"><Clock size={13} />{article.reading_time} min read</span>
-                <span className="flex items-center gap-1"><Eye size={13} />{formatCount(article.view_count)} views</span>
               </div>
 
               <ShareBar articleTitle={article.title} />
