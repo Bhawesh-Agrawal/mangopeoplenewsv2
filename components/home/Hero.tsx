@@ -70,9 +70,6 @@ export default memo(function Hero({ articles }: { articles: Article[] }) {
             <span className="font-semibold" style={{ color: "var(--text-secondary)" }}>{main.author_name}</span>
             <span className="flex items-center gap-1"><Clock size={10} />{timeAgo(main.published_at)}</span>
             <span>{main.reading_time} min read</span>
-            {main.view_count > 0 && (
-              <span className="flex items-center gap-1"><Eye size={10} />{formatCount(main.view_count)}</span>
-            )}
           </div>
         </div>
 
