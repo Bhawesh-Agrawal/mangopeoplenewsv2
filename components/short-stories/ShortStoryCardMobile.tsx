@@ -26,7 +26,7 @@ export default function ShortStoryCardMobile({ story }: ShortStoryCardMobileProp
             alt={story.title}
             fill
             sizes="100vw"
-            className="object-cover"
+            className="object-contain"
             unoptimized
             priority
           />

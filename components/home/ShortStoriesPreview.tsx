@@ -67,7 +67,7 @@ export default function ShortStoriesPreview() {
                 <img
                   src={cloudinaryUrl(story.hero_image_url, 200, 112)}
                   alt=""
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
                   loading="lazy"
                 />
               ) : (

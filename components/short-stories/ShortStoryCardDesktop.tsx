@@ -26,7 +26,7 @@ export default function ShortStoryCardDesktop({ story }: ShortStoryCardDesktopPr
             alt={story.title}
             fill
             sizes="140px"
-            className="object-cover"
+            className="object-contain"
             unoptimized
           />
         ) : (
