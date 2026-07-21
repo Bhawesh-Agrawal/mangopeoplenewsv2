@@ -82,10 +82,7 @@ export default function ShortStoriesPreview() {
                 {story.title}
               </p>
               <div className="flex items-center gap-2 mt-1.5">
-                <span className="text-[10px] truncate" style={{ color: "var(--text-muted)" }}>
-                  {story.source_domain}
-                </span>
-                <span className="text-[10px] shrink-0" style={{ color: "var(--text-faint)" }}>
+                <span className="text-[10px]" style={{ color: "var(--text-faint)" }}>
                   {timeAgo(story.created_at)}
                 </span>
               </div>

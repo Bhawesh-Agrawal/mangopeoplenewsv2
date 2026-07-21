@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { ExternalLink, Clock } from "lucide-react"
+import { Clock } from "lucide-react"
 import { cloudinaryUrl, timeAgo } from "@/lib/utils"
 import type { PublicShortStory } from "@/lib/api/shortStoriesPublic"
 
@@ -67,10 +67,6 @@ export default function ShortStoryCardDesktop({ story }: ShortStoryCardDesktopPr
         )}
 
         <div className="mt-auto pt-2 flex items-center gap-3 text-[11px]" style={{ color: "var(--text-faint)" }}>
-          <span className="flex items-center gap-1">
-            <ExternalLink size={10} />
-            {story.source_domain}
-          </span>
           <span className="flex items-center gap-1">
             <Clock size={10} />
             {timeAgo(story.created_at)}
