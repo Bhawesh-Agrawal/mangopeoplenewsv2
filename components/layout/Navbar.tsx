@@ -239,11 +239,11 @@ export default function Navbar() {
         style={{ background: "var(--bg-surface)", borderBottom: "1px solid var(--border)" }}
       >
         <div className="page-container">
-          <div className="flex items-center justify-between h-[80px] md:h-[88px]">
+          <div className="flex items-center justify-between h-[56px] md:h-[64px]">
             <Link href="/" className="flex items-center gap-1.5 shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2" aria-label="Mango People News, go to homepage">
-              <Image src="/logo.png" alt="Mango People News" width={48} height={48}
-                className="h-10 w-auto md:h-12 transition-transform duration-200 motion-reduce:transition-none hover:scale-105" priority />
-              <span className="hidden lg:block text-lg font-bold tracking-tight leading-none font-[family-name:var(--font-plus-jakarta)]" style={{ color: "var(--text-primary)" }}>
+              <Image src="/logo.png" alt="Mango People News" width={36} height={36}
+                className="h-8 w-auto md:h-10 transition-transform duration-200 motion-reduce:transition-none hover:scale-105" priority />
+              <span className="text-sm md:text-lg font-bold tracking-tight leading-none font-[family-name:var(--font-plus-jakarta)]" style={{ color: "var(--text-primary)" }}>
                 Mango People News
               </span>
             </Link>
@@ -530,7 +530,7 @@ export default function Navbar() {
       )}
 
       <nav
-        className={`md:hidden fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around rounded-none px-2 pb-[max(6px,env(safe-area-inset-bottom))] pt-2 transition-all duration-300 motion-reduce:transition-none ${ menuOpen || !navVisible ? "opacity-0 pointer-events-none translate-y-full" : "opacity-100 pointer-events-auto translate-y-0" }`}
+        className={`md:hidden fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around rounded-none px-2 pb-[max(6px,env(safe-area-inset-bottom))] pt-1 transition-all duration-300 motion-reduce:transition-none ${menuOpen ? "opacity-0 pointer-events-none translate-y-full" : "opacity-100 pointer-events-auto translate-y-0"}`}
         style={{
           background: theme === "dark" ? "rgba(22,27,34,0.96)" : "rgba(255,255,255,0.96)",
           backdropFilter: "blur(8px)",
@@ -555,10 +555,10 @@ export default function Navbar() {
           const active = to === "/" ? pathname === "/" : pathname.startsWith(to)
           return (
             <Link key={to} href={to} aria-current={active ? "page" : undefined}
-              className="flex flex-col items-center justify-center flex-1 py-1.5 px-1 rounded-xl transition-colors duration-150 gap-0.5 min-w-13 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
+              className="flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl transition-colors duration-150 gap-px min-w-13 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
               style={{ background: active ? "var(--accent-light)" : "transparent", color: active ? "var(--accent)" : "var(--text-muted)" }}
               aria-label={label}>
-              <Icon size={20} strokeWidth={active ? 2.5 : 1.8} aria-hidden="true" />
+              <Icon size={18} strokeWidth={active ? 2.5 : 1.8} aria-hidden="true" />
               <span className="text-[9px] font-bold tracking-wide leading-none"
                 style={{ color: active ? "var(--accent)" : "var(--text-muted)" }}>{label}</span>
             </Link>
