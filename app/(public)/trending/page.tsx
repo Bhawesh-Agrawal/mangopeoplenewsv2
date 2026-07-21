@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { TrendingUp, Clock, Eye } from "lucide-react"
+import { TrendingUp, Clock } from "lucide-react"
 import type { Article } from "@/lib/types"
-import { timeAgo, formatCount } from "@/lib/utils"
+import { timeAgo } from "@/lib/utils"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 import { applyCropStyle } from "@/lib/crop"
 
@@ -59,9 +59,6 @@ function FeaturedRow({ article, rank }: { article: Article; rank: number }) {
           <span className="font-semibold" style={{ color: "var(--text-secondary)" }}>{article.author_name}</span>
           <span className="flex items-center gap-1"><Clock size={10} />{timeAgo(article.published_at)}</span>
           <span>{article.reading_time} min read</span>
-          {(article.view_count ?? 0) > 0 && (
-            <span className="flex items-center gap-1"><Eye size={10} />{formatCount(article.view_count!)}</span>
-          )}
         </div>
       </div>
     </Link>
@@ -94,12 +91,6 @@ function CompactRow({ article, rank }: { article: Article; rank: number }) {
           <span className="flex items-center gap-1"><Clock size={10} />{timeAgo(article.published_at)}</span>
           <span>·</span>
           <span>{article.reading_time} min</span>
-          {(article.view_count ?? 0) > 0 && (
-            <>
-              <span>·</span>
-              <span className="flex items-center gap-1"><Eye size={10} />{formatCount(article.view_count!)}</span>
-            </>
-          )}
         </div>
       </div>
     </Link>

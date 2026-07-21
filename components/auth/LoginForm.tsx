@@ -97,21 +97,15 @@ export default function LoginForm() {
       className="min-h-screen flex flex-col items-center justify-center p-4 py-10"
       style={{ background: "var(--bg)" }}
     >
-      <Link href="/" className="mb-8 block text-center">
+      <Link href="/" className="mb-6 block text-center">
         <img
           src="/logo.png"
           alt="Mango People News"
-          className="mx-auto h-10 w-auto"
+          className="mx-auto h-[72px] w-auto"
         />
-        <div
-          className="font-bold tracking-tight mt-3"
-          style={{ color: "var(--text-primary)", letterSpacing: "-0.01em" }}
-        >
+        <span className="mt-1 block text-xl font-bold tracking-tight font-[family-name:var(--font-plus-jakarta)]" style={{ color: "var(--text-primary)" }}>
           Mango People News
-        </div>
-        <div className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>
-          News for Every Indian
-        </div>
+        </span>
       </Link>
 
       <div

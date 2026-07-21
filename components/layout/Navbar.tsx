@@ -6,7 +6,7 @@ import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
 import {
   Sun, Moon, Menu, X,
-  Home, TrendingUp, Bookmark, BarChart2,
+  Home, TrendingUp, Bookmark, BarChart2, Film,
   ChevronRight, ChevronDown, Settings,
   Search, LogIn, UserPlus,
 } from "lucide-react"
@@ -29,7 +29,7 @@ type NavSlot =
 
 const BOTTOM_NAV: NavSlot[] = [
   { kind: "link", to: "/", icon: Home, label: "Home" },
-  { kind: "link", to: "/category/market", icon: BarChart2, label: "Market" },
+  { kind: "link", to: "/stories", icon: Film, label: "Shorts" },
   { kind: "search", icon: Search, label: "Search" },
   { kind: "link", to: "/trending", icon: TrendingUp, label: "Trending" },
   { kind: "link", to: "/saved", icon: Bookmark, label: "Saved" },
@@ -230,26 +230,22 @@ export default function Navbar() {
 
   const catArray = categories.categories
 
+  const isStoriesPage = pathname === "/stories"
+
   return (
     <>
       <header
-        className={`sticky top-0 z-50 transition-shadow duration-300 ${scrolled ? "shadow-md" : ""}`}
+        className={`sticky top-0 z-50 transition-shadow duration-300 ${scrolled ? "shadow-md" : ""} ${isStoriesPage ? "md:block hidden" : ""}`}
         style={{ background: "var(--bg-surface)", borderBottom: "1px solid var(--border)" }}
       >
         <div className="page-container">
-          <div className="flex items-center justify-between h-16">
-            <Link href="/" className="flex items-center gap-2.5 shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2" aria-label="Mango People News, go to homepage">
-              <span className="relative block h-9 w-9 transition-transform duration-200 motion-reduce:transition-none hover:scale-105">
-                <Image src="/logo.png" alt="" fill sizes="72px" className="object-contain" />
+          <div className="flex items-center justify-between h-[80px] md:h-[88px]">
+            <Link href="/" className="flex items-center gap-1.5 shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2" aria-label="Mango People News, go to homepage">
+              <Image src="/logo.png" alt="Mango People News" width={48} height={48}
+                className="h-10 w-auto md:h-12 transition-transform duration-200 motion-reduce:transition-none hover:scale-105" priority />
+              <span className="hidden lg:block text-lg font-bold tracking-tight leading-none font-[family-name:var(--font-plus-jakarta)]" style={{ color: "var(--text-primary)" }}>
+                Mango People News
               </span>
-              <div className="leading-none select-none">
-                <div className="text-xl font-bold tracking-tight leading-none" style={{ color: "var(--text-primary)" }}>
-                  MANGO PEOPLE
-                </div>
-                <div className="text-[9px] font-bold tracking-[0.16em] uppercase mt-0.5" style={{ color: "var(--accent)" }}>
-                  News for Every Indian
-                </div>
-              </div>
             </Link>
 
             <div className="hidden md:flex items-center gap-2">
@@ -259,6 +255,12 @@ export default function Navbar() {
                 aria-label="Search">
                 <Search size={15} />
               </button>
+              <Link href="/stories"
+                className="w-9 h-9 flex items-center justify-center rounded-lg transition-colors duration-150 hover:text-(--accent) hover:border-(--accent) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
+                style={{ background: "var(--bg-subtle)", border: "1px solid var(--border)", color: "var(--text-muted)" }}
+                aria-label="Shorts">
+                <Film size={15} />
+              </Link>
               <button onClick={toggleTheme} suppressHydrationWarning
                 className="w-9 h-9 rounded-lg flex items-center justify-center transition-colors duration-150 hover:border-(--accent) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
                 style={{ background: "var(--bg-subtle)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}
@@ -528,14 +530,13 @@ export default function Navbar() {
       )}
 
       <nav
-        className={`md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center rounded-2xl px-1.5 py-1.5 transition-all duration-300 motion-reduce:transition-none ${ menuOpen || !navVisible ? "opacity-0 pointer-events-none translate-y-4" : "opacity-100 pointer-events-auto translate-y-0" }`}
+        className={`md:hidden fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around rounded-none px-2 pb-[max(6px,env(safe-area-inset-bottom))] pt-2 transition-all duration-300 motion-reduce:transition-none ${ menuOpen || !navVisible ? "opacity-0 pointer-events-none translate-y-full" : "opacity-100 pointer-events-auto translate-y-0" }`}
         style={{
           background: theme === "dark" ? "rgba(22,27,34,0.96)" : "rgba(255,255,255,0.96)",
           backdropFilter: "blur(8px)",
           WebkitBackdropFilter: "blur(8px)",
-          border: "1px solid var(--border)",
-          boxShadow: "0 8px 40px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06)",
-          marginBottom: "env(safe-area-inset-bottom, 0px)",
+          borderTop: "1px solid var(--border)",
+          boxShadow: "0 -2px 12px rgba(0,0,0,0.06)",
         }}
         aria-label="Primary"
         aria-hidden={menuOpen}>

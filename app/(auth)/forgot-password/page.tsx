@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { forgotPassword } from "@/lib/api/auth"
 
 export default function ForgotPasswordPage() {
@@ -29,16 +28,15 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 py-10" style={{ background: "var(--bg)" }}>
-      <Link href="/" className="mb-8 block text-center">
-        <span className="relative block mx-auto h-10 w-10">
-          <Image src="/logo.png" alt="Mango People News" fill sizes="80px" className="object-contain" />
-        </span>
-        <div className="font-bold tracking-tight mt-3" style={{ color: "var(--text-primary)", letterSpacing: "-0.01em" }}>
+      <Link href="/" className="mb-6 block text-center">
+        <img
+          src="/logo.png"
+          alt="Mango People News"
+          className="mx-auto h-[72px] w-auto"
+        />
+        <span className="mt-1 block text-xl font-bold tracking-tight font-[family-name:var(--font-plus-jakarta)]" style={{ color: "var(--text-primary)" }}>
           Mango People News
-        </div>
-        <div className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>
-          News for Every Indian
-        </div>
+        </span>
       </Link>
 
       <div className="w-full rounded-2xl p-7 sm:p-10" style={{ maxWidth: "440px", background: "var(--bg-surface)", border: "1px solid var(--border)", boxShadow: "0 4px 24px rgba(0,0,0,0.06)" }}>

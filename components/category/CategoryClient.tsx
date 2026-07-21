@@ -2,11 +2,11 @@
 
 import { useState, useEffect, useCallback } from "react"
 import Link from "next/link"
-import { Clock, Eye, ChevronRight, ArrowRight } from "lucide-react"
+import { Clock, ChevronRight, ArrowRight } from "lucide-react"
 import { useCategories } from "@/lib/categories/CategoriesProvider"
 import { getArticles } from "@/lib/api/articles"
 import type { Article, Category } from "@/lib/types"
-import { timeAgo, formatCount, truncate } from "@/lib/utils"
+import { timeAgo, truncate } from "@/lib/utils"
 import MarketTicker from "@/components/ui/MarketTicker"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 
@@ -30,7 +30,6 @@ function HeroArticle({ article }: { article: Article }) {
         <span className="flex items-center gap-1"><Clock size={10} />{timeAgo(article.published_at)}</span>
         <span>·</span>
         <span>{article.reading_time} min</span>
-        {article.view_count > 500 && (<><span>·</span><span className="flex items-center gap-1"><Eye size={10} />{formatCount(article.view_count)}</span></>)}
       </div>
       {(article.subtitle || article.excerpt) && (
         <p className="hidden md:block text-base leading-relaxed max-w-2xl line-clamp-2 mb-6"
@@ -163,7 +162,6 @@ function MoreStoryCard({ article, isLast }: { article: Article; isLast: boolean 
           <div className="flex flex-wrap items-center gap-2 mt-3 text-[11px]" style={{ color: "var(--text-muted)" }}>
             <span>{article.author_name}</span><span>·</span><span>{timeAgo(article.published_at)}</span>
             <span>·</span><span>{article.reading_time} min read</span>
-            {article.view_count > 500 && (<><span>·</span><span className="flex items-center gap-1"><Eye size={10} />{formatCount(article.view_count)}</span></>)}
           </div>
         </div>
         {article.cover_image && (
@@ -216,7 +214,6 @@ function ArticleRow({ article, isLast, size = "normal" }: { article: Article; is
           <span className="flex items-center gap-1"><Clock size={10} />{timeAgo(article.published_at)}</span>
           <span>·</span>
           <span>{article.reading_time} min read</span>
-          {article.view_count > 500 && (<><span>·</span><span className="flex items-center gap-1"><Eye size={10} />{formatCount(article.view_count)}</span></>)}
         </div>
       </div>
       {article.cover_image && (

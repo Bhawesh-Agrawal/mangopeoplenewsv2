@@ -90,18 +90,12 @@ export default function Footer() {
         <div className="page-container">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             <div className="col-span-2 md:col-span-1 space-y-3">
-              <Link href="/" className="flex items-center gap-3">
-                <span className="relative block h-9 w-9">
-                  <Image src="/logo.png" alt="" fill sizes="72px" className="object-contain" />
+              <Link href="/" className="flex items-center gap-1.5">
+                <Image src="/logo.png" alt="Mango People News" width={40} height={40}
+                  className="h-9 w-auto" />
+                <span className="text-base font-bold tracking-tight leading-none font-[family-name:var(--font-plus-jakarta)]" style={{ color: "var(--text-primary)" }}>
+                  Mango People News
                 </span>
-                <div className="leading-none">
-                  <div className="text-lg font-black tracking-tight leading-none" style={{ color: "var(--text-primary)" }}>
-                    MANGO PEOPLE
-                  </div>
-                  <div className="text-[9px] font-bold tracking-[0.14em] uppercase mt-0.5" style={{ color: "var(--accent)" }}>
-                    News for Every Indian
-                  </div>
-                </div>
               </Link>
               <p className="text-xs leading-relaxed max-w-xs" style={{ color: "var(--text-secondary)" }}>
                 Trusted business and financial news for India's 1.4 billion people. Clear, fast, unbiased.

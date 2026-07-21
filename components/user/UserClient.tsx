@@ -3,7 +3,7 @@
 import { useState, useMemo, useCallback } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Clock, Eye, ArrowRight, SlidersHorizontal } from "lucide-react"
+import { Clock, ArrowRight, SlidersHorizontal } from "lucide-react"
 import { cloudinaryCropUrl, timeAgo, formatCount } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
@@ -113,9 +113,6 @@ function ArticleCard({ article, featured = false }: { article: Article; featured
             <div className="flex items-center gap-4 text-[11px]" style={{ color: "var(--text-muted)" }}>
               <span className="flex items-center gap-1"><Clock size={11} />{timeAgo(article.published_at)}</span>
               <span>{article.reading_time} min read</span>
-              {article.view_count > 0 && (
-                <span className="flex items-center gap-1"><Eye size={11} />{formatCount(article.view_count)}</span>
-              )}
             </div>
           </div>
         </div>
@@ -162,9 +159,6 @@ function ArticleCard({ article, featured = false }: { article: Article; featured
           style={{ color: "var(--text-muted)", borderTop: "1px solid var(--border)" }}>
           <span className="flex items-center gap-1"><Clock size={11} />{timeAgo(article.published_at)}</span>
           {article.reading_time && <span>{article.reading_time} min read</span>}
-          {article.view_count > 0 && (
-            <span className="flex items-center gap-1 ml-auto"><Eye size={11} />{formatCount(article.view_count)}</span>
-          )}
         </div>
       </div>
     </Link>
@@ -288,7 +282,6 @@ export default function UserClient({ profile, articles: initialArticles, paginat
                 </span>
                 {totalViews > 0 && (
                   <span className="flex items-center gap-1.5">
-                    <Eye size={14} />
                     <span className="font-semibold" style={{ color: "var(--text-primary)" }}>{formatCount(totalViews)}</span>
                     views
                   </span>

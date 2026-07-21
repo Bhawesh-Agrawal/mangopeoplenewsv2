@@ -2,8 +2,8 @@
 
 import { memo, useMemo } from "react"
 import Link from "next/link"
-import { ArrowRight, Clock, Eye } from "lucide-react"
-import { cloudinaryCropUrl, timeAgo, formatCount } from "@/lib/utils"
+import { ArrowRight, Clock } from "lucide-react"
+import { cloudinaryCropUrl, timeAgo } from "@/lib/utils"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 import type { Article, Category, Quote } from "@/lib/types"
 import MarketTicker from "@/components/ui/MarketTicker"
@@ -41,9 +41,6 @@ const Meta = memo(function Meta({ article }: { article: Article }) {
       <span className="flex items-center gap-1"><Clock size={10} />{timeAgo(article.published_at)}</span>
       <span>·</span>
       <span>{article.reading_time} min</span>
-      {article.view_count > 500 && (
-        <><span>·</span><span className="flex items-center gap-1"><Eye size={10} />{formatCount(article.view_count)}</span></>
-      )}
     </div>
   )
 })

@@ -4,11 +4,11 @@ import { useState, useEffect, useRef, useCallback, Suspense } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { useSearchParams, useRouter } from "next/navigation"
-import { Clock, Eye, Search, X } from "lucide-react"
+import { Clock, Search, X } from "lucide-react"
 import { getArticles } from "@/lib/api/articles"
 import { getCategories } from "@/lib/api/categories"
 import type { Article, Category } from "@/lib/types"
-import { cloudinaryCropUrl, formatCount } from "@/lib/utils"
+import { cloudinaryCropUrl } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 
@@ -89,9 +89,6 @@ function ArticleRow({ article }: { article: Article }) {
           )}
           <span className="flex items-center gap-1"><Clock size={10} />{publishTime}</span>
           {article.reading_time && <span>{article.reading_time} min read</span>}
-          {(article.view_count ?? 0) > 0 && (
-            <span className="flex items-center gap-1"><Eye size={10} />{formatCount(article.view_count!)}</span>
-          )}
         </div>
       </div>
       {article.cover_image && (

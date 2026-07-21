@@ -2,9 +2,9 @@
 
 import { memo, useMemo } from "react"
 import Link from "next/link"
-import { Clock, Eye, TrendingUp } from "lucide-react"
+import { Clock, TrendingUp } from "lucide-react"
 import { useTrending } from "@/hooks/useTrending"
-import { timeAgo, formatCount } from "@/lib/utils"
+import { timeAgo } from "@/lib/utils"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 import type { Article } from "@/lib/types"
 
@@ -41,9 +41,6 @@ const ArticleCard = memo(function ArticleCard({ article, size = "normal" }: { ar
         <span className="flex items-center gap-1"><Clock size={10} />{timeAgo(article.published_at)}</span>
         <span>·</span>
         <span>{article.reading_time} min</span>
-        {article.view_count > 500 && (
-          <><span>·</span><span className="flex items-center gap-1"><Eye size={10} />{formatCount(article.view_count)}</span></>
-        )}
       </div>
     </Link>
   )
@@ -67,7 +64,6 @@ const TrendingItem = memo(function TrendingItem({ article, rank }: { article: Ar
           {article.title}
         </h4>
         <div className="flex items-center gap-2 mt-1.5 text-xs" style={{ color: "var(--text-muted)" }}>
-          <span className="flex items-center gap-1"><Eye size={10} />{formatCount(article.view_count)}</span>
           <span>·</span>
           <span>{timeAgo(article.published_at)}</span>
         </div>

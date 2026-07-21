@@ -4,11 +4,11 @@ import { useState, useEffect, useRef, useCallback, Suspense } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { useSearchParams, useRouter } from "next/navigation"
-import { Search, X, Clock, Eye, SlidersHorizontal } from "lucide-react"
+import { Search, X, Clock, SlidersHorizontal } from "lucide-react"
 import { getArticles } from "@/lib/api/articles"
 import { getCategories } from "@/lib/api/categories"
 import type { Article, Category } from "@/lib/types"
-import { cloudinaryCropUrl, timeAgo, formatCount } from "@/lib/utils"
+import { cloudinaryCropUrl, timeAgo } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 
@@ -73,9 +73,6 @@ function ArticleCard({ article }: { article: Article }) {
           style={{ color: "var(--text-muted)", borderTop: "1px solid var(--border)" }}>
           <span className="flex items-center gap-1"><Clock size={11} />{timeAgo(article.published_at)}</span>
           {article.reading_time && <span>{article.reading_time} min read</span>}
-          {article.view_count !== undefined && (
-            <span className="flex items-center gap-1 ml-auto"><Eye size={11} />{formatCount(article.view_count)}</span>
-          )}
         </div>
       </div>
     </Link>

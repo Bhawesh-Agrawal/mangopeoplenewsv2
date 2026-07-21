@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { cookies } from "next/headers"
-import { Space_Grotesk } from "next/font/google"
+import { Space_Grotesk, Plus_Jakarta_Sans } from "next/font/google"
 import { GeistSans } from "geist/font/sans"
 import { GeistMono } from "geist/font/mono"
 import { ThemeProvider } from "@/lib/theme/ThemeProvider"
@@ -17,6 +17,12 @@ const spaceGrotesk = Space_Grotesk({
   variable: "--",
   subsets: ["latin"],
   weight: ["700"],
+  display: "swap",
+})
+
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-plus-jakarta",
+  subsets: ["latin"],
   display: "swap",
 })
 
@@ -93,7 +99,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

@@ -1,5 +1,9 @@
 import type { NextConfig } from "next"
 
+module.exports = {
+  allowedDevOrigins: ['192.168.101.7'],
+}
+
 const nextConfig: NextConfig = {
   allowedDevOrigins: ['192.168.101.5'],
   poweredByHeader: false,
@@ -20,6 +24,7 @@ const nextConfig: NextConfig = {
       { source: "/terms-and-conditions", destination: "/terms", permanent: true },
       { source: "/auth/verify-email", destination: "/verify-email", permanent: true },
       { source: "/auth/magic", destination: "/magic-verify", permanent: true },
+      { source: "/short-stories", destination: "/stories", permanent: true },
     ]
   },
 

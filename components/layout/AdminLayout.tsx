@@ -9,6 +9,7 @@ import {
   Settings, ChevronLeft, ChevronRight,
   Menu, X, LogOut, Shield, PenSquare,
   Tag, ExternalLink, ClipboardList, Layout, BarChart3,
+  BookOpen,
 } from "lucide-react"
 import { useAuth } from "@/lib/auth/AuthContext"
 import { AdminProvider } from "@/lib/admin/AdminContext"
@@ -25,8 +26,9 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { to: "/admin/dashboard",  icon: LayoutDashboard, label: "Dashboard",     minRole: "editor"      },
   { to: "/admin/analytics",  icon: BarChart3,       label: "Analytics",     minRole: "editor"      },
-  { to: "/admin/articles",   icon: FileText,        label: "Articles",      minRole: "editor"      },
-  { to: "/admin/homepage",   icon: Layout,          label: "Homepage",      minRole: "editor"      },
+  { to: "/admin/articles",      icon: FileText,        label: "Articles",      minRole: "editor"      },
+  { to: "/admin/short-stories", icon: BookOpen,        label: "Short Stories",  minRole: "editor"      },
+  { to: "/admin/homepage",      icon: Layout,          label: "Homepage",      minRole: "editor"      },
   { to: "/admin/review",     icon: ClipboardList,   label: "Review Queue",  minRole: "super_admin" },
   { to: "/admin/categories", icon: Tag,             label: "Categories",    minRole: "super_admin" },
   { to: "/admin/users",      icon: Users,           label: "Users",         minRole: "super_admin" },
@@ -83,17 +85,15 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           className={`fixed inset-y-0 left-0 z-50 flex flex-col transition-all duration-300 md:sticky md:top-0 md:h-screen md:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"} ${collapsed ? "w-16" : "w-60"}`}
           style={{ background: "var(--bg-surface)", borderRight: "1px solid var(--border)" }}
         >
-          <div className="flex items-center gap-3 px-3 h-16 flex-shrink-0" style={{ borderBottom: "1px solid var(--border)" }}>
+          <div className="flex items-center gap-2 px-3 h-16 flex-shrink-0" style={{ borderBottom: "1px solid var(--border)" }}>
             <div className="w-8 h-8 flex-shrink-0 flex items-center justify-center">
-              <div className="w-8 h-8 rounded-lg items-center justify-center text-sm font-bold flex"
-                style={{ background: "var(--accent-light)", color: "var(--accent)" }}>
-                M
-              </div>
+              <Image src="/logo.png" alt="MPN" width={32} height={32}
+                className="h-8 w-auto rounded-lg" />
             </div>
             {!collapsed && (
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold truncate leading-tight" style={{ color: "var(--text-primary)" }}>
-                  MPN Admin
+                <p className="text-sm font-bold truncate leading-tight font-[family-name:var(--font-plus-jakarta)]" style={{ color: "var(--text-primary)" }}>
+                  Mango People News
                 </p>
                 <p className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--accent)" }}>
                   {user?.role === "super_admin" ? "Super Admin" : user?.role === "editor" ? "Editor" : "Author"}

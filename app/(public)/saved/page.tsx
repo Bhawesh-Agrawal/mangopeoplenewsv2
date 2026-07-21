@@ -3,9 +3,9 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Bookmark, Trash2, Clock, Eye, AlertTriangle } from "lucide-react"
+import { Bookmark, Trash2, Clock, AlertTriangle } from "lucide-react"
 import { useAuth } from "@/lib/auth/AuthContext"
-import { cloudinaryCropUrl, timeAgo, formatCount } from "@/lib/utils"
+import { cloudinaryCropUrl, timeAgo } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 import type { Article } from "@/lib/types"
@@ -242,11 +242,6 @@ function SavedCard({
           </span>
           {article.reading_time > 0 && (
             <span>{article.reading_time} min read</span>
-          )}
-          {(article.view_count ?? 0) > 0 && (
-            <span className="flex items-center gap-1">
-              <Eye size={10} />{formatCount(article.view_count!)}
-            </span>
           )}
         </div>
       </div>

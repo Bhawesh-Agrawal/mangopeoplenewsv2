@@ -3,8 +3,8 @@
 import { memo, useMemo } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Clock, Eye, ArrowRight, BookOpen } from "lucide-react"
-import { cloudinaryUrl, timeAgo, formatCount, truncate } from "@/lib/utils"
+import { Clock, ArrowRight, BookOpen } from "lucide-react"
+import { cloudinaryUrl, timeAgo, truncate } from "@/lib/utils"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 import type { Article } from "@/lib/types"
 
@@ -137,7 +137,6 @@ export default memo(function Hero({ articles }: { articles: Article[] }) {
               <div className="flex items-center gap-4 text-sm" style={{ color: "var(--text-muted)" }}>
                 <span className="font-semibold" style={{ color: "var(--text-secondary)" }}>{main.author_name}</span>
                 <span className="flex items-center gap-1.5"><Clock size={12} />{timeAgo(main.published_at)}</span>
-                <span className="flex items-center gap-1.5"><Eye size={12} />{formatCount(main.view_count)}</span>
                 <span>{main.reading_time} min read</span>
               </div>
             </div>
