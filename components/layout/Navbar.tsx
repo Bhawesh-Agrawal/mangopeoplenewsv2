@@ -276,7 +276,7 @@ export default function Navbar() {
         {/* Navbar */}
         <div className="page-container">
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center justify-between h-[48px] gap-4 overflow-x-auto scrollbar-none" aria-label="Primary">
+          <nav className="hidden md:flex items-center justify-between h-[48px] gap-4" aria-label="Primary">
             <div className="flex items-center gap-1 overflow-x-auto scrollbar-none">
               <Link href="/" aria-current={isActive("/") ? "page" : undefined}
                 className="shrink-0 px-3 py-2 text-[13px] font-medium tracking-wide transition-colors duration-150 hover:text-(--accent) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-1 rounded-sm"
