@@ -17,13 +17,13 @@ export default function HomeClient({ data }: { data: HomeData }) {
     <>
       <BreakingBar articles={data.breaking ?? []} />
       <Hero articles={data.hero ?? []} />
+      <ShortStoriesPreview />
       <CategorySections
         categories={data.categories ?? []}
         categoryArticles={data.categoryArticles ?? {}}
         marketQuotes={data.marketQuotes ?? []}
       />
       <CategoryTabs categoryArticles={data.categoryArticles ?? {}} categories={data.categories ?? []} />
-      <ShortStoriesPreview />
       <DailyAISummary articles={data.hero ?? []} />
     </>
   )
