@@ -77,11 +77,11 @@ export default function ShortStoriesPreview() {
                   <Film size={32} style={{ color: "var(--text-faint)" }} />
                 </div>
               )}
-              <span className="absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide"
+              {/* <span className="absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide"
                 style={{ background: "var(--accent)", color: "#fff" }}>
                 <Film size={10} />
                 Story
-              </span>
+              </span> */}
             </div>
             <div className="p-3.5">
               <p className="text-sm font-bold leading-snug line-clamp-2 transition-colors duration-150 group-hover:text-[var(--accent)]"
