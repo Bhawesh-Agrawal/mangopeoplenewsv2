@@ -17,7 +17,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
-      <main className="flex-1 animate-fade-in" key={pathname}>
+      <main className="flex-1 animate-fade-in pb-16 md:pb-0" key={pathname}>
         {children}
       </main>
       <Footer />
