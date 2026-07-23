@@ -18,18 +18,29 @@ export default function ShortStoryCardMobile({ story }: ShortStoryCardMobileProp
       className="w-full flex flex-col overflow-hidden snap-start"
       style={{ height: "100dvh" }}
     >
-      {/* Hero Image — top 40% */}
-      <div className="relative w-full" style={{ height: "40%", background: "var(--bg-subtle)" }}>
+      {/* Hero Image — top 35% */}
+      <div
+        className="relative w-full overflow-hidden shrink-0"
+        style={{ height: "35%", background: "var(--bg-subtle)" }}
+      >
         {story.hero_image_url ? (
-          <Image
-            src={cloudinaryUrl(story.hero_image_url, 720, 405)}
-            alt={story.title}
-            fill
-            sizes="100vw"
-            className="object-contain"
-            unoptimized
-            priority
-          />
+          <div className="absolute inset-0">
+            {/* Blurred background — fills entire container */}
+            <div
+              className="absolute inset-0 bg-cover bg-center blur-2xl scale-110"
+              style={{ backgroundImage: `url(${cloudinaryUrl(story.hero_image_url, 720, 405)})` }}
+            />
+            {/* Sharp foreground — preserves original aspect ratio */}
+            <Image
+              src={cloudinaryUrl(story.hero_image_url, 720, 405)}
+              alt={story.title}
+              fill
+              sizes="100vw"
+              className="object-contain relative z-10"
+              unoptimized
+              priority
+            />
+          </div>
         ) : (
           <div className="absolute inset-0" style={{ background: "var(--bg-muted)" }} />
         )}
@@ -49,9 +60,9 @@ export default function ShortStoryCardMobile({ story }: ShortStoryCardMobileProp
         </button>
       </div>
 
-      {/* Content — remaining 60% */}
+      {/* Content — remaining 45% */}
       <div
-        className="flex-1 flex flex-col px-5 pt-4 pb-24"
+        className="flex-1 flex flex-col px-5 pt-4 pb-24 min-h-0"
         style={{ background: "var(--bg-surface)" }}
       >
         <h2
@@ -68,7 +79,7 @@ export default function ShortStoryCardMobile({ story }: ShortStoryCardMobileProp
         )}
 
         {story.short_story_content && (
-          <div className="mt-4 flex-1 overflow-y-auto">
+          <div className="mt-4 flex-1 overflow-hidden">
             {story.short_story_content
               .split(/\s*[•\u2022\u25CF\u25AA]\s*/)
               .map((s) => s.trim())

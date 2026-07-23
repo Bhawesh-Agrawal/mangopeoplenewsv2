@@ -98,8 +98,16 @@ export default function ShortStoryList({ refreshTrigger }: ShortStoryListProps) 
     try {
       const res = await retryShortStory(story.id)
       if (res.success) {
-        showNotice("success", "Retrying extraction...")
+        if (res.data.failure_reason === "target_rate_limited") {
+          showNotice("error", "This website is still rate-limiting. Please wait a few minutes before trying again.")
+        } else if (res.data.extraction_status === "pending") {
+          showNotice("success", "Retrying extraction...")
+        } else {
+          showNotice("success", "Retrying extraction...")
+        }
         fetchStories(activeTab, page)
+      } else {
+        showNotice("error", res.message ?? "Failed to retry extraction")
       }
     } catch {
       showNotice("error", "Failed to retry extraction")

@@ -22,3 +22,11 @@ export function markStoryAsViewed(id: string): void {
     // localStorage unavailable — silently ignore
   }
 }
+
+export function clearViewedStories(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // localStorage unavailable — silently ignore
+  }
+}

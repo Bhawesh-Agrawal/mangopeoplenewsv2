@@ -2,11 +2,11 @@
 
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, CheckCircle, AlertTriangle } from "lucide-react"
+import { ArrowLeft, CheckCircle, AlertTriangle, ChevronDown } from "lucide-react"
 import ShortStoryCardMobile from "./ShortStoryCardMobile"
 import ShortStoryCardDesktop from "./ShortStoryCardDesktop"
 import { getPublicShortStories, type PublicShortStory } from "@/lib/api/shortStoriesPublic"
-import { getViewedStoryIds, markStoryAsViewed } from "@/lib/viewedStories"
+import { getViewedStoryIds, markStoryAsViewed, clearViewedStories } from "@/lib/viewedStories"
 
 interface ShortStoriesFeedProps {
   initialStories: PublicShortStory[]
@@ -15,12 +15,22 @@ interface ShortStoriesFeedProps {
 }
 
 const PREFETCH_TRIGGER = 8
+const BATCH_SIZE = 10
+
+function sortStoriesByViewed(stories: PublicShortStory[], viewedIds: string[]): PublicShortStory[] {
+  const viewedSet = new Set(viewedIds)
+  return [...stories.filter(s => !viewedSet.has(s.id)), ...stories.filter(s => viewedSet.has(s.id))]
+}
 
 export default function ShortStoriesFeed({ initialStories, initialHasMore, initialError }: ShortStoriesFeedProps) {
   const router = useRouter()
 
   const viewedIdsRef = useRef<string[]>([])
-  const [stories, setStories] = useState<PublicShortStory[]>(initialStories)
+  const [stories, setStories] = useState<PublicShortStory[]>(() => {
+    const viewed = getViewedStoryIds()
+    viewedIdsRef.current = viewed
+    return sortStoriesByViewed(initialStories, viewed)
+  })
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(initialHasMore)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -30,20 +40,19 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
   const sentinelRef = useRef<HTMLDivElement>(null)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const [activeIndex, setActiveIndex] = useState(0)
+  const hasCycledRef = useRef(false)
+  const touchStartRef = useRef<number | null>(null)
 
   useEffect(() => {
-    const viewed = getViewedStoryIds()
-    viewedIdsRef.current = viewed
-    if (viewed.length > 0) {
-      setStories(initialStories.filter((s) => !viewed.includes(s.id)))
-    }
     console.log("[ShortStoriesFeed] Mounted:", {
-      storiesCount: initialStories.length,
-      filteredCount: viewed.length > 0 ? initialStories.filter((s) => !viewed.includes(s.id)).length : initialStories.length,
+      storiesCount: stories.length,
       initialHasMore,
       initialError,
     })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const allStoriesViewed = stories.length > 0 && stories.every(s => viewedIdsRef.current.includes(s.id))
+  const isDone = !hasMore && allStoriesViewed && stories.length > 0
 
   // ── Mark story as viewed when scrolled to ────────────────
   const markCurrentAsViewed = useCallback((index: number) => {
@@ -60,35 +69,36 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
     setError(null)
     setLoadingMore(true)
     try {
-      const res = await getPublicShortStories(1, 10)
+      const res = await getPublicShortStories(1, BATCH_SIZE)
       if (res.success) {
-        const unviewed = res.data.filter((s) => !viewedIdsRef.current.includes(s.id))
-        setStories(unviewed)
+        setStories(sortStoriesByViewed(res.data, viewedIdsRef.current))
         setPage(1)
         setHasMore(res.pagination.hasNextPage)
-        console.log("[ShortStoriesFeed] Retry success:", unviewed.length, "unviewed stories")
       } else {
         setError("Failed to load stories")
       }
     } catch (e) {
-      console.error("[ShortStoriesFeed] Retry failed:", e)
       setError(e instanceof Error ? e.message : "Failed to load stories")
     } finally {
       setLoadingMore(false)
     }
   }, [])
 
-  // ── Fetch next page with exclude ─────────────────────────
+  // ── Fetch next page (no exclude — fetch all stories) ────
   const loadMore = useCallback(async () => {
     if (isFetching.current || !hasMore) return
     isFetching.current = true
     setLoadingMore(true)
     try {
       const nextPage = page + 1
-      const exclude = viewedIdsRef.current.length > 0 ? viewedIdsRef.current : undefined
-      const res = await getPublicShortStories(nextPage, 10, { exclude })
+      const res = await getPublicShortStories(nextPage, BATCH_SIZE)
       if (res.success && res.data.length > 0) {
-        setStories((prev) => [...prev, ...res.data])
+        setStories(prev => {
+          const existingIds = new Set(prev.map(s => s.id))
+          const newStories = res.data.filter(s => !existingIds.has(s.id))
+          if (newStories.length === 0) return prev
+          return [...prev, ...newStories]
+        })
         setPage(nextPage)
         setHasMore(res.pagination.hasNextPage)
       } else {
@@ -102,6 +112,50 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
     }
   }, [page, hasMore])
 
+  // ── Cycle: restart from the beginning ────────────────────
+  const handleCycle = useCallback(async () => {
+    clearViewedStories()
+    viewedIdsRef.current = []
+    setLoadingMore(true)
+    try {
+      const res = await getPublicShortStories(1, BATCH_SIZE)
+      if (res.success) {
+        setStories(res.data)
+        setPage(1)
+        setHasMore(res.pagination.hasNextPage)
+      } else {
+        setError("Failed to load stories")
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to load stories")
+    } finally {
+      setLoadingMore(false)
+    }
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" })
+    }
+  }, [])
+
+  // ── Desktop: auto-cycle when user scrolls past done section ──
+  useEffect(() => {
+    if (!isDone) {
+      hasCycledRef.current = false
+      return
+    }
+    const onScroll = () => {
+      const scrollBottom = window.innerHeight + window.scrollY
+      const docHeight = document.documentElement.scrollHeight
+      if (scrollBottom >= docHeight - 150 && !hasCycledRef.current) {
+        hasCycledRef.current = true
+        handleCycle()
+      }
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [isDone, handleCycle])
+
   // ── Mobile: track active card via scroll ────────────────
   useEffect(() => {
     const container = scrollContainerRef.current
@@ -113,20 +167,23 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
       const newIndex = Math.round(scrollTop / windowHeight)
       if (newIndex !== activeIndex) {
         setActiveIndex(newIndex)
-        markCurrentAsViewed(newIndex)
+        if (newIndex < stories.length) {
+          markCurrentAsViewed(newIndex)
+        }
       }
     }
 
     container.addEventListener("scroll", handleScroll, { passive: true })
     return () => container.removeEventListener("scroll", handleScroll)
-  }, [activeIndex, markCurrentAsViewed])
+  }, [activeIndex, markCurrentAsViewed, stories.length])
 
   // ── Mobile: pre-fetch when reaching trigger index ───────
   useEffect(() => {
+    if (activeIndex >= stories.length) return
     if (activeIndex >= PREFETCH_TRIGGER - 1 && hasMore && !isFetching.current) {
       loadMore()
     }
-  }, [activeIndex, hasMore, loadMore])
+  }, [activeIndex, stories.length, hasMore, loadMore])
 
   // ── Desktop: IntersectionObserver on sentinel ───────────
   useEffect(() => {
@@ -144,7 +201,6 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
     return () => observer.disconnect()
   }, [hasMore, loadingMore, loadMore])
 
-  const allCaughtUp = !hasMore && stories.length > 0
   const isEmpty = stories.length === 0 && !loadingMore
 
   return (
@@ -207,11 +263,19 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
           <ShortStoryCardMobile key={story.id} story={story} />
         ))}
 
-        {/* All caught up card */}
-        {allCaughtUp && (
+        {/* Done card — all stories have been viewed */}
+        {!error && !isEmpty && isDone && (
           <div
             className="w-full relative flex flex-col items-center justify-center snap-start"
             style={{ height: "100dvh", background: "var(--bg-surface)" }}
+            onTouchStart={(e) => { touchStartRef.current = e.touches[0].clientY }}
+            onTouchEnd={(e) => {
+              const deltaY = (touchStartRef.current ?? 0) - e.changedTouches[0].clientY
+              if (deltaY > 50 && !hasCycledRef.current) {
+                hasCycledRef.current = true
+                handleCycle()
+              }
+            }}
           >
             <button
               onClick={() => router.back()}
@@ -227,11 +291,14 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
             </button>
             <CheckCircle size={48} style={{ color: "var(--positive)" }} />
             <p className="text-lg font-semibold mt-4" style={{ color: "var(--text-primary)" }}>
-              You&apos;re all caught up
+              You&apos;ve seen all stories
             </p>
-            <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>
-              No more stories to read
+            <p className="text-sm mt-2 text-center" style={{ color: "var(--text-faint)" }}>
+              Scroll to see more stories
             </p>
+            <div className="mt-3 animate-bounce">
+              <ChevronDown size={24} style={{ color: "var(--text-faint)" }} />
+            </div>
           </div>
         )}
 
@@ -310,16 +377,19 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
           </div>
         )}
 
-        {/* All caught up */}
-        {allCaughtUp && (
+        {/* Done — all stories have been viewed */}
+        {isDone && !error && (
           <div className="flex flex-col items-center py-12">
             <CheckCircle size={36} style={{ color: "var(--positive)" }} />
             <p className="text-base font-semibold mt-3" style={{ color: "var(--text-primary)" }}>
-              You&apos;re all caught up
+              You&apos;ve seen all stories
             </p>
-            <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>
-              No more stories to read
+            <p className="text-sm mt-2 text-center" style={{ color: "var(--text-faint)" }}>
+              Scroll to see more stories
             </p>
+            <div className="mt-3 animate-bounce">
+              <ChevronDown size={20} style={{ color: "var(--text-faint)" }} />
+            </div>
           </div>
         )}
       </div>

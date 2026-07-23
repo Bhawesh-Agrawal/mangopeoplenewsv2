@@ -20,8 +20,8 @@ export default function ShortStoriesPreview() {
         if (cancelled) return
         if (res.success && res.data) {
           const viewed = getViewedStoryIds()
-          const filtered = res.data.filter((s) => !viewed.includes(s.id))
-          setStories(filtered)
+          const unseen = res.data.filter((s) => !viewed.includes(s.id))
+          setStories(unseen.length > 0 ? unseen : res.data)
         } else {
           setError("Failed to load")
         }
@@ -62,14 +62,22 @@ export default function ShortStoriesPreview() {
             className="snap-start shrink-0 w-44 rounded-2xl overflow-hidden group transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
             style={{ background: "var(--bg-surface)", border: "1px solid var(--border-muted)" }}
           >
-            <div className="h-28 overflow-hidden" style={{ background: "var(--bg-subtle)" }}>
+            <div className="relative h-40 overflow-hidden" style={{ background: "var(--bg-subtle)" }}>
               {story.hero_image_url ? (
-                <img
-                  src={cloudinaryUrl(story.hero_image_url, 200, 112)}
-                  alt=""
-                  className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
-                  loading="lazy"
-                />
+                <div className="absolute inset-0">
+                  {/* Blurred background */}
+                  <div
+                    className="absolute inset-0 bg-cover bg-center blur-lg scale-110"
+                    style={{ backgroundImage: `url(${cloudinaryUrl(story.hero_image_url, 200, 112)})` }}
+                  />
+                  {/* Sharp foreground */}
+                  <img
+                    src={cloudinaryUrl(story.hero_image_url, 200, 112)}
+                    alt=""
+                    className="w-full h-full object-cover relative z-10 transition-transform duration-300 group-hover:scale-105"
+                    loading="lazy"
+                  />
+                </div>
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
                   <Film size={28} style={{ color: "var(--text-faint)" }} />

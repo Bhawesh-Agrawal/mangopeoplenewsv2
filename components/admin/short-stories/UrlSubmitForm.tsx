@@ -36,6 +36,13 @@ export default function UrlSubmitForm({ onSubmitted }: UrlSubmitFormProps) {
       if (res.success) {
         setUrl("")
         onSubmitted(res.data)
+        if (res.data.extraction_status === "failed") {
+          if (res.data.failure_reason === "target_rate_limited") {
+            setError("This website is temporarily blocking requests. Please try again later.")
+          } else {
+            setError(`Extraction failed: ${res.data.failure_reason ?? "unknown error"}`)
+          }
+        }
       } else {
         setError(res.message ?? "Submission failed.")
       }

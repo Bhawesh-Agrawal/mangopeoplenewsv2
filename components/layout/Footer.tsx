@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { useCategories } from "@/lib/categories/CategoriesProvider"
 
 const LINKS: Record<string, { label: string; href: string; external?: boolean }[]> = {
@@ -90,12 +89,11 @@ export default function Footer() {
         <div className="page-container">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             <div className="col-span-2 md:col-span-1 space-y-3">
-              <Link href="/" className="flex items-center gap-1.5">
-                <Image src="/logo.png" alt="Mango People News" width={40} height={40}
-                  className="h-9 w-auto" />
-                <span className="text-base font-bold tracking-tight leading-none font-[family-name:var(--font-plus-jakarta)]" style={{ color: "var(--text-primary)" }}>
-                  Mango People News
-                </span>
+              <Link href="/" className="flex items-center">
+                <img src="/logov2_light.svg" alt="Mango People News"
+                  className="block dark:hidden h-11 w-auto max-w-[180px] object-contain" />
+                <img src="/logov2_dark.svg" alt="Mango People News"
+                  className="hidden dark:block h-11 w-auto max-w-[180px] object-contain" />
               </Link>
               <p className="text-xs leading-relaxed max-w-xs" style={{ color: "var(--text-secondary)" }}>
                 Trusted business and financial news for India's 1.4 billion people. Clear, fast, unbiased.

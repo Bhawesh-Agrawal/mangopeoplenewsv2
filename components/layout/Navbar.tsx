@@ -188,7 +188,6 @@ export default function Navbar() {
     setExpanded(null)
   }, [pathname])
 
-  // Escape closes the full-screen mobile menu and returns focus to the trigger
   useEffect(() => {
     if (!menuOpen) return
     const handleKey = (e: KeyboardEvent) => {
@@ -238,31 +237,86 @@ export default function Navbar() {
         className={`sticky top-0 z-50 transition-shadow duration-300 ${scrolled ? "shadow-md" : ""} ${isStoriesPage ? "md:block hidden" : ""}`}
         style={{ background: "var(--bg-surface)", borderBottom: "1px solid var(--border)" }}
       >
-        <div className="page-container">
-          <div className="flex items-center justify-between h-[56px] md:h-[64px]">
-            <Link href="/" className="flex items-center gap-1.5 shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2" aria-label="Mango People News, go to homepage">
-              <Image src="/logo.png" alt="Mango People News" width={36} height={36}
-                className="h-8 w-auto md:h-10 transition-transform duration-200 motion-reduce:transition-none hover:scale-105" priority />
-              <span className="text-sm md:text-lg font-bold tracking-tight leading-none font-[family-name:var(--font-plus-jakarta)]" style={{ color: "var(--text-primary)" }}>
-                Mango People News
-              </span>
-            </Link>
+        {/* Logo Section */}
+        <div className="py-1.5 md:py-2" style={{ borderBottom: "1px solid var(--border)" }}>
+          <div className="page-container">
+            {/* Mobile: Centered logo */}
+            <div className="flex md:hidden justify-center h-[44px]">
+              <Link href="/" className="flex items-center justify-center shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2" aria-label="Mango People News, go to homepage">
+                <img
+                  src="/logov2_light.svg"
+                  alt="Mango People News"
+                  className="block dark:hidden h-[48px] w-auto object-contain transition-transform duration-200 motion-reduce:transition-none hover:scale-105"
+                />
+                <img
+                  src="/logov2_dark.svg"
+                  alt="Mango People News"
+                  className="hidden dark:block h-[48px] w-auto object-contain transition-transform duration-200 motion-reduce:transition-none hover:scale-105"
+                />
+              </Link>
+            </div>
+            {/* Desktop: Centered logo */}
+            <div className="hidden md:flex justify-center">
+              <Link href="/" className="flex items-center justify-center shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2" aria-label="Mango People News, go to homepage">
+                <img
+                  src="/logov2_light.svg"
+                  alt="Mango People News"
+                  className="block dark:hidden h-[67px] w-auto object-contain transition-transform duration-200 motion-reduce:transition-none hover:scale-105"
+                />
+                <img
+                  src="/logov2_dark.svg"
+                  alt="Mango People News"
+                  className="hidden dark:block h-[67px] w-auto object-contain transition-transform duration-200 motion-reduce:transition-none hover:scale-105"
+                />
+              </Link>
+            </div>
+          </div>
+        </div>
 
-            <div className="hidden md:flex items-center gap-2">
+        {/* Navbar */}
+        <div className="page-container">
+          {/* Desktop Nav */}
+          <nav className="hidden md:flex items-center justify-between h-[48px] gap-4 overflow-x-auto scrollbar-none" aria-label="Primary">
+            <div className="flex items-center gap-1 overflow-x-auto scrollbar-none">
+              <Link href="/" aria-current={isActive("/") ? "page" : undefined}
+                className="shrink-0 px-3 py-2 text-[13px] font-medium tracking-wide transition-colors duration-150 hover:text-(--accent) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-1 rounded-sm"
+                style={{
+                  color: isActive("/") ? "var(--accent)" : "var(--text-secondary)",
+                  borderBottom: isActive("/") ? "2px solid var(--accent)" : "2px solid transparent",
+                }}>
+                Home
+              </Link>
+              {catArray.map(cat => (
+                <Link key={cat.id} href={`/category/${cat.slug}`} aria-current={isActive(`/category/${cat.slug}`) ? "page" : undefined}
+                  className="shrink-0 px-3 py-2 text-[13px] font-medium tracking-wide transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 rounded-sm"
+                  style={{
+                    color: isActive(`/category/${cat.slug}`) ? cat.color : "var(--text-secondary)",
+                    borderBottom: isActive(`/category/${cat.slug}`) ? `2px solid ${cat.color}` : "2px solid transparent",
+                  }}>
+                  {cat.name}
+                </Link>
+              ))}
+              <Link href="/articles"
+                className="shrink-0 px-3 py-2 text-[11px] font-bold tracking-wide uppercase hover:opacity-75 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-1 rounded-sm"
+                style={{ color: "var(--accent)" }}>
+                All News →
+              </Link>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
               <button onClick={() => setSearchOpen(true)}
-                className="w-9 h-9 flex items-center justify-center rounded-lg transition-colors duration-150 hover:text-(--accent) hover:border-(--accent) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
+                className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-150 hover:text-(--accent) hover:border-(--accent) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
                 style={{ background: "var(--bg-subtle)", border: "1px solid var(--border)", color: "var(--text-muted)" }}
                 aria-label="Search">
                 <Search size={15} />
               </button>
               <Link href="/stories"
-                className="w-9 h-9 flex items-center justify-center rounded-lg transition-colors duration-150 hover:text-(--accent) hover:border-(--accent) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
+                className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-150 hover:text-(--accent) hover:border-(--accent) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
                 style={{ background: "var(--bg-subtle)", border: "1px solid var(--border)", color: "var(--text-muted)" }}
                 aria-label="Shorts">
                 <Film size={15} />
               </Link>
               <button onClick={toggleTheme} suppressHydrationWarning
-                className="w-9 h-9 rounded-lg flex items-center justify-center transition-colors duration-150 hover:border-(--accent) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
+                className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors duration-150 hover:border-(--accent) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
                 style={{ background: "var(--bg-subtle)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}
                 aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}>
                 {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
@@ -271,83 +325,61 @@ export default function Navbar() {
                 <DesktopUserMenu user={user} />
               ) : (
                 <>
-                  <Link href="/newsletter" className="btn-accent text-sm h-9 px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2">Subscribe</Link>
-                  <Link href="/login" className="btn-ghost text-sm h-9 px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2">Login</Link>
+                  <Link href="/newsletter" className="btn-accent text-sm h-8 px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2">Subscribe</Link>
+                  <Link href="/login" className="btn-ghost text-sm h-8 px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2">Login</Link>
                 </>
               )}
             </div>
-
-            <div className="flex md:hidden items-center gap-1.5">
-              <button onClick={toggleTheme} suppressHydrationWarning
-                className="w-9 h-9 flex items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
-                style={{ background: "var(--bg-subtle)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}
-                aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}>
-                {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-              </button>
-              <button ref={menuButtonRef} onClick={() => setMenuOpen(v => !v)}
-                aria-expanded={menuOpen}
-                aria-controls="mobile-menu-panel"
-                className="w-9 h-9 flex items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
-                style={{
-                  background: menuOpen ? "var(--accent)" : "var(--bg-subtle)",
-                  border: "1px solid var(--border)",
-                  color: menuOpen ? "#fff" : "var(--text-secondary)",
-                }}
-                aria-label={menuOpen ? "Close menu" : "Open menu"}>
-                {menuOpen ? <X size={18} /> : <Menu size={18} />}
-              </button>
-            </div>
-          </div>
-
-          <nav className="hidden md:flex items-center gap-4 overflow-x-auto scrollbar-none" style={{ borderTop: "1px solid var(--border)" }} aria-label="Primary">
-            <Link href="/" aria-current={isActive("/") ? "page" : undefined}
-              className="shrink-0 px-4 py-3 text-[13px] font-medium tracking-wide transition-colors duration-150 hover:text-(--accent) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-1 rounded-sm"
-              style={{
-                color: isActive("/") ? "var(--accent)" : "var(--text-secondary)",
-                borderBottom: isActive("/") ? "2px solid var(--accent)" : "2px solid transparent",
-              }}>
-              Home
-            </Link>
-            {catArray.map(cat => (
-              <Link key={cat.id} href={`/category/${cat.slug}`} aria-current={isActive(`/category/${cat.slug}`) ? "page" : undefined}
-                className="shrink-0 px-1 py-1 text-[13px] font-medium tracking-wide transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 rounded-sm"
-                style={{
-                  color: isActive(`/category/${cat.slug}`) ? cat.color : "var(--text-secondary)",
-                  borderBottom: isActive(`/category/${cat.slug}`) ? `2px solid ${cat.color}` : "2px solid transparent",
-                }}>
-                {cat.name}
-              </Link>
-            ))}
-            <Link href="/articles"
-              className="ml-auto shrink-0 px-4 py-3 text-[11px] font-bold tracking-wide uppercase hover:opacity-75 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-1 rounded-sm"
-              style={{ color: "var(--accent)" }}>
-              All News →
-            </Link>
           </nav>
         </div>
 
-        <div className="md:hidden overflow-x-auto scrollbar-none" style={{ borderTop: "1px solid var(--border)" }}>
-          <div className="flex items-center px-4 gap-3 scrollbar-none">
-            <Link href="/" aria-current={isActive("/") ? "page" : undefined}
-              className="shrink-0 px-3 py-2.5 text-[12px] font-medium tracking-wide transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) rounded-sm"
-              style={{
-                color: isActive("/") ? "var(--accent)" : "var(--text-secondary)",
-                borderBottom: isActive("/") ? "2px solid var(--accent)" : "2px solid transparent",
-              }}>
-              Home
-            </Link>
-            {catArray.map(cat => (
-              <Link key={cat.id} href={`/category/${cat.slug}`} aria-current={isActive(`/category/${cat.slug}`) ? "page" : undefined}
-                className="shrink-0 px-3 py-2.5 text-[12px] font-medium tracking-wide transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 rounded-sm"
+        {/* Mobile Category Tabs + Actions */}
+        <div className="md:hidden flex items-center" style={{ borderTop: "1px solid var(--border)" }}>
+          <div className="flex-1 overflow-x-auto scrollbar-none">
+            <div className="flex items-center px-4 pr-6 gap-3 scrollbar-none">
+              <Link href="/" aria-current={isActive("/") ? "page" : undefined}
+                className="shrink-0 px-3 py-2.5 text-[12px] font-medium tracking-wide transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) rounded-sm"
                 style={{
-                  color: isActive(`/category/${cat.slug}`) ? cat.color : "var(--text-secondary)",
-                  borderBottom: isActive(`/category/${cat.slug}`) ? `2px solid ${cat.color}` : "2px solid transparent",
+                  color: isActive("/") ? "var(--accent)" : "var(--text-secondary)",
+                  borderBottom: isActive("/") ? "2px solid var(--accent)" : "2px solid transparent",
                 }}>
-                {cat.name}
+                Home
               </Link>
-            ))}
+              {catArray.map(cat => (
+                <Link key={cat.id} href={`/category/${cat.slug}`} aria-current={isActive(`/category/${cat.slug}`) ? "page" : undefined}
+                  className="shrink-0 px-3 py-2.5 text-[12px] font-medium tracking-wide transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 rounded-sm"
+                  style={{
+                    color: isActive(`/category/${cat.slug}`) ? cat.color : "var(--text-secondary)",
+                    borderBottom: isActive(`/category/${cat.slug}`) ? `2px solid ${cat.color}` : "2px solid transparent",
+                  }}>
+                  {cat.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div className="w-px shrink-0 h-5" style={{ background: "var(--border)" }} />
+          <div className="flex items-center gap-1.5 shrink-0 pl-2.5 pr-3">
+            <button onClick={toggleTheme} suppressHydrationWarning
+              className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
+              style={{ background: "var(--bg-subtle)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}
+              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}>
+              {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+            </button>
+            <button ref={menuButtonRef} onClick={() => setMenuOpen(v => !v)}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu-panel"
+              className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
+              style={{
+                background: menuOpen ? "var(--accent)" : "var(--bg-subtle)",
+                border: "1px solid var(--border)",
+                color: menuOpen ? "#fff" : "var(--text-secondary)",
+              }}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}>
+              {menuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
           </div>
         </div>
+
       </header>
 
       {menuOpen && (
@@ -555,7 +587,7 @@ export default function Navbar() {
           const active = to === "/" ? pathname === "/" : pathname.startsWith(to)
           return (
             <Link key={to} href={to} aria-current={active ? "page" : undefined}
-              className="flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl transition-colors duration-150 gap-px min-w-13 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
+              className="flex flex-col items-center justify-center flex-1 mx-1 py-1 px-1 rounded-xl transition-colors duration-150 gap-px min-w-13 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
               style={{ background: active ? "var(--accent-light)" : "transparent", color: active ? "var(--accent)" : "var(--text-muted)" }}
               aria-label={label}>
               <Icon size={18} strokeWidth={active ? 2.5 : 1.8} aria-hidden="true" />

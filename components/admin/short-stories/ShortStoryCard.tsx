@@ -9,6 +9,24 @@ import {
 import { cloudinaryUrl, timeAgo } from "@/lib/utils"
 import type { ShortStory } from "@/types/shortStory"
 
+interface FailureInfo {
+  label: string
+  detail: string
+}
+
+function getFailureMessage(failureReason: string | null): FailureInfo {
+  if (failureReason === "target_rate_limited") {
+    return {
+      label: "Rate Limited",
+      detail: "This website is temporarily blocking requests. Please try again later.",
+    }
+  }
+  return {
+    label: "Failed",
+    detail: failureReason ?? "unknown",
+  }
+}
+
 interface ShortStoryCardProps {
   story: ShortStory
   mode: "preview" | "pending" | "published"
@@ -70,14 +88,27 @@ export default function ShortStoryCard({
 
         {/* Extraction status badge */}
         {(isFailed || isPartial) && (
-          <div
-            className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-semibold"
-            style={{
-              background: isFailed ? "rgba(185,28,28,0.9)" : "rgba(200,130,10,0.9)",
-              color: "#fff",
-            }}
-          >
-            {isFailed ? `Failed: ${story.failure_reason ?? "unknown"}` : "Partial"}
+          <div className="absolute top-2 left-2 flex flex-col items-start gap-1">
+            <div
+              className="px-2 py-0.5 rounded-full text-[10px] font-semibold"
+              style={{
+                background: isFailed ? "rgba(185,28,28,0.9)" : "rgba(200,130,10,0.9)",
+                color: "#fff",
+              }}
+            >
+              {isFailed ? getFailureMessage(story.failure_reason).label : "Partial"}
+            </div>
+            {isFailed && story.failure_reason && (
+              <div
+                className="px-2 py-1 rounded-lg text-[9px] leading-tight max-w-[200px]"
+                style={{
+                  background: "rgba(0,0,0,0.85)",
+                  color: "rgba(255,255,255,0.9)",
+                }}
+              >
+                {getFailureMessage(story.failure_reason).detail}
+              </div>
+            )}
           </div>
         )}
 
