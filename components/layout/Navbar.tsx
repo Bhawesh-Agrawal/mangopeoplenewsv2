@@ -149,7 +149,6 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
-  const [navVisible, setNavVisible] = useState(true)
   const [loggingOutMobile, setLoggingOutMobile] = useState(false)
   const lastScrollY = useRef(0)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
@@ -166,7 +165,6 @@ export default function Navbar() {
       requestAnimationFrame(() => {
         const cur = window.scrollY
         setScrolled(cur > 10)
-        setNavVisible(cur <= lastScrollY.current || cur <= 60)
         lastScrollY.current = cur
         ticking = false
       })
@@ -562,7 +560,7 @@ export default function Navbar() {
       )}
 
       <nav
-        className={`md:hidden fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around rounded-none px-2 pb-[max(6px,env(safe-area-inset-bottom))] pt-1 overflow-hidden transition-all duration-300 motion-reduce:transition-none ${menuOpen ? "opacity-0 pointer-events-none translate-y-full" : "opacity-100 pointer-events-auto translate-y-0"}`}
+        className={`md:hidden fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around rounded-none px-2 pb-[max(6px,env(safe-area-inset-bottom))] pt-1 transition-all duration-300 motion-reduce:transition-none ${menuOpen ? "opacity-0 pointer-events-none translate-y-full" : "opacity-100 pointer-events-auto translate-y-0"}`}
         style={{
           background: theme === "dark" ? "rgba(22,27,34,0.96)" : "rgba(255,255,255,0.96)",
           backdropFilter: "blur(8px)",
