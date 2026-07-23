@@ -208,7 +208,7 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
       {/* ── Mobile: snap-scroll feed ──────────────────────── */}
       <div
         ref={scrollContainerRef}
-        className="md:hidden w-full overflow-y-auto snap-y snap-mandatory"
+        className="md:hidden w-full overflow-y-auto snap-y snap-mandatory overscroll-contain"
         style={{ height: "100dvh" }}
       >
         {/* Error or empty state — full-screen card */}
