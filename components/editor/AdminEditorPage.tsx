@@ -416,6 +416,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
   const [deleteError, setDeleteError] = useState("")
   const [dragOver,    setDragOver]    = useState(false)
   const [editorDragOver, setEditorDragOver] = useState(false)
+  const [validationErrors, setValidationErrors] = useState<string[]>([])
 
   const coverInputRef = useRef<HTMLInputElement>(null)
   const articleId     = useRef<string | null>(activeId ?? null)
@@ -427,6 +428,10 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
 
   useEffect(() => { formRef.current  = form  }, [form])
   useEffect(() => { dirtyRef.current = dirty }, [dirty])
+
+  useEffect(() => {
+    if (validationErrors.length > 0) setValidationErrors([])
+  }, [form])
 
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
@@ -604,6 +609,18 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
     }
   }
 
+  const validateForPublish = useCallback((): string[] => {
+    const errors: string[] = []
+    if (!form.title.trim())        errors.push("Title is required.")
+    if (form.title.length > 200)   errors.push("Title must be under 200 characters.")
+    if (!form.slug.trim())         errors.push("URL slug is required.")
+    if (!form.category_id)         errors.push("Category must be selected.")
+    if (!form.cover_image)         errors.push("Cover image must be uploaded.")
+    if (!editor || editor.getText().trim().length === 0)
+                                    errors.push("Article body content is required.")
+    return errors
+  }, [form, editor])
+
   const doSave = useCallback(async (statusOverride?: "draft" | "published" | "archived") => {
     if (saveInFlight.current) return
     saveInFlight.current = true
@@ -685,7 +702,15 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
   }
 
   const confirmPublish = async () => {
+    if (publishIntent !== "archive") {
+      const errors = validateForPublish()
+      if (errors.length > 0) {
+        setValidationErrors(errors)
+        return
+      }
+    }
     setShowPublishModal(false)
+    setValidationErrors([])
     if (publishIntent === "archive") {
       await doSave("archived")
       setArchiveSuccess(true)
@@ -1435,7 +1460,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
           style={{ background: "rgba(0,0,0,0.6)", backdropFilter: "blur(6px)" }}
-          onClick={() => setShowPublishModal(false)}
+          onClick={() => { setShowPublishModal(false); setValidationErrors([]) }}
         >
           <div
             ref={publishModalRef}
@@ -1512,6 +1537,18 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
             </div>
 
             <div className="px-6 py-5">
+              {validationErrors.length > 0 && (
+                <div
+                  role="alert"
+                  className="mb-4 p-3 rounded-xl text-xs leading-relaxed"
+                  style={{ background: "rgba(185,28,28,0.07)", border: "1px solid rgba(185,28,28,0.12)", color: "var(--breaking)" }}
+                >
+                  <p className="font-bold mb-1.5">Please fix the following:</p>
+                  <ul className="list-disc pl-4 space-y-1">
+                    {validationErrors.map((err, i) => <li key={i}>{err}</li>)}
+                  </ul>
+                </div>
+              )}
               <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--text-muted)" }}>
                 Before you {publishIntent === "submit" ? "submit" : publishIntent === "update" ? "update" : publishIntent === "archive" ? "archive" : "publish"}, confirm:
               </p>
@@ -1555,7 +1592,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
 
             <div className="px-6 pb-6 flex gap-3">
               <button
-                onClick={() => setShowPublishModal(false)}
+                onClick={() => { setShowPublishModal(false); setValidationErrors([]) }}
                 className="flex-1 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-[var(--bg-subtle)]"
                 style={{ border: "1px solid var(--border)", color: "var(--text-secondary)" }}
               >
