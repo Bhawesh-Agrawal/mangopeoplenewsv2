@@ -4,7 +4,7 @@ import { useState, useMemo, useCallback } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Clock, ArrowRight, SlidersHorizontal } from "lucide-react"
-import { cloudinaryCropUrl, timeAgo, formatCount } from "@/lib/utils"
+import { cloudinaryCropUrl, timeAgo } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 import type { Article } from "@/lib/types"
@@ -179,7 +179,7 @@ export default function UserClient({ profile, articles: initialArticles, paginat
   const [pagination, setPagination] = useState<Pagination>(initialPagination)
   const [loadingMore, setLoadingMore] = useState(false)
   const [activeCategory, setActiveCategory] = useState("")
-  const [sortBy, setSortBy] = useState<"newest" | "views" | "oldest">("newest")
+  const [sortBy, setSortBy] = useState<"newest" | "oldest">("newest")
 
   // Unique categories from all loaded articles
   const categories = useMemo(() => {
@@ -197,18 +197,13 @@ export default function UserClient({ profile, articles: initialArticles, paginat
     if (activeCategory) {
       list = list.filter(a => a.category_slug === activeCategory)
     }
-    if (sortBy === "views") {
-      list.sort((a, b) => b.view_count - a.view_count)
-    } else if (sortBy === "oldest") {
+    if (sortBy === "oldest") {
       list.sort((a, b) => new Date(a.published_at).getTime() - new Date(b.published_at).getTime())
     } else {
       list.sort((a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime())
     }
     return list
   }, [articles, activeCategory, sortBy])
-
-  // Stats
-  const totalViews = useMemo(() => articles.reduce((sum, a) => sum + Number(a.view_count || 0), 0), [articles])
 
   // Load more
   const loadMore = useCallback(async () => {
@@ -280,12 +275,6 @@ export default function UserClient({ profile, articles: initialArticles, paginat
                   <span className="font-semibold" style={{ color: "var(--text-primary)" }}>{pagination.total}</span>
                   article{pagination.total !== 1 ? "s" : ""}
                 </span>
-                {totalViews > 0 && (
-                  <span className="flex items-center gap-1.5">
-                    <span className="font-semibold" style={{ color: "var(--text-primary)" }}>{formatCount(totalViews)}</span>
-                    views
-                  </span>
-                )}
                 <span>Joined {joinedDate}</span>
               </div>
 
@@ -368,7 +357,6 @@ export default function UserClient({ profile, articles: initialArticles, paginat
                   className="text-xs font-medium px-3 py-1.5 rounded-lg outline-none cursor-pointer"
                   style={{ background: "var(--bg-surface)", color: "var(--text-secondary)", border: "1px solid var(--border)" }}>
                   <option value="newest">Newest first</option>
-                  <option value="views">Most viewed</option>
                   <option value="oldest">Oldest first</option>
                 </select>
               </div>
