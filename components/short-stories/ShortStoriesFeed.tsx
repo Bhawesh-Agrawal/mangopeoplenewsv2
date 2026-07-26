@@ -6,7 +6,9 @@ import { ArrowLeft, CheckCircle, AlertTriangle, ChevronDown } from "lucide-react
 import ShortStoryCardMobile from "./ShortStoryCardMobile"
 import ShortStoryCardDesktop from "./ShortStoryCardDesktop"
 import { getPublicShortStories, type PublicShortStory } from "@/lib/api/shortStoriesPublic"
-import { getViewedStoryIds, markStoryAsViewed, clearViewedStories } from "@/lib/viewedStories"
+import { getViewedStoryIds, markStoryAsViewed } from "@/lib/viewedStories"
+
+type FeedPhase = "fresh" | "older"
 
 interface ShortStoriesFeedProps {
   initialStories: PublicShortStory[]
@@ -26,6 +28,7 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
   const router = useRouter()
 
   const viewedIdsRef = useRef<string[]>([])
+  const freshStoryIdsRef = useRef<Set<string>>(new Set())
   const [stories, setStories] = useState<PublicShortStory[]>(() => {
     const viewed = getViewedStoryIds()
     viewedIdsRef.current = viewed
@@ -35,26 +38,33 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
   const [hasMore, setHasMore] = useState(initialHasMore)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(initialError ?? null)
+  const [phase, setPhase] = useState<FeedPhase>("fresh")
 
   const isFetching = useRef(false)
   const sentinelRef = useRef<HTMLDivElement>(null)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const [activeIndex, setActiveIndex] = useState(0)
-  const hasCycledRef = useRef(false)
+  const activeIndexRef = useRef(0)
   const touchStartRef = useRef<number | null>(null)
 
   useEffect(() => {
-    console.log("[ShortStoriesFeed] Mounted:", {
-      storiesCount: stories.length,
-      initialHasMore,
-      initialError,
-    })
+    initialStories.forEach(s => freshStoryIdsRef.current.add(s.id))
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* Sync --vh CSS var with visualViewport for stable 100dvh on iOS Safari */
+  useEffect(() => {
+    const setVH = () => {
+      const vh = window.visualViewport?.height ?? window.innerHeight
+      document.documentElement.style.setProperty("--vh", `${vh}px`)
+    }
+    setVH()
+    window.visualViewport?.addEventListener("resize", setVH)
+    return () => window.visualViewport?.removeEventListener("resize", setVH)
+  }, [])
 
   const allStoriesViewed = stories.length > 0 && stories.every(s => viewedIdsRef.current.includes(s.id))
   const isDone = !hasMore && allStoriesViewed && stories.length > 0
 
-  // ── Mark story as viewed when scrolled to ────────────────
   const markCurrentAsViewed = useCallback((index: number) => {
     const story = stories[index]
     if (!story) return
@@ -64,12 +74,11 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
     }
   }, [stories])
 
-  // ── Retry: refetch page 1 ──────────────────────────────────
   const retry = useCallback(async () => {
     setError(null)
     setLoadingMore(true)
     try {
-      const res = await getPublicShortStories(1, BATCH_SIZE)
+      const res = await getPublicShortStories(1, BATCH_SIZE, { days: 7 })
       if (res.success) {
         setStories(sortStoriesByViewed(res.data, viewedIdsRef.current))
         setPage(1)
@@ -84,19 +93,28 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
     }
   }, [])
 
-  // ── Fetch next page (no exclude — fetch all stories) ────
   const loadMore = useCallback(async () => {
     if (isFetching.current || !hasMore) return
     isFetching.current = true
     setLoadingMore(true)
     try {
       const nextPage = page + 1
-      const res = await getPublicShortStories(nextPage, BATCH_SIZE)
+      const opts: { days?: number; exclude?: string[] } = {}
+      if (phase === "fresh") {
+        opts.days = 7
+      } else {
+        opts.exclude = Array.from(freshStoryIdsRef.current)
+      }
+
+      const res = await getPublicShortStories(nextPage, BATCH_SIZE, opts)
       if (res.success && res.data.length > 0) {
         setStories(prev => {
           const existingIds = new Set(prev.map(s => s.id))
           const newStories = res.data.filter(s => !existingIds.has(s.id))
           if (newStories.length === 0) return prev
+          if (phase === "fresh") {
+            newStories.forEach(s => freshStoryIdsRef.current.add(s.id))
+          }
           return [...prev, ...newStories]
         })
         setPage(nextPage)
@@ -110,53 +128,19 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
       setLoadingMore(false)
       isFetching.current = false
     }
-  }, [page, hasMore])
+  }, [page, hasMore, phase])
 
-  // ── Cycle: restart from the beginning ────────────────────
-  const handleCycle = useCallback(async () => {
-    clearViewedStories()
-    viewedIdsRef.current = []
-    setLoadingMore(true)
-    try {
-      const res = await getPublicShortStories(1, BATCH_SIZE)
-      if (res.success) {
-        setStories(res.data)
-        setPage(1)
-        setHasMore(res.pagination.hasNextPage)
-      } else {
-        setError("Failed to load stories")
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load stories")
-    } finally {
-      setLoadingMore(false)
-    }
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTop = 0
-    } else {
-      window.scrollTo({ top: 0, behavior: "smooth" })
-    }
+  const transitionToOlder = useCallback(() => {
+    setPhase("older")
+    setPage(0)
+    setHasMore(true)
+    isFetching.current = false
   }, [])
 
-  // ── Desktop: auto-cycle when user scrolls past done section ──
   useEffect(() => {
-    if (!isDone) {
-      hasCycledRef.current = false
-      return
-    }
-    const onScroll = () => {
-      const scrollBottom = window.innerHeight + window.scrollY
-      const docHeight = document.documentElement.scrollHeight
-      if (scrollBottom >= docHeight - 150 && !hasCycledRef.current) {
-        hasCycledRef.current = true
-        handleCycle()
-      }
-    }
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [isDone, handleCycle])
+    activeIndexRef.current = activeIndex
+  }, [activeIndex])
 
-  // ── Mobile: track active card via scroll ────────────────
   useEffect(() => {
     const container = scrollContainerRef.current
     if (!container) return
@@ -165,8 +149,9 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
       const scrollTop = container.scrollTop
       const windowHeight = container.clientHeight
       const newIndex = Math.round(scrollTop / windowHeight)
-      if (newIndex !== activeIndex) {
+      if (newIndex !== activeIndexRef.current) {
         setActiveIndex(newIndex)
+        activeIndexRef.current = newIndex
         if (newIndex < stories.length) {
           markCurrentAsViewed(newIndex)
         }
@@ -175,9 +160,8 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
 
     container.addEventListener("scroll", handleScroll, { passive: true })
     return () => container.removeEventListener("scroll", handleScroll)
-  }, [activeIndex, markCurrentAsViewed, stories.length])
+  }, [markCurrentAsViewed, stories.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── Mobile: pre-fetch when reaching trigger index ───────
   useEffect(() => {
     if (activeIndex >= stories.length) return
     if (activeIndex >= PREFETCH_TRIGGER - 1 && hasMore && !isFetching.current) {
@@ -185,7 +169,6 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
     }
   }, [activeIndex, stories.length, hasMore, loadMore])
 
-  // ── Desktop: IntersectionObserver on sentinel ───────────
   useEffect(() => {
     const el = sentinelRef.current
     if (!el) return
@@ -209,13 +192,13 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
       <div
         ref={scrollContainerRef}
         className="md:hidden w-full overflow-y-auto snap-y snap-mandatory overscroll-contain"
-        style={{ height: "100dvh" }}
+        style={{ height: "var(--vh)" }}
       >
         {/* Error or empty state — full-screen card */}
         {(error || isEmpty) && (
           <div
             className="w-full relative flex flex-col items-center justify-center snap-start px-6"
-            style={{ height: "100dvh", background: "var(--bg-surface)" }}
+            style={{ height: "var(--vh)", background: "var(--bg-surface)", scrollSnapStop: "always" }}
           >
             <button
               onClick={() => router.back()}
@@ -263,19 +246,49 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
           <ShortStoryCardMobile key={story.id} story={story} />
         ))}
 
-        {/* Done card — all stories have been viewed */}
-        {!error && !isEmpty && isDone && (
+        {/* Done card — fresh phase: transition to older stories */}
+        {!error && !isEmpty && isDone && phase === "fresh" && (
           <div
             className="w-full relative flex flex-col items-center justify-center snap-start"
-            style={{ height: "100dvh", background: "var(--bg-surface)" }}
+            style={{ height: "var(--vh)", background: "var(--bg-surface)", scrollSnapStop: "always" }}
             onTouchStart={(e) => { touchStartRef.current = e.touches[0].clientY }}
             onTouchEnd={(e) => {
               const deltaY = (touchStartRef.current ?? 0) - e.changedTouches[0].clientY
-              if (deltaY > 50 && !hasCycledRef.current) {
-                hasCycledRef.current = true
-                handleCycle()
+              if (deltaY > 50) {
+                transitionToOlder()
               }
             }}
+          >
+            <button
+              onClick={() => router.back()}
+              className="absolute top-4 left-4 z-10 w-10 h-10 flex items-center justify-center rounded-full transition-opacity active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              style={{
+                background: "rgba(0,0,0,0.45)",
+                backdropFilter: "blur(8px)",
+                WebkitBackdropFilter: "blur(8px)",
+              }}
+              aria-label="Go back"
+            >
+              <ArrowLeft size={20} color="#fff" />
+            </button>
+            <CheckCircle size={48} style={{ color: "var(--positive)" }} />
+            <p className="text-lg font-semibold mt-4" style={{ color: "var(--text-primary)" }}>
+              You&apos;ve seen all the latest stories
+            </p>
+            <p className="text-sm mt-2 text-center" style={{ color: "var(--text-faint)" }}>
+              Swipe up to explore more
+            </p>
+            <div className="mt-3 animate-bounce">
+              <ChevronDown size={24} style={{ color: "var(--text-faint)" }} />
+            </div>
+          </div>
+        )}
+
+        {/* Done card — older phase: all stories seen */}
+        {!error && !isEmpty && isDone && phase === "older" && (
+          <div
+            className="w-full relative flex flex-col items-center justify-center snap-start"
+            style={{ height: "var(--vh)", background: "var(--bg-surface)", scrollSnapStop: "always" }}
           >
             <button
               onClick={() => router.back()}
@@ -294,19 +307,16 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
               You&apos;ve seen all stories
             </p>
             <p className="text-sm mt-2 text-center" style={{ color: "var(--text-faint)" }}>
-              Scroll to see more stories
+              Check back later for fresh stories
             </p>
-            <div className="mt-3 animate-bounce">
-              <ChevronDown size={24} style={{ color: "var(--text-faint)" }} />
-            </div>
           </div>
         )}
 
         {/* Loading indicator */}
         {loadingMore && (
           <div
-            className="w-full flex items-center justify-center py-8"
-            style={{ height: "100dvh" }}
+            className="w-full flex items-center justify-center py-8 snap-start"
+            style={{ height: "var(--vh)", scrollSnapStop: "always" }}
           >
             <div className="h-6 w-6 rounded-full border-2 animate-spin" style={{ borderColor: "var(--border)", borderTopColor: "var(--accent)" }} />
           </div>
@@ -361,35 +371,49 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
             <p className="text-base font-semibold mt-3" style={{ color: "var(--text-primary)" }}>
               No stories yet
             </p>
-            <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>
+            <p className="text-sm mt-1 text-center" style={{ color: "var(--text-muted)" }}>
               Check back later for fresh stories
             </p>
           </div>
         )}
 
-        {/* Sentinel for infinite scroll */}
         <div ref={sentinelRef} className="h-1" />
 
-        {/* Loading more */}
         {loadingMore && (
           <div className="flex justify-center py-8">
             <div className="h-6 w-6 rounded-full border-2 animate-spin" style={{ borderColor: "var(--border)", borderTopColor: "var(--accent)" }} />
           </div>
         )}
 
-        {/* Done — all stories have been viewed */}
-        {isDone && !error && (
+        {/* Desktop: fresh phase done → transition to older */}
+        {isDone && phase === "fresh" && !error && (
+          <div
+            className="flex flex-col items-center py-12 cursor-pointer"
+            onClick={transitionToOlder}
+          >
+            <CheckCircle size={36} style={{ color: "var(--positive)" }} />
+            <p className="text-base font-semibold mt-3" style={{ color: "var(--text-primary)" }}>
+              You&apos;ve seen all the latest stories
+            </p>
+            <p className="text-sm mt-2 text-center" style={{ color: "var(--text-faint)" }}>
+              Click to explore older stories
+            </p>
+            <div className="mt-3 animate-bounce">
+              <ChevronDown size={20} style={{ color: "var(--text-faint)" }} />
+            </div>
+          </div>
+        )}
+
+        {/* Desktop: older phase done */}
+        {isDone && phase === "older" && !error && (
           <div className="flex flex-col items-center py-12">
             <CheckCircle size={36} style={{ color: "var(--positive)" }} />
             <p className="text-base font-semibold mt-3" style={{ color: "var(--text-primary)" }}>
               You&apos;ve seen all stories
             </p>
             <p className="text-sm mt-2 text-center" style={{ color: "var(--text-faint)" }}>
-              Scroll to see more stories
+              Check back later for fresh stories
             </p>
-            <div className="mt-3 animate-bounce">
-              <ChevronDown size={20} style={{ color: "var(--text-faint)" }} />
-            </div>
           </div>
         )}
       </div>

@@ -98,6 +98,8 @@
 
 @layer base {
 :root {
+  --vh: 100dvh; /* Overridden by JS to viewport px for iOS stability */
+
   --bg:             #F7F6F2;
   --bg-surface:     #FFFFFF;
   --bg-subtle:      #F0EFE9;
@@ -148,7 +150,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  /* scroll-behavior: smooth applied per-page via layout (stories page needs auto for snap) */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-size: 16px;
@@ -162,7 +164,7 @@ body {
   font-size: 15px;
   line-height: 1.6;
   min-height: 100vh;
-  overflow-x: hidden;
+  /* overflow-x: hidden applied per-page via layout (stories page needs body scrollable for snap) */
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -585,5 +587,12 @@ img { display: block; max-width: 100%; }
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Applied to page wrappers that need overflow-x containment.
+   Stories page omits this so its snap container works without
+   body/HTML scroll interference. */
+.no-global-scroll {
+  overflow-x: hidden;
 }
 }

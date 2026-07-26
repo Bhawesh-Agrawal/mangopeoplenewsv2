@@ -31,7 +31,7 @@ export default async function ShortStoriesPage() {
   let initialError: string | null = null
 
   try {
-    const res = await apiFetch<PublicShortStory[]>("/short-stories?page=1&limit=10", { revalidate: 60 })
+    const res = await apiFetch<PublicShortStory[]>("/short-stories?page=1&limit=10&days=7", { revalidate: 60 })
     console.log("[ShortStories Page] Raw response:", JSON.stringify(res).slice(0, 1000))
     if (res.success && res.data) {
       initialStories = res.data

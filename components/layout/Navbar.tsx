@@ -238,20 +238,40 @@ export default function Navbar() {
         {/* Logo Section */}
         <div className="py-1.5 md:py-2" style={{ borderBottom: "1px solid var(--border)" }}>
           <div className="page-container">
-            {/* Mobile: Centered logo */}
-            <div className="flex md:hidden justify-center h-[44px]">
-              <Link href="/" className="flex items-center justify-center shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2" aria-label="Mango People News, go to homepage">
+            {/* Mobile: Logo left + actions right */}
+            <div className="flex md:hidden items-center justify-between h-[44px] -ml-4 pl-1">
+              <Link href="/" className="flex items-center shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2" aria-label="Mango People News, go to homepage">
                 <img
                   src="/logov2_light.svg"
                   alt="Mango People News"
-                  className="block dark:hidden h-[48px] w-auto object-contain transition-transform duration-200 motion-reduce:transition-none hover:scale-105"
+                  className="block dark:hidden h-[40px] w-auto object-contain transition-transform duration-200 motion-reduce:transition-none hover:scale-105"
                 />
                 <img
                   src="/logov2_dark.svg"
                   alt="Mango People News"
-                  className="hidden dark:block h-[48px] w-auto object-contain transition-transform duration-200 motion-reduce:transition-none hover:scale-105"
+                  className="hidden dark:block h-[40px] w-auto object-contain transition-transform duration-200 motion-reduce:transition-none hover:scale-105"
                 />
               </Link>
+              <div className="flex items-center gap-1.5">
+                <button onClick={toggleTheme} suppressHydrationWarning
+                  className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
+                  style={{ background: "var(--bg-subtle)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}
+                  aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}>
+                  {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+                </button>
+                <button ref={menuButtonRef} onClick={() => setMenuOpen(v => !v)}
+                  aria-expanded={menuOpen}
+                  aria-controls="mobile-menu-panel"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
+                  style={{
+                    background: menuOpen ? "var(--accent)" : "var(--bg-subtle)",
+                    border: "1px solid var(--border)",
+                    color: menuOpen ? "#fff" : "var(--text-secondary)",
+                  }}
+                  aria-label={menuOpen ? "Close menu" : "Open menu"}>
+                  {menuOpen ? <X size={18} /> : <Menu size={18} />}
+                </button>
+              </div>
             </div>
             {/* Desktop: Centered logo */}
             <div className="hidden md:flex justify-center">
@@ -331,10 +351,10 @@ export default function Navbar() {
           </nav>
         </div>
 
-        {/* Mobile Category Tabs + Actions */}
-        <div className="md:hidden flex items-center" style={{ borderTop: "1px solid var(--border)" }}>
-          <div className="flex-1 overflow-x-auto scrollbar-none">
-            <div className="flex items-center px-4 pr-6 gap-3 scrollbar-none">
+        {/* Mobile Category Tabs */}
+        <div className="md:hidden" style={{ borderTop: "1px solid var(--border)" }}>
+          <div className="overflow-x-auto scrollbar-none">
+            <div className="flex items-center px-4 gap-3 scrollbar-none">
               <Link href="/" aria-current={isActive("/") ? "page" : undefined}
                 className="shrink-0 px-3 py-2.5 text-[12px] font-medium tracking-wide transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) rounded-sm"
                 style={{
@@ -354,27 +374,6 @@ export default function Navbar() {
                 </Link>
               ))}
             </div>
-          </div>
-          <div className="w-px shrink-0 h-5" style={{ background: "var(--border)" }} />
-          <div className="flex items-center gap-1.5 shrink-0 pl-2.5 pr-3">
-            <button onClick={toggleTheme} suppressHydrationWarning
-              className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
-              style={{ background: "var(--bg-subtle)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}
-              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}>
-              {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
-            </button>
-            <button ref={menuButtonRef} onClick={() => setMenuOpen(v => !v)}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-menu-panel"
-              className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
-              style={{
-                background: menuOpen ? "var(--accent)" : "var(--bg-subtle)",
-                border: "1px solid var(--border)",
-                color: menuOpen ? "#fff" : "var(--text-secondary)",
-              }}
-              aria-label={menuOpen ? "Close menu" : "Open menu"}>
-              {menuOpen ? <X size={18} /> : <Menu size={18} />}
-            </button>
           </div>
         </div>
 

@@ -17,7 +17,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
   const isStories = pathname === "/stories"
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className={`flex flex-col min-h-screen ${isStories ? "" : "no-global-scroll"}`}>
       <Navbar />
       <main className={`flex-1 animate-fade-in ${isStories ? "" : "pb-16 md:pb-0"}`} key={pathname}>
         {children}

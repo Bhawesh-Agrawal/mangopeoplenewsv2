@@ -101,6 +101,7 @@ export default async function RootLayout({
       lang="en"
       className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
       suppressHydrationWarning
+      data-scroll-behavior="smooth"
     >
       <head>
         <link rel="preconnect" href="https://res.cloudinary.com" />

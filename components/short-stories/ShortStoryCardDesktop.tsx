@@ -21,22 +21,14 @@ export default function ShortStoryCardDesktop({ story }: ShortStoryCardDesktopPr
         style={{ width: "200px", aspectRatio: "16/9", background: "var(--bg-subtle)" }}
       >
         {story.hero_image_url ? (
-          <>
-            {/* Blurred background — fills entire 16:9 container */}
-            <div
-              className="absolute inset-0 bg-cover bg-center blur-xl scale-110"
-              style={{ backgroundImage: `url(${cloudinaryUrl(story.hero_image_url, 280, 158)})` }}
-            />
-            {/* Sharp foreground — preserves original aspect ratio */}
-            <Image
-              src={cloudinaryUrl(story.hero_image_url, 280, 158)}
-              alt={story.title}
-              fill
-              sizes="140px"
-              className="object-contain relative z-10"
-              unoptimized
-            />
-          </>
+          <Image
+            src={cloudinaryUrl(story.hero_image_url, 280, 158)}
+            alt={story.title}
+            fill
+            sizes="140px"
+            className="object-cover"
+            unoptimized
+          />
         ) : (
           <div className="absolute inset-0" style={{ background: "var(--bg-muted)" }} />
         )}

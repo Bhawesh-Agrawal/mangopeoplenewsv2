@@ -4,6 +4,7 @@ import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
 import { cloudinaryUrl } from "@/lib/utils"
+import { useStoryLayout } from "@/lib/useStoryLayout"
 import type { PublicShortStory } from "@/lib/api/shortStoriesPublic"
 
 interface ShortStoryCardMobileProps {
@@ -12,35 +13,37 @@ interface ShortStoryCardMobileProps {
 
 export default function ShortStoryCardMobile({ story }: ShortStoryCardMobileProps) {
   const router = useRouter()
+  const { layout, containerRef, measureRef } = useStoryLayout(story.short_story_content)
+
+  const bullets = story.short_story_content
+    ? story.short_story_content
+        .split(/\s*[•\u2022\u25CF\u25AA]\s*/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : []
+
+  const visibleBullets = bullets.slice(0, layout.visibleBullets)
 
   return (
     <div
-      className="w-full flex flex-col overflow-hidden snap-start"
-      style={{ height: "100dvh" }}
+      className="w-full flex flex-col overflow-hidden snap-start relative"
+      style={{ height: "var(--vh)", scrollSnapStop: "always" }}
     >
-      {/* Hero Image — top 35% */}
+      {/* Hero Image — dynamic height based on text length */}
       <div
         className="relative w-full overflow-hidden shrink-0"
-        style={{ height: "35%", background: "var(--bg-subtle)" }}
+        style={{ height: `${layout.imageHeightPercent}%`, background: "var(--bg-subtle)" }}
       >
         {story.hero_image_url ? (
-          <div className="absolute inset-0">
-            {/* Blurred background — fills entire container */}
-            <div
-              className="absolute inset-0 bg-cover bg-center blur-2xl scale-110"
-              style={{ backgroundImage: `url(${cloudinaryUrl(story.hero_image_url, 720, 405)})` }}
-            />
-            {/* Sharp foreground — preserves original aspect ratio */}
-            <Image
-              src={cloudinaryUrl(story.hero_image_url, 720, 405)}
-              alt={story.title}
-              fill
-              sizes="100vw"
-              className="object-contain relative z-10"
-              unoptimized
-              priority
-            />
-          </div>
+          <Image
+            src={cloudinaryUrl(story.hero_image_url, 720, 405)}
+            alt={story.title}
+            fill
+            sizes="100vw"
+            className="object-cover"
+            unoptimized
+            priority
+          />
         ) : (
           <div className="absolute inset-0" style={{ background: "var(--bg-muted)" }} />
         )}
@@ -60,47 +63,57 @@ export default function ShortStoryCardMobile({ story }: ShortStoryCardMobileProp
         </button>
       </div>
 
-      {/* Content — remaining 45% */}
+      {/* Content — remaining space */}
       <div
-        className="flex-1 flex flex-col px-5 pt-4 pb-24 min-h-0"
+        ref={containerRef}
+        className="flex-1 flex flex-col px-5 pt-4 pb-20 min-h-0 overflow-hidden"
         style={{ background: "var(--bg-surface)" }}
       >
         <h2
-          className="text-xl font-bold leading-tight"
+          className="text-xl font-bold leading-tight line-clamp-2"
           style={{ color: "var(--text-primary)" }}
         >
           {story.title}
         </h2>
 
-        {story.author && (
-          <p className="text-xs mt-1.5" style={{ color: "var(--text-muted)" }}>
-            {story.author}
-          </p>
-        )}
-
-        {story.short_story_content && (
+        {visibleBullets.length > 0 && (
           <div className="mt-4 flex-1 overflow-hidden">
-            {story.short_story_content
-              .split(/\s*[•\u2022\u25CF\u25AA]\s*/)
-              .map((s) => s.trim())
-              .filter(Boolean)
-              .map((line, i, arr) => (
-                <p
-                  key={i}
-                  className={`text-[15px] leading-relaxed flex gap-1.5 ${i < arr.length - 1 ? "mb-3" : ""}`}
-                  style={{
-                    color: "var(--text-secondary)",
-                    wordBreak: "break-word",
-                    overflowWrap: "break-word",
-                  }}
-                >
-                  <span className="flex-shrink-0" style={{ color: "var(--accent)" }}>•</span>
-                  <span>{line}</span>
-                </p>
-              ))}
+            {visibleBullets.map((line, i, arr) => (
+              <p
+                key={i}
+                className="leading-relaxed flex gap-1.5"
+                style={{
+                  fontSize: `${layout.fontSize}px`,
+                  color: "var(--text-secondary)",
+                  wordBreak: "break-word",
+                  overflowWrap: "break-word",
+                  marginBottom: i < arr.length - 1 ? "12px" : 0,
+                }}
+              >
+                <span className="flex-shrink-0" style={{ color: "var(--accent)" }}>•</span>
+                <span>{line}</span>
+              </p>
+            ))}
           </div>
         )}
       </div>
+
+      {/* Hidden measurement div for text height calculation */}
+      <div
+        ref={measureRef}
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          visibility: "hidden",
+          pointerEvents: "none",
+          height: 0,
+          overflow: "hidden",
+          wordBreak: "break-word",
+          overflowWrap: "break-word",
+          fontFamily: "var(--font-body), 'DM Sans', system-ui, sans-serif",
+          fontWeight: 400,
+        }}
+      />
     </div>
   )
 }
