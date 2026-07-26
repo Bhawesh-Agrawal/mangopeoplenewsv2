@@ -70,7 +70,7 @@ export default function ShortStoryCardMobile({ story }: ShortStoryCardMobileProp
         style={{ background: "var(--bg-surface)" }}
       >
         <h2
-          className="text-xl font-bold leading-tight line-clamp-2"
+          className="text-sm font-bold leading-tight"
           style={{ color: "var(--text-primary)" }}
         >
           {story.title}
