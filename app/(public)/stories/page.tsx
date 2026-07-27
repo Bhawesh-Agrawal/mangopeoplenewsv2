@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import ShortStoriesFeed from "@/components/short-stories/ShortStoriesFeed"
 import { apiFetch } from "@/lib/api/server"
+import { getSiteUrl } from "@/lib/api/auth-helpers"
+import { buildHreflang } from "@/lib/seo"
 import type { PublicShortStory } from "@/lib/api/shortStoriesPublic"
 
 export const metadata: Metadata = {
@@ -11,6 +13,13 @@ export const metadata: Metadata = {
     description: "Bite-sized news stories, curated daily.",
     type: "website",
   },
+  alternates: (() => {
+    const siteUrl = getSiteUrl()
+    return {
+      canonical: "/stories",
+      languages: buildHreflang("/stories", siteUrl),
+    }
+  })(),
 }
 
 export const revalidate = 60

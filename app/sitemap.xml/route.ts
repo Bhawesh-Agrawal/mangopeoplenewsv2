@@ -23,6 +23,7 @@ export async function GET() {
     { loc: `${siteUrl}/sitemap-static.xml`, lastmod: now },
     { loc: `${siteUrl}/sitemap-authors.xml`, lastmod: now },
     { loc: `${siteUrl}/sitemap-google-news.xml`, lastmod: now },
+    { loc: `${siteUrl}/sitemap-stories.xml`, lastmod: now },
   ]
 
   try {

@@ -1,11 +1,14 @@
 export interface PublicShortStory {
   id: string
+  slug: string | null
   title: string
   author: string | null
   short_story_content: string | null
   hero_image_url: string | null
   source_domain: string
+  source_url?: string
   created_at: string
+  updated_at?: string
 }
 
 export interface PublicShortStoriesResponse {
@@ -18,6 +21,11 @@ export interface PublicShortStoriesResponse {
     hasNextPage: boolean
     hasPrevPage: boolean
   }
+}
+
+export interface PublicShortStoryResponse {
+  success: boolean
+  data: PublicShortStory
 }
 
 export async function getPublicShortStories(
@@ -44,4 +52,11 @@ export async function getPublicShortStories(
   const json = await res.json()
   console.log("[ShortStories] Response body:", JSON.stringify(json).slice(0, 500))
   return json
+}
+
+export async function getPublicShortStory(slug: string): Promise<PublicShortStory | null> {
+  const res = await fetch(`/api/backend/short-stories/${slug}`)
+  if (!res.ok) return null
+  const json: PublicShortStoryResponse = await res.json()
+  return json.success ? json.data : null
 }

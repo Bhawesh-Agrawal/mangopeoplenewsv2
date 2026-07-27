@@ -1,11 +1,7 @@
 import type { NextConfig } from "next"
 
-module.exports = {
-  allowedDevOrigins: ['192.168.101.7'],
-}
-
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ['192.168.101.5'],
+  allowedDevOrigins: ['192.168.101.5', '192.168.101.7'],
   poweredByHeader: false,
 
   experimental: {
@@ -33,6 +29,10 @@ const nextConfig: NextConfig = {
       {
         source: "/sitemap-google-news.xml",
         destination: "/sitemap-google-news",
+      },
+      {
+        source: "/sitemap-stories.xml",
+        destination: "/sitemap-stories",
       },
       {
         source: "/sitemap-:slug.xml",

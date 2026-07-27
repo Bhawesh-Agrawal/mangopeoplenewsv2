@@ -1,8 +1,9 @@
 "use client"
 
 import Image from "next/image"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, ExternalLink } from "lucide-react"
 import { cloudinaryUrl } from "@/lib/utils"
 import { useStoryLayout } from "@/lib/useStoryLayout"
 import type { PublicShortStory } from "@/lib/api/shortStoriesPublic"
@@ -23,6 +24,8 @@ export default function ShortStoryCardMobile({ story }: ShortStoryCardMobileProp
     : []
 
   const visibleBullets = bullets.slice(0, layout.visibleBullets)
+
+  const storyHref = story.slug ? `/story/${story.slug}` : "/stories"
 
   return (
     <div
@@ -61,6 +64,20 @@ export default function ShortStoryCardMobile({ story }: ShortStoryCardMobileProp
         >
           <ArrowLeft size={20} color="#fff" />
         </button>
+
+        {/* Open in new page button */}
+        <Link
+          href={storyHref}
+          className="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center rounded-full transition-opacity active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          style={{
+            background: "rgba(0,0,0,0.45)",
+            backdropFilter: "blur(8px)",
+            WebkitBackdropFilter: "blur(8px)",
+          }}
+          aria-label="Open story in new page"
+        >
+          <ExternalLink size={18} color="#fff" />
+        </Link>
       </div>
 
       {/* Content — remaining space */}
@@ -69,12 +86,14 @@ export default function ShortStoryCardMobile({ story }: ShortStoryCardMobileProp
         className="flex-1 flex flex-col px-5 pt-4 pb-20 min-h-0 overflow-hidden"
         style={{ background: "var(--bg-surface)" }}
       >
-        <h2
-          className="text-sm font-bold leading-tight"
-          style={{ color: "var(--text-primary)" }}
-        >
-          {story.title}
-        </h2>
+        <Link href={storyHref} className="group">
+          <h2
+            className="text-sm font-bold leading-tight transition-opacity group-hover:opacity-80"
+            style={{ color: "var(--text-primary)" }}
+          >
+            {story.title}
+          </h2>
+        </Link>
 
         {visibleBullets.length > 0 && (
           <div className="mt-4 flex-1 overflow-hidden">

@@ -1,6 +1,7 @@
 "use client"
 
 import Image from "next/image"
+import Link from "next/link"
 import { Clock } from "lucide-react"
 import { cloudinaryUrl, timeAgo } from "@/lib/utils"
 import type { PublicShortStory } from "@/lib/api/shortStoriesPublic"
@@ -10,9 +11,12 @@ interface ShortStoryCardDesktopProps {
 }
 
 export default function ShortStoryCardDesktop({ story }: ShortStoryCardDesktopProps) {
+  const href = story.slug ? `/story/${story.slug}` : "/stories"
+
   return (
-    <div
-      className="flex gap-4 py-4"
+    <Link
+      href={href}
+      className="flex gap-4 py-4 group transition-opacity hover:opacity-80"
       style={{ borderBottom: "1px solid var(--border-muted)" }}
     >
       {/* Image — left side */}
@@ -73,6 +77,6 @@ export default function ShortStoryCardDesktop({ story }: ShortStoryCardDesktopPr
           </span>
         </div>
       </div>
-    </div>
+    </Link>
   )
 }
