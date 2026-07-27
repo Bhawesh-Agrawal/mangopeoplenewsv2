@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Script from "next/script"
 import { Suspense } from "react"
 import { cookies } from "next/headers"
 import { Space_Grotesk, Plus_Jakarta_Sans } from "next/font/google"
@@ -105,6 +106,10 @@ export default async function RootLayout({
     >
       <head>
         <link rel="preconnect" href="https://res.cloudinary.com" />
+        <Script
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-NS3LRH8V"
+          strategy="beforeInteractive"
+        />
         <script suppressHydrationWarning type="application/ld+json" dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
@@ -141,6 +146,14 @@ export default async function RootLayout({
         }} />
       </head>
       <body className="min-h-full flex flex-col">
+        <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-NS3LRH8V"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
         <ThemeProvider initialTheme={initialTheme}>
           <AuthProvider>
             <CategoriesProvider>
