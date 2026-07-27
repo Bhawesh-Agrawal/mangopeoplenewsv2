@@ -42,6 +42,15 @@ function xmlResponse(body: string): NextResponse {
   })
 }
 
+function noContentResponse(): NextResponse {
+  return new NextResponse(null, {
+    status: 204,
+    headers: {
+      "Cache-Control": "public, max-age=3600, s-maxage=3600",
+    },
+  })
+}
+
 export async function GET() {
   try {
     const baseUrl = getBackendUrl()
@@ -55,14 +64,14 @@ export async function GET() {
     )
 
     if (!res.ok) {
-      return xmlResponse(emptyXml())
+      return noContentResponse()
     }
 
     const json = await res.json()
     const articles: BackendArticle[] = json.data ?? json ?? []
 
     if (!Array.isArray(articles) || articles.length === 0) {
-      return xmlResponse(emptyXml())
+      return noContentResponse()
     }
 
     const now = Date.now()
@@ -73,7 +82,7 @@ export async function GET() {
     })
 
     if (recent.length === 0) {
-      return xmlResponse(emptyXml())
+      return noContentResponse()
     }
 
     const urls = recent
@@ -107,14 +116,8 @@ ${urls}
 
     return xmlResponse(xml)
   } catch {
-    return xmlResponse(emptyXml())
+    return noContentResponse()
   }
 }
 
-function emptyXml(): string {
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
-</urlset>`
-}
+
