@@ -364,6 +364,10 @@ img { display: block; max-width: 100%; }
 .article-body ul ul, .article-body ol ol { margin: 0.25rem 0; }
 .article-body code { background: var(--bg-subtle); padding: 0.1em 0.4em; border-radius: 4px; font-size: 0.85em; }
 .article-body pre { background: var(--bg-subtle); padding: 1em; border-radius: 8px; overflow-x: auto; }
+.article-body img {
+  user-select: none;
+  -webkit-user-select: none;
+}
 
 .cat-label {
   font-family: 'DM Sans', system-ui, sans-serif;
@@ -557,6 +561,8 @@ img { display: block; max-width: 100%; }
   border-radius: 8px;
   margin: 1.5em auto;
   max-width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .prose-article hr {
   border: none;

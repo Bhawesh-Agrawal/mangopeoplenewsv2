@@ -61,17 +61,23 @@ export interface AdminUser {
 export interface Subscriber {
   id: string
   email: string
-  name: string | null
-  status: string
+  full_name: string | null
+  is_confirmed: boolean
+  is_active: boolean
+  source: string | null
   created_at: string
+  confirmed_at: string | null
 }
 export interface Campaign {
   id: string
+  title: string
   subject: string
+  body_html: string
   sent_count: number
   status: string
   sent_at: string | null
   created_at: string
+  created_by_name: string | null
 }
 export interface SiteSettings {
   site_name: string
@@ -155,8 +161,8 @@ export function fetchCampaigns(): Promise<ApiResponse<Campaign[]>> {
   return apiFetch("/newsletter/campaigns")
 }
 
-export function sendCampaign(): Promise<ApiResponse<{ id: string }>> {
-  return apiFetch("/newsletter/send", { method: "POST" })
+export function sendCampaign(payload: { title: string; subject: string; body_html: string; body_text?: string }): Promise<ApiResponse<{ id: string }>> {
+  return apiFetch("/newsletter/send", { method: "POST", body: JSON.stringify(payload) })
 }
 
 export function fetchSettings(): Promise<ApiResponse<SiteSettings>> {

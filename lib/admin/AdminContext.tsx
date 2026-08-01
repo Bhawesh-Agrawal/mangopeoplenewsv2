@@ -107,18 +107,24 @@ export interface AdminUser {
 export interface Subscriber {
   id:         string
   email:      string
-  name:       string | null
-  status:     "active" | "unsubscribed"
+  full_name:  string | null
+  is_confirmed: boolean
+  is_active:  boolean
+  source:     string | null
   created_at: string
+  confirmed_at: string | null
 }
 
 export interface Campaign {
   id:         string
+  title:      string
   subject:    string
+  body_html:  string
   sent_count: number
   status:     "sent" | "draft" | "sending"
   sent_at:    string | null
   created_at: string
+  created_by_name: string | null
 }
 
 export interface SiteSettings {
@@ -411,7 +417,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       const qs = params.page ? `?page=${params.page}` : ""
       const res: any = await apiFetch(`/newsletter/subscribers${qs}`)
       setSubscribers(res?.data ?? [])
-      setSubscribersTotal(res?.total ?? 0)
+      setSubscribersTotal(res?.pagination?.total ?? res?.stats?.total ?? 0)
     } catch {} finally { setSubscribersLoading(false) }
   }, [])
 
@@ -424,7 +430,15 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const sendCampaign = useCallback(async (payload: { subject: string; body: string; preview_text?: string }) => {
-    await apiFetch("/newsletter/send", { method: "POST", body: JSON.stringify(payload) })
+    await apiFetch("/newsletter/send", {
+      method: "POST",
+      body: JSON.stringify({
+        title: payload.subject,
+        subject: payload.subject,
+        body_html: payload.body,
+        body_text: payload.preview_text || undefined,
+      }),
+    })
     await fetchCampaigns()
   }, [fetchCampaigns])
 

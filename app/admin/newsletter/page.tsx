@@ -107,13 +107,13 @@ export default function AdminNewsletterPage() {
           ) : subscribers.map((s, i) => (
             <div key={s.id} className="flex items-center gap-4 px-5 py-3.5" style={{ borderBottom: i < subscribers.length - 1 ? "1px solid var(--border)" : "none" }}>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate" style={{ color: "var(--text-primary)" }}>{s.name ?? s.email}</p>
-                {s.name && <p className="text-xs truncate" style={{ color: "var(--text-muted)" }}>{s.email}</p>}
+                <p className="text-sm font-medium truncate" style={{ color: "var(--text-primary)" }}>{s.full_name ?? s.email}</p>
+                {s.full_name && <p className="text-xs truncate" style={{ color: "var(--text-muted)" }}>{s.email}</p>}
               </div>
               <span className="text-xs" style={{ color: "var(--text-muted)" }}>{timeAgo(s.created_at)}</span>
               <span className="px-2 py-0.5 rounded-lg text-[11px] font-semibold"
-                style={{ background: s.status === "active" ? "rgba(22,163,74,0.08)" : "var(--bg-subtle)", color: s.status === "active" ? "#16a34a" : "var(--text-muted)" }}>
-                {s.status}
+                style={{ background: s.is_active && s.is_confirmed ? "rgba(22,163,74,0.08)" : "var(--bg-subtle)", color: s.is_active && s.is_confirmed ? "#16a34a" : "var(--text-muted)" }}>
+                {s.is_active && s.is_confirmed ? "active" : s.is_confirmed ? "pending" : "inactive"}
               </span>
             </div>
           ))}

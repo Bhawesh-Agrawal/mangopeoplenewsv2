@@ -402,7 +402,7 @@ describe("admin API", () => {
   it("sendCampaign sends POST", async () => {
     const { sendCampaign } = await import("@/lib/api/admin")
     mockFetch(true, { data: { id: "c1" } })
-    const result = await sendCampaign()
+    const result = await sendCampaign({ title: "Test", subject: "Test", body_html: "<p>Hello</p>" })
     expect(global.fetch).toHaveBeenCalledWith(
       "/api/backend/newsletter/send",
       expect.objectContaining({ method: "POST" }),
