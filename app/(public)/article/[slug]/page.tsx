@@ -156,7 +156,7 @@ export default async function ArticlePage({ params }: PageProps) {
           <nav className="flex items-center gap-2 pt-2 text-xs" style={{ color: "var(--text-muted)" }}>
             <Link href="/" className="transition-opacity hover:opacity-70">Home</Link>
             <ChevronRight size={12} />
-            <Link href={`/category/${article.category_slug}`} className="transition-opacity hover:opacity-70">
+            <Link href={`/category/${article.category_slug}`} className="whitespace-nowrap transition-opacity hover:opacity-70">
               {article.category_name}
             </Link>
             <ChevronRight size={12} />

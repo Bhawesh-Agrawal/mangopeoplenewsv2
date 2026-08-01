@@ -14,7 +14,7 @@ const EngagementModal = dynamic(
 export default function PublicLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname()
 
-  const isStories = pathname === "/stories"
+  const isStories = pathname === "/mango-bites"
 
   return (
     <div className={`flex flex-col min-h-screen ${isStories ? "" : "no-global-scroll"}`}>

@@ -7,6 +7,14 @@ import { getPublicShortStories, type PublicShortStory } from "@/lib/api/shortSto
 import { getViewedStoryIds } from "@/lib/viewedStories"
 import { cloudinaryUrl, timeAgo } from "@/lib/utils"
 
+function parseBullets(content: string | null): string[] {
+  if (!content) return []
+  return content
+    .split(/\s*[•\u2022\u25CF\u25AA]\s*/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+}
+
 export default function ShortStoriesPreview() {
   const [stories, setStories] = useState<PublicShortStory[]>([])
   const [loading, setLoading] = useState(true)
@@ -43,10 +51,10 @@ export default function ShortStoriesPreview() {
         <div className="flex items-center gap-2">
           <Film size={18} style={{ color: "var(--accent)" }} />
           <h2 className="text-display-lg font-bold tracking-tight uppercase" style={{ color: "var(--text-primary)" }}>
-            Short Stories
+            Mango Bites
           </h2>
         </div>
-        <Link href="/stories"
+        <Link href="/mango-bites"
           className="text-xs font-bold tracking-wide uppercase hover:opacity-70 transition-opacity"
           style={{ color: "var(--accent)" }}>
           See all →
@@ -54,54 +62,56 @@ export default function ShortStoriesPreview() {
       </div>
 
       <div className="flex gap-3 md:gap-4 overflow-x-auto scrollbar-none snap-x snap-mandatory -mx-4 px-4 pb-2">
-        {stories.map((story) => (
-          <Link
-            key={story.id}
-            href="/stories"
-            className="snap-start shrink-0 w-52 md:w-56 rounded-xl overflow-hidden group transition-all duration-200 hover:shadow-lg active:scale-[0.98]"
-            style={{ background: "var(--bg-surface)", border: "1px solid var(--border-muted)" }}
-          >
-            <div className="relative h-44 overflow-hidden" style={{ background: "var(--bg-subtle)" }}>
-              {story.hero_image_url ? (
-                <>
-                  <img
-                    src={cloudinaryUrl(story.hero_image_url, 448, 252)}
-                    alt=""
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 50%)" }} />
-                </>
-              ) : (
-                <div className="w-full h-full flex items-center justify-center" style={{ background: "var(--bg-subtle)" }}>
-                  <Film size={32} style={{ color: "var(--text-faint)" }} />
-                </div>
-              )}
-              {/* <span className="absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide"
-                style={{ background: "var(--accent)", color: "#fff" }}>
-                <Film size={10} />
-                Story
-              </span> */}
-            </div>
-            <div className="p-3.5">
-              <p className="text-sm font-bold leading-snug line-clamp-2 transition-colors duration-150 group-hover:text-[var(--accent)]"
-                style={{ color: "var(--text-primary)" }}>
-                {story.title}
-              </p>
-              <div className="flex items-center gap-1.5 mt-2 text-[11px]" style={{ color: "var(--text-muted)" }}>
-                {story.author && (
-                  <span className="font-semibold truncate" style={{ color: "var(--text-secondary)" }}>
-                    {story.author}
-                  </span>
+        {stories.map((story) => {
+          const href = story.slug ? `/mango-bite/${story.slug}` : "/mango-bites"
+          const bullets = parseBullets(story.short_story_content).slice(0, 2)
+          return (
+            <Link
+              key={story.id}
+              href={href}
+              className="snap-start shrink-0 w-56 md:w-60 rounded-xl overflow-hidden group transition-all duration-200 hover:shadow-lg active:scale-[0.98]"
+              style={{ background: "var(--bg-surface)", border: "1px solid var(--border-muted)" }}
+            >
+              <div className="relative h-36 overflow-hidden" style={{ background: "var(--bg-subtle)" }}>
+                {story.hero_image_url ? (
+                  <>
+                    <img
+                      src={cloudinaryUrl(story.hero_image_url, 448, 252)}
+                      alt=""
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 50%)" }} />
+                  </>
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center" style={{ background: "var(--bg-subtle)" }}>
+                    <Film size={32} style={{ color: "var(--text-faint)" }} />
+                  </div>
                 )}
-                {story.author && <span>·</span>}
-                <span className="flex items-center gap-1 flex-shrink-0">
-                  {timeAgo(story.created_at)}
-                </span>
               </div>
-            </div>
-          </Link>
-        ))}
+              <div className="p-3.5">
+                <p className="text-sm font-bold leading-snug line-clamp-3 transition-colors duration-150 group-hover:text-[var(--accent)]"
+                  style={{ color: "var(--text-primary)" }}>
+                  {story.title}
+                </p>
+                {bullets.length > 0 && (
+                  <div className="mt-2 space-y-1">
+                    {bullets.map((line, i) => (
+                      <p key={i} className="text-[11px] leading-snug line-clamp-2 flex gap-1"
+                        style={{ color: "var(--text-muted)" }}>
+                        <span className="flex-shrink-0" style={{ color: "var(--accent)" }}>•</span>
+                        <span>{line}</span>
+                      </p>
+                    ))}
+                  </div>
+                )}
+                <div className="mt-2.5 text-[11px]" style={{ color: "var(--text-faint)" }}>
+                  {timeAgo(story.created_at)}
+                </div>
+              </div>
+            </Link>
+          )
+        })}
       </div>
     </section>
   )

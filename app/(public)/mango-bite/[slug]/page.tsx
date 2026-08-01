@@ -17,7 +17,7 @@ interface PageProps {
 }
 
 async function getStoryData(slug: string): Promise<PublicShortStory | null> {
-  const res = await apiFetch<PublicShortStory>(`/short-stories/${slug}`, { revalidate })
+  const res = await apiFetch<PublicShortStory>(`/mango-bites/${slug}`, { revalidate })
   return res.success && res.data ? res.data : null
 }
 
@@ -43,12 +43,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: {
       title,
       description: desc,
-      url: `${siteUrl}/story/${slug}`,
+      url: `${siteUrl}/mango-bite/${slug}`,
       type: "article",
       publishedTime: story.created_at,
       modifiedTime: story.updated_at || story.created_at,
       authors: story.author ? [story.author] : undefined,
-      section: "Short Stories",
+      section: "Mango Bites",
       images: [{ url: image, width: 1200, height: 630, alt: title }],
     },
     twitter: {
@@ -58,8 +58,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       images: [image],
     },
     alternates: {
-      canonical: `/story/${slug}`,
-      languages: buildHreflang(`/story/${slug}`, siteUrl),
+      canonical: `/mango-bite/${slug}`,
+      languages: buildHreflang(`/mango-bite/${slug}`, siteUrl),
     },
     other: {
       publisher: "Mango People News",
@@ -113,7 +113,7 @@ export default async function StoryPage({ params }: PageProps) {
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Home", "item": siteUrl },
-      { "@type": "ListItem", "position": 2, "name": "Short Stories", "item": `${siteUrl}/stories` },
+      { "@type": "ListItem", "position": 2, "name": "Mango Bites", "item": `${siteUrl}/mango-bites` },
       { "@type": "ListItem", "position": 3, "name": story.title },
     ],
   }
@@ -134,7 +134,7 @@ export default async function StoryPage({ params }: PageProps) {
           <nav className="flex items-center gap-2 pt-2 text-xs" style={{ color: "var(--text-muted)" }}>
             <Link href="/" className="transition-opacity hover:opacity-70">Home</Link>
             <ChevronRight size={12} />
-            <Link href="/stories" className="transition-opacity hover:opacity-70">Short Stories</Link>
+            <Link href="/mango-bites" className="transition-opacity hover:opacity-70">Mango Bites</Link>
             <ChevronRight size={12} />
             <span className="truncate max-w-50" style={{ color: "var(--text-faint)" }}>
               {story.title}
@@ -218,11 +218,11 @@ export default async function StoryPage({ params }: PageProps) {
               style={{ borderTop: "1px solid var(--border)" }}
             >
               <Link
-                href="/stories"
+                href="/mango-bites"
                 className="font-medium transition-opacity hover:opacity-70"
                 style={{ color: "var(--accent)" }}
               >
-                ← More Stories
+                ← More Mango Bites
               </Link>
             </div>
           </article>

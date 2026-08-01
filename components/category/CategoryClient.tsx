@@ -301,7 +301,7 @@ export default function CategoryClient({
           <nav className="flex items-center gap-1.5 mb-4 text-xs" style={{ color: "var(--text-muted)" }}>
             <Link href="/" className="transition-colors hover:text-[var(--accent)]">Home</Link>
             <ChevronRight size={11} />
-            <span style={{ color: "var(--text-primary)" }}>{category?.name ?? slug}</span>
+            <span className="whitespace-nowrap" style={{ color: "var(--text-primary)" }}>{category?.name ?? slug}</span>
           </nav>
 
           <div>

@@ -40,7 +40,7 @@ export async function getPublicShortStories(
   if (options?.exclude && options.exclude.length > 0) {
     params.set("exclude", options.exclude.join(","))
   }
-  const url = `/api/backend/short-stories?${params.toString()}`
+  const url = `/api/backend/mango-bites?${params.toString()}`
   console.log("[ShortStories] Fetching:", url)
   const res = await fetch(url)
   console.log("[ShortStories] Response status:", res.status, res.ok)
@@ -55,7 +55,7 @@ export async function getPublicShortStories(
 }
 
 export async function getPublicShortStory(slug: string): Promise<PublicShortStory | null> {
-  const res = await fetch(`/api/backend/short-stories/${slug}`)
+  const res = await fetch(`/api/backend/mango-bites/${slug}`)
   if (!res.ok) return null
   const json: PublicShortStoryResponse = await res.json()
   return json.success ? json.data : null

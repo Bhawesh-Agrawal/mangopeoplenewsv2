@@ -15,7 +15,7 @@ async function apiFetch<T>(input: string, init?: RequestInit): Promise<T> {
 export function submitShortStory(
   sourceUrl: string,
 ): Promise<ShortStorySingleResponse> {
-  return apiFetch("/admin/short-stories", {
+  return apiFetch("/admin/mango-bites", {
     method: "POST",
     body: JSON.stringify({ source_url: sourceUrl }),
   })
@@ -28,7 +28,7 @@ export function listShortStories(params: {
 } = {}): Promise<ShortStoryListResponse> {
   const { status = "pending_review", page = 1, limit = 20 } = params
   return apiFetch(
-    `/admin/short-stories?status=${status}&page=${page}&limit=${limit}`,
+    `/admin/mango-bites?status=${status}&page=${page}&limit=${limit}`,
   )
 }
 
@@ -37,7 +37,7 @@ export function reviewShortStory(
   adminStatus: "approved" | "rejected",
   adminNotes?: string,
 ): Promise<ShortStorySingleResponse> {
-  return apiFetch(`/admin/short-stories/${id}/review`, {
+  return apiFetch(`/admin/mango-bites/${id}/review`, {
     method: "PATCH",
     body: JSON.stringify({
       admin_status: adminStatus,
@@ -49,7 +49,7 @@ export function reviewShortStory(
 export function retryShortStory(
   id: string,
 ): Promise<ShortStorySingleResponse> {
-  return apiFetch(`/admin/short-stories/${id}/retry`, {
+  return apiFetch(`/admin/mango-bites/${id}/retry`, {
     method: "POST",
   })
 }
@@ -58,7 +58,7 @@ export function updateShortStory(
   id: string,
   patch: Partial<Pick<ShortStory, "title" | "short_story_content" | "hero_image_url">>,
 ): Promise<ShortStorySingleResponse> {
-  return apiFetch(`/admin/short-stories/${id}`, {
+  return apiFetch(`/admin/mango-bites/${id}`, {
     method: "PATCH",
     body: JSON.stringify(patch),
   })
@@ -67,7 +67,7 @@ export function updateShortStory(
 export function deleteShortStory(
   id: string,
 ): Promise<ApiResponse<null>> {
-  return apiFetch(`/admin/short-stories/${id}`, {
+  return apiFetch(`/admin/mango-bites/${id}`, {
     method: "DELETE",
   })
 }

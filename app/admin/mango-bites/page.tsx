@@ -26,11 +26,11 @@ export default function AdminShortStoriesPage() {
             className="text-2xl font-bold tracking-tight"
             style={{ color: "var(--text-primary)" }}
           >
-            Short Stories
+            Mango Bites
           </h1>
         </div>
         <p className="text-sm mt-0.5" style={{ color: "var(--text-muted)" }}>
-          Extract articles and generate AI-powered short stories for the feed.
+          Extract articles and generate AI-powered mango bites for the feed.
         </p>
       </div>
 

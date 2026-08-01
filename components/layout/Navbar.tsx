@@ -29,7 +29,7 @@ type NavSlot =
 
 const BOTTOM_NAV: NavSlot[] = [
   { kind: "link", to: "/", icon: Home, label: "Home" },
-  { kind: "link", to: "/stories", icon: Film, label: "Shorts" },
+  { kind: "link", to: "/mango-bites", icon: Film, label: "Bites" },
   { kind: "search", icon: Search, label: "Search" },
   { kind: "link", to: "/trending", icon: TrendingUp, label: "Trending" },
   { kind: "link", to: "/saved", icon: Bookmark, label: "Saved" },
@@ -227,7 +227,7 @@ export default function Navbar() {
 
   const catArray = categories.categories
 
-  const isStoriesPage = pathname === "/stories"
+  const isStoriesPage = pathname === "/mango-bites"
 
   return (
     <>
@@ -327,11 +327,12 @@ export default function Navbar() {
                 aria-label="Search">
                 <Search size={15} />
               </button>
-              <Link href="/stories"
-                className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-150 hover:text-(--accent) hover:border-(--accent) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
+              <Link href="/mango-bites"
+                className="h-8 flex items-center gap-1.5 px-3 rounded-lg text-[13px] font-semibold transition-colors duration-150 hover:text-(--accent) hover:border-(--accent) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
                 style={{ background: "var(--bg-subtle)", border: "1px solid var(--border)", color: "var(--text-muted)" }}
-                aria-label="Shorts">
-                <Film size={15} />
+                aria-label="Mango Bites">
+                <Film size={14} />
+                <span>Mango Bites</span>
               </Link>
               <button onClick={toggleTheme} suppressHydrationWarning
                 className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors duration-150 hover:border-(--accent) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"

@@ -26,7 +26,7 @@ export async function GET() {
 
   try {
     const baseUrl = getBackendUrl()
-    const res = await fetch(`${baseUrl}/short-stories-sitemap`, {
+    const res = await fetch(`${baseUrl}/mango-bites-sitemap`, {
       headers: { "Content-Type": "application/json" },
       next: { revalidate: 3600 },
     })
@@ -69,7 +69,7 @@ export async function GET() {
     const urls = stories
       .filter(s => s.slug)
       .map(s => {
-        const loc = `${siteUrl}/story/${escapeXml(s.slug)}`
+        const loc = `${siteUrl}/mango-bite/${escapeXml(s.slug)}`
         const lastmod = s.updated_at || s.created_at || new Date().toISOString()
         return `  <url>
     <loc>${loc}</loc>

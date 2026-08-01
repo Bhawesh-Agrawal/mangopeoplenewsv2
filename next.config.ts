@@ -20,7 +20,10 @@ const nextConfig: NextConfig = {
       { source: "/terms-and-conditions", destination: "/terms", permanent: true },
       { source: "/auth/verify-email", destination: "/verify-email", permanent: true },
       { source: "/auth/magic", destination: "/magic-verify", permanent: true },
-      { source: "/short-stories", destination: "/stories", permanent: true },
+      { source: "/short-stories", destination: "/mango-bites", permanent: true },
+      { source: "/stories", destination: "/mango-bites", permanent: true },
+      { source: "/story/:slug", destination: "/mango-bite/:slug", permanent: true },
+      { source: "/admin/short-stories", destination: "/admin/mango-bites", permanent: true },
     ]
   },
 
@@ -32,7 +35,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/sitemap-stories.xml",
-        destination: "/sitemap-stories",
+        destination: "/sitemap-mango-bites",
       },
       {
         source: "/sitemap-:slug.xml",

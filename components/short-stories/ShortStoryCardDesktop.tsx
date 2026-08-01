@@ -11,7 +11,7 @@ interface ShortStoryCardDesktopProps {
 }
 
 export default function ShortStoryCardDesktop({ story }: ShortStoryCardDesktopProps) {
-  const href = story.slug ? `/story/${story.slug}` : "/stories"
+  const href = story.slug ? `/mango-bite/${story.slug}` : "/mango-bites"
 
   return (
     <Link

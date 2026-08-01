@@ -25,7 +25,7 @@ export default function ShortStoryCardMobile({ story }: ShortStoryCardMobileProp
 
   const visibleBullets = bullets.slice(0, layout.visibleBullets)
 
-  const storyHref = story.slug ? `/story/${story.slug}` : "/stories"
+  const storyHref = story.slug ? `/mango-bite/${story.slug}` : "/mango-bites"
 
   return (
     <div

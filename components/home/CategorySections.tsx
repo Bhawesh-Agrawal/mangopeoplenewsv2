@@ -240,9 +240,9 @@ const CategoryBlock = memo(function CategoryBlock({
   return (
     <div id={category.slug} className="py-8 scroll-mt-28" style={{ borderTop: "1px solid var(--border)" }}>
       <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-1.5 h-7 rounded-full flex-shrink-0" style={{ background: category.color }} />
-          <h2 className="text-display-lg font-bold tracking-tight uppercase"
+          <h2 className="text-display-lg font-bold tracking-tight uppercase truncate"
             style={{ color: "var(--text-primary)" }}>
             {category.name}
           </h2>
@@ -254,9 +254,9 @@ const CategoryBlock = memo(function CategoryBlock({
           )}
         </div>
         <Link href={`/category/${category.slug}`}
-          className="flex items-center gap-1.5 text-xs font-bold tracking-wide uppercase flex-shrink-0 transition-all duration-200 hover:gap-2.5"
+          className="flex items-center gap-1.5 text-xs font-bold tracking-wide uppercase flex-shrink-0 whitespace-nowrap transition-all duration-200 hover:gap-2.5"
           style={{ color: category.color }}>
-          All {category.name} <ArrowRight size={12} />
+          Read more <ArrowRight size={12} />
         </Link>
       </div>
 
