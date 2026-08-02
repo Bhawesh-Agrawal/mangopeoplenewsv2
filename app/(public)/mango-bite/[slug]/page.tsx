@@ -2,11 +2,11 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
 import { notFound } from "next/navigation"
-import { ChevronRight, Clock, Share2, ExternalLink } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import { apiFetch } from "@/lib/api/server"
 import { getSiteUrl } from "@/lib/api/auth-helpers"
 import { buildHreflang } from "@/lib/seo"
-import { cloudinaryUrl, timeAgo, formatDate } from "@/lib/utils"
+import { cloudinaryUrl, timeAgo } from "@/lib/utils"
 import type { PublicShortStory } from "@/lib/api/shortStoriesPublic"
 import ShareBar from "@/components/article/ShareBar"
 
@@ -148,33 +148,6 @@ export default async function StoryPage({ params }: PageProps) {
             >
               {story.title}
             </h1>
-
-            <div
-              className="flex flex-wrap items-center gap-x-4 gap-y-1 pb-5 mb-6 text-sm"
-              style={{ color: "var(--text-muted)", borderBottom: "1px solid var(--border)" }}
-            >
-              {story.author && (
-                <span className="font-medium" style={{ color: "var(--text-secondary)" }}>
-                  {story.author}
-                </span>
-              )}
-              <span className="flex items-center gap-1">
-                <Clock size={13} />
-                {formatDate(story.created_at)}
-              </span>
-              {story.source_domain && (
-                <a
-                  href={story.source_url || `https://${story.source_domain}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1 transition-opacity hover:opacity-70"
-                  style={{ color: "var(--text-muted)" }}
-                >
-                  <ExternalLink size={12} />
-                  {story.source_domain}
-                </a>
-              )}
-            </div>
 
             <ShareBar articleTitle={story.title} />
 

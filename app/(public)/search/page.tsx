@@ -6,8 +6,10 @@ import Image from "next/image"
 import { useSearchParams, useRouter } from "next/navigation"
 import { Search, X, Clock, SlidersHorizontal } from "lucide-react"
 import { getArticles } from "@/lib/api/articles"
+import { getPublicShortStories } from "@/lib/api/shortStoriesPublic"
 import { getCategories } from "@/lib/api/categories"
 import type { Article, Category } from "@/lib/types"
+import type { PublicShortStory } from "@/lib/api/shortStoriesPublic"
 import { cloudinaryCropUrl, timeAgo } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
@@ -94,6 +96,44 @@ function ArticleCardSkeleton() {
   )
 }
 
+function MangoBiteCard({ story }: { story: PublicShortStory }) {
+  if (!story.slug) return null
+  return (
+    <Link href={`/mango-bite/${story.slug}`}
+      className="group flex flex-col rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5"
+      style={{ background: "var(--bg-surface)", border: "1px solid var(--border)", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
+      {story.hero_image_url ? (
+        <img src={story.hero_image_url} alt={story.title}
+          className="w-full object-cover" style={{ aspectRatio: "16/9" }} />
+      ) : (
+        <div className="flex-shrink-0 flex items-center justify-center"
+          style={{ aspectRatio: "16/9", background: "var(--bg-subtle)" }}>
+          <span className="text-3xl opacity-20">🥭</span>
+        </div>
+      )}
+      <div className="flex flex-col flex-1 p-5">
+        <span className="text-[10px] font-bold uppercase tracking-wider mb-2 block"
+          style={{ color: "var(--accent)" }}>
+          Mango Bites · {story.source_domain}
+        </span>
+        <h2 className="text-base font-semibold leading-snug line-clamp-2 mb-3 transition-colors group-hover:text-[var(--accent)]"
+          style={{ color: "var(--text-primary)" }}>
+          {story.title}
+        </h2>
+        {story.short_story_content && (
+          <p className="text-sm leading-relaxed line-clamp-2 mb-4 flex-1" style={{ color: "var(--text-muted)" }}>
+            {story.short_story_content.split("•")[1]?.trim() || story.short_story_content.slice(0, 120)}
+          </p>
+        )}
+        <div className="flex items-center gap-4 text-[11px] pt-3 mt-auto"
+          style={{ color: "var(--text-muted)", borderTop: "1px solid var(--border)" }}>
+          <span className="flex items-center gap-1"><Clock size={11} />{timeAgo(story.created_at)}</span>
+        </div>
+      </div>
+    </Link>
+  )
+}
+
 function IdleState() {
   const suggestions = ["Markets", "RBI policy", "Budget 2025", "Sensex", "Startups", "IPO"]
   return (
@@ -144,11 +184,13 @@ function SearchContent() {
   const [inputValue, setInputValue] = useState(initialQ)
   const [activeCategory, setActiveCategory] = useState(initialCategory)
   const [articles, setArticles] = useState<Article[]>([])
+  const [mangoBites, setMangoBites] = useState<PublicShortStory[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMore, setHasMore] = useState(false)
   const [page, setPage] = useState(1)
+  const [mangoBitesPage, setMangoBitesPage] = useState(1)
   const [totalCount, setTotalCount] = useState(0)
   const [error, setError] = useState("")
   const [hasSearched, setHasSearched] = useState(!!initialQ)
@@ -176,22 +218,32 @@ function SearchContent() {
 
   const runSearch = useCallback(async (pg: number, append: boolean) => {
     if (!searchQuery && !searchCategory) {
-      setArticles([]); setHasSearched(false); return
+      setArticles([]); setMangoBites([]); setHasSearched(false); return
     }
     if (pg === 1) setLoading(true)
     else setLoadingMore(true)
     setError("")
     try {
-      const res = await getArticles({
-        search: searchQuery || undefined,
-        category: searchCategory || undefined,
-        page: pg, limit: LIMIT,
-      })
-      const incoming = res.data ?? []
+      const [articlesRes, bitesRes] = await Promise.all([
+        getArticles({
+          search: searchQuery || undefined,
+          category: searchCategory || undefined,
+          page: pg, limit: LIMIT,
+        }),
+        getPublicShortStories(pg, LIMIT, { search: searchQuery || undefined }).catch(() => ({
+          data: [] as PublicShortStory[],
+          total: 0,
+          pagination: { page: pg, limit: LIMIT, totalPages: 0, hasNextPage: false, hasPrevPage: false },
+        })),
+      ])
+      const incoming = articlesRes.data ?? []
+      const incomingBites = bitesRes.data ?? []
       setArticles(prev => append ? [...prev, ...incoming] : incoming)
-      setTotalCount(res.pagination.total ?? incoming.length)
-      setHasMore((res.pagination.page ?? pg) < (res.pagination.totalPages ?? 1))
+      setMangoBites(prev => append ? [...prev, ...incomingBites] : incomingBites)
+      setTotalCount((articlesRes.pagination.total ?? incoming.length) + (bitesRes.total ?? 0))
+      setHasMore((articlesRes.pagination.page ?? pg) < (articlesRes.pagination.totalPages ?? 1))
       setPage(pg)
+      setMangoBitesPage(pg)
       setHasSearched(true)
     } catch {
       setError("Something went wrong. Please try again.")
@@ -207,7 +259,7 @@ function SearchContent() {
   }
 
   const clearSearch = () => {
-    setInputValue(""); setActiveCategory(""); setArticles([]); setHasSearched(false)
+    setInputValue(""); setActiveCategory(""); setArticles([]); setMangoBites([]); setHasSearched(false)
     inputRef.current?.focus()
   }
 
@@ -215,7 +267,7 @@ function SearchContent() {
     if (e.key === "Escape") clearSearch()
   }
 
-  const isEmpty = hasSearched && articles.length === 0 && !loading
+  const isEmpty = hasSearched && articles.length === 0 && mangoBites.length === 0 && !loading
 
   return (
     <div style={{ background: "var(--bg)", minHeight: "100vh" }}>
@@ -301,21 +353,30 @@ function SearchContent() {
         {isEmpty && <EmptyState query={searchQuery} />}
 
         {!loading && articles.length > 0 && (
-          <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {articles.map(article => <ArticleCard key={article.id} article={article} />)}
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {articles.map(article => <ArticleCard key={article.id} article={article} />)}
+          </div>
+        )}
 
-            {hasMore && (
-              <div className="mt-10 flex justify-center">
-                <button onClick={() => runSearch(page + 1, true)} disabled={loadingMore}
-                  className="flex items-center gap-2 px-8 py-3 rounded-xl text-sm font-semibold transition-opacity disabled:opacity-50 hover:opacity-80"
-                  style={{ background: "var(--bg-surface)", border: "1px solid var(--border)", color: "var(--text-primary)" }}>
-                  {loadingMore ? <><LoadingSpinner size={14} />Loading…</> : "Load more results"}
-                </button>
-              </div>
-            )}
-          </>
+        {!loading && mangoBites.length > 0 && (
+          <div className="mt-8">
+            <h2 className="text-sm font-bold uppercase tracking-wider mb-4" style={{ color: "var(--text-muted)" }}>
+              Mango Bites
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {mangoBites.map(story => <MangoBiteCard key={story.id} story={story} />)}
+            </div>
+          </div>
+        )}
+
+        {hasMore && !loading && (
+          <div className="mt-10 flex justify-center">
+            <button onClick={() => runSearch(page + 1, true)} disabled={loadingMore}
+              className="flex items-center gap-2 px-8 py-3 rounded-xl text-sm font-semibold transition-opacity disabled:opacity-50 hover:opacity-80"
+              style={{ background: "var(--bg-surface)", border: "1px solid var(--border)", color: "var(--text-primary)" }}>
+              {loadingMore ? <><LoadingSpinner size={14} />Loading…</> : "Load more results"}
+            </button>
+          </div>
         )}
       </div>
     </div>

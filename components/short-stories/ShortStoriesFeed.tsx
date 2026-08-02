@@ -14,6 +14,8 @@ interface ShortStoriesFeedProps {
   initialStories: PublicShortStory[]
   initialHasMore: boolean
   initialError?: string | null
+  startSlug?: string | null
+  hideExternalLink?: boolean
 }
 
 const PREFETCH_TRIGGER = 8
@@ -24,7 +26,7 @@ function sortStoriesByViewed(stories: PublicShortStory[], viewedIds: string[]): 
   return [...stories.filter(s => !viewedSet.has(s.id)), ...stories.filter(s => viewedSet.has(s.id))]
 }
 
-export default function ShortStoriesFeed({ initialStories, initialHasMore, initialError }: ShortStoriesFeedProps) {
+export default function ShortStoriesFeed({ initialStories, initialHasMore, initialError, startSlug, hideExternalLink }: ShortStoriesFeedProps) {
   const router = useRouter()
 
   const viewedIdsRef = useRef<string[]>([])
@@ -184,6 +186,21 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
     return () => observer.disconnect()
   }, [hasMore, loadingMore, loadMore])
 
+  // Scroll to starting story if startSlug is provided
+  useEffect(() => {
+    if (!startSlug || stories.length === 0) return
+    const container = scrollContainerRef.current
+    if (!container) return
+
+    const startIndex = stories.findIndex((s) => s.slug === startSlug)
+    if (startIndex > 0) {
+      const windowHeight = container.clientHeight
+      container.scrollTop = startIndex * windowHeight
+      setActiveIndex(startIndex)
+      activeIndexRef.current = startIndex
+    }
+  }, [startSlug, stories])
+
   const isEmpty = stories.length === 0 && !loadingMore
 
   return (
@@ -243,7 +260,7 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
         )}
 
         {stories.map((story) => (
-          <ShortStoryCardMobile key={story.id} story={story} />
+          <ShortStoryCardMobile key={story.id} story={story} hideExternalLink={hideExternalLink} />
         ))}
 
         {/* Done card — fresh phase: transition to older stories */}

@@ -31,7 +31,7 @@ export interface PublicShortStoryResponse {
 export async function getPublicShortStories(
   page = 1,
   limit = 10,
-  options?: { days?: number; exclude?: string[] },
+  options?: { days?: number; exclude?: string[]; search?: string },
 ): Promise<PublicShortStoriesResponse> {
   const params = new URLSearchParams()
   params.set("page", String(page))
@@ -40,6 +40,7 @@ export async function getPublicShortStories(
   if (options?.exclude && options.exclude.length > 0) {
     params.set("exclude", options.exclude.join(","))
   }
+  if (options?.search) params.set("search", options.search)
   const url = `/api/backend/mango-bites?${params.toString()}`
   console.log("[ShortStories] Fetching:", url)
   const res = await fetch(url)

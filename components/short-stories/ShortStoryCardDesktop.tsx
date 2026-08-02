@@ -6,6 +6,7 @@ import { Clock } from "lucide-react"
 import { cloudinaryUrl, timeAgo } from "@/lib/utils"
 import type { PublicShortStory } from "@/lib/api/shortStoriesPublic"
 
+
 interface ShortStoryCardDesktopProps {
   story: PublicShortStory
 }
@@ -41,7 +42,7 @@ export default function ShortStoryCardDesktop({ story }: ShortStoryCardDesktopPr
       {/* Text — right side */}
       <div className="flex-1 min-w-0 flex flex-col">
         <h3
-          className="text-base font-bold leading-snug line-clamp-2"
+          className="text-lg font-bold leading-snug line-clamp-2"
           style={{ color: "var(--text-primary)" }}
         >
           {story.title}

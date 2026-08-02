@@ -21,22 +21,22 @@ const base: React.CSSProperties = {
   transition: "opacity 150ms",
 }
 
-export default function ShareBar({ articleTitle }: { articleTitle: string }) {
+export default function ShareBar({ articleTitle, url }: { articleTitle: string; url?: string }) {
   const [copied, setCopied] = useState(false)
 
   const shareTwitter = () => {
     const text = encodeURIComponent(articleTitle)
-    const url = encodeURIComponent(window.location.href)
-    window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, "_blank")
+    const shareUrl = encodeURIComponent(url || window.location.href)
+    window.open(`https://twitter.com/intent/tweet?text=${text}&url=${shareUrl}`, "_blank")
   }
 
   const shareWhatsApp = () => {
-    const text = encodeURIComponent(`${articleTitle} ${window.location.href}`)
+    const text = encodeURIComponent(`${articleTitle} ${url || window.location.href}`)
     window.open(`https://wa.me/?text=${text}`, "_blank")
   }
 
   const copyLink = () => {
-    navigator.clipboard.writeText(window.location.href)
+    navigator.clipboard.writeText(url || window.location.href)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }

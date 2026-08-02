@@ -1,13 +1,13 @@
 "use client"
 
 import { useState, useEffect, useRef, useCallback } from "react"
-import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { Search, X, TrendingUp, ArrowRight } from "lucide-react"
 import { getArticles } from "@/lib/api/articles"
+import { getPublicShortStories } from "@/lib/api/shortStoriesPublic"
 import type { Article } from "@/lib/types"
-import { cloudinaryCropUrl, timeAgo } from "@/lib/utils"
-import { applyCropStyle } from "@/lib/crop"
+import type { PublicShortStory } from "@/lib/api/shortStoriesPublic"
+import { timeAgo } from "@/lib/utils"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 import { useFocusTrap } from "@/hooks/useFocusTrap"
 
@@ -37,6 +37,7 @@ export default function SearchOverlay({ open, onClose }: Props) {
 
   const [query, setQuery] = useState("")
   const [results, setResults] = useState<Article[]>([])
+  const [mangoBites, setMangoBites] = useState<PublicShortStory[]>([])
   const [loading, setLoading] = useState(false)
   const [searched, setSearched] = useState(false)
 
@@ -51,6 +52,7 @@ export default function SearchOverlay({ open, onClose }: Props) {
       document.body.style.overflow = ""
       setQuery("")
       setResults([])
+      setMangoBites([])
       setSearched(false)
       setLoading(false)
     }
@@ -67,15 +69,24 @@ export default function SearchOverlay({ open, onClose }: Props) {
   useEffect(() => {
     if (debouncedQuery.length < 2) {
       setResults([])
+      setMangoBites([])
       setSearched(false)
       setLoading(false)
       return
     }
     let cancelled = false
     setLoading(true)
-    getArticles({ search: debouncedQuery, limit: 6 })
-      .then(res => { if (!cancelled) { setResults(res.data ?? []); setSearched(true) } })
-      .catch(() => { if (!cancelled) { setResults([]); setSearched(true) } })
+    Promise.all([
+      getArticles({ search: debouncedQuery, limit: 6 }).catch(() => ({ data: [] as Article[] })),
+      getPublicShortStories(1, 3, { search: debouncedQuery }).catch(() => ({ data: [] as PublicShortStory[] })),
+    ])
+      .then(([articlesRes, bitesRes]) => {
+        if (!cancelled) {
+          setResults(articlesRes.data ?? [])
+          setMangoBites(bitesRes.data ?? [])
+          setSearched(true)
+        }
+      })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
   }, [debouncedQuery])
@@ -83,6 +94,11 @@ export default function SearchOverlay({ open, onClose }: Props) {
   const goToArticle = useCallback((slug: string) => {
     onClose()
     router.push(`/article/${slug}`)
+  }, [router, onClose])
+
+  const goToMangoBite = useCallback((slug: string) => {
+    onClose()
+    router.push(`/mango-bite/${slug}`)
   }, [router, onClose])
 
   const goToSearch = useCallback((term?: string) => {
@@ -160,7 +176,7 @@ export default function SearchOverlay({ open, onClose }: Props) {
           </form>
         </div>
         <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-8" style={{ minHeight: 0 }}>
-          <Results query={query} debouncedQuery={debouncedQuery} results={results} loading={loading} searched={searched} onArticleClick={goToArticle} onTermClick={goToSearch} onViewAll={() => goToSearch()} />
+          <Results query={query} debouncedQuery={debouncedQuery} results={results} mangoBites={mangoBites} loading={loading} searched={searched} onArticleClick={goToArticle} onMangoBiteClick={goToMangoBite} onTermClick={goToSearch} onViewAll={() => goToSearch()} />
         </div>
       </div>
 
@@ -191,7 +207,7 @@ export default function SearchOverlay({ open, onClose }: Props) {
             )}
           </form>
           <div style={{ maxHeight: "440px", overflowY: "auto" }}>
-            <Results query={query} debouncedQuery={debouncedQuery} results={results} loading={loading} searched={searched} onArticleClick={goToArticle} onTermClick={goToSearch} onViewAll={() => goToSearch()} desktop />
+            <Results query={query} debouncedQuery={debouncedQuery} results={results} mangoBites={mangoBites} loading={loading} searched={searched} onArticleClick={goToArticle} onMangoBiteClick={goToMangoBite} onTermClick={goToSearch} onViewAll={() => goToSearch()} desktop />
           </div>
         </div>
       </div>
@@ -206,20 +222,23 @@ export default function SearchOverlay({ open, onClose }: Props) {
 }
 
 function Results({
-  query, debouncedQuery, results, loading, searched,
-  onArticleClick, onTermClick, onViewAll, desktop = false,
+  query, debouncedQuery, results, mangoBites, loading, searched,
+  onArticleClick, onMangoBiteClick, onTermClick, onViewAll, desktop = false,
 }: {
   query: string
   debouncedQuery: string
   results: Article[]
+  mangoBites: PublicShortStory[]
   loading: boolean
   searched: boolean
   onArticleClick: (slug: string) => void
+  onMangoBiteClick: (slug: string) => void
   onTermClick: (term: string) => void
   onViewAll: () => void
   desktop?: boolean
 }) {
   const pad = desktop ? "p-3" : "py-3"
+  const hasResults = results.length > 0 || mangoBites.length > 0
 
   if (!query || query.trim().length < 2) {
     return (
@@ -252,7 +271,7 @@ function Results({
     )
   }
 
-  if (searched && results.length === 0) {
+  if (searched && !hasResults) {
     return (
       <div className={`${pad} px-3 py-5`}>
         <p className="text-sm" style={{ color: "var(--text-muted)" }}>
@@ -262,41 +281,71 @@ function Results({
     )
   }
 
-  if (results.length === 0) return null
+  if (!hasResults) return null
 
   return (
     <div className={pad}>
-      <SectionLabel>Results</SectionLabel>
-      {results.map(article => (
-        <button key={article.id} type="button" onClick={() => onArticleClick(article.slug)} className="w-full flex items-start gap-3 px-3 py-3 rounded-xl text-left transition-colors hover:bg-[var(--bg-subtle)]">
-          <div className="flex-shrink-0 rounded-lg overflow-hidden"
-            style={{ width: "56px", aspectRatio: "16/9", background: "var(--bg-subtle)" }}>
-            {article.cover_image && (
-              <ArticleCoverImage
-                src={article.cover_image}
-                alt=""
-                crop={article.cover_crop ?? null}
-                cloudW={112}
-                cloudH={63}
-                noHover
-              />
-            )}
-          </div>
-          <div className="flex-1 min-w-0">
-            {article.category_name && (
-              <span className="text-[10px] font-bold uppercase tracking-wider block mb-0.5" style={{ color: article.category_color ?? "var(--accent)" }}>
-                {article.category_name}
-              </span>
-            )}
-            <p className="text-sm font-medium leading-snug line-clamp-2" style={{ color: "var(--text-primary)" }}>
-              {article.title}
-            </p>
-            <p className="text-[11px] mt-1" style={{ color: "var(--text-muted)" }}>
-              {timeAgo(article.published_at)}
-            </p>
-          </div>
-        </button>
-      ))}
+      {results.length > 0 && (
+        <>
+          <SectionLabel>Articles</SectionLabel>
+          {results.map(article => (
+            <button key={article.id} type="button" onClick={() => onArticleClick(article.slug)} className="w-full flex items-start gap-3 px-3 py-3 rounded-xl text-left transition-colors hover:bg-[var(--bg-subtle)]">
+              <div className="flex-shrink-0 rounded-lg overflow-hidden"
+                style={{ width: "56px", aspectRatio: "16/9", background: "var(--bg-subtle)" }}>
+                {article.cover_image && (
+                  <ArticleCoverImage
+                    src={article.cover_image}
+                    alt=""
+                    crop={article.cover_crop ?? null}
+                    cloudW={112}
+                    cloudH={63}
+                    noHover
+                  />
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                {article.category_name && (
+                  <span className="text-[10px] font-bold uppercase tracking-wider block mb-0.5" style={{ color: article.category_color ?? "var(--accent)" }}>
+                    {article.category_name}
+                  </span>
+                )}
+                <p className="text-sm font-medium leading-snug line-clamp-2" style={{ color: "var(--text-primary)" }}>
+                  {article.title}
+                </p>
+                <p className="text-[11px] mt-1" style={{ color: "var(--text-muted)" }}>
+                  {timeAgo(article.published_at)}
+                </p>
+              </div>
+            </button>
+          ))}
+        </>
+      )}
+      {mangoBites.length > 0 && (
+        <>
+          <SectionLabel>Mango Bites</SectionLabel>
+          {mangoBites.filter(s => s.slug).map(story => (
+            <button key={story.id} type="button" onClick={() => onMangoBiteClick(story.slug!)} className="w-full flex items-start gap-3 px-3 py-3 rounded-xl text-left transition-colors hover:bg-[var(--bg-subtle)]">
+              <div className="flex-shrink-0 rounded-lg overflow-hidden"
+                style={{ width: "56px", aspectRatio: "16/9", background: "var(--bg-subtle)" }}>
+                {story.hero_image_url && (
+                  <img src={story.hero_image_url} alt="" className="w-full h-full object-cover" />
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-wider block mb-0.5" style={{ color: "var(--accent)" }}>
+                  {story.source_domain}
+                </span>
+                <p className="text-sm font-medium leading-snug line-clamp-2" style={{ color: "var(--text-primary)" }}>
+                  {story.title}
+                </p>
+                <p className="text-[11px] mt-1" style={{ color: "var(--text-muted)" }}>
+                  {timeAgo(story.created_at)}
+                </p>
+              </div>
+            </button>
+          ))}
+        </>
+      )}
       <button type="button" onClick={onViewAll} className="w-full flex items-center justify-between px-3 py-3 mt-1 rounded-xl transition-colors hover:bg-[var(--bg-subtle)]">
         <span className="text-sm font-semibold" style={{ color: "var(--accent)" }}>
           See all results for "{debouncedQuery}"

@@ -7,12 +7,14 @@ import { ArrowLeft, ExternalLink } from "lucide-react"
 import { cloudinaryUrl } from "@/lib/utils"
 import { useStoryLayout } from "@/lib/useStoryLayout"
 import type { PublicShortStory } from "@/lib/api/shortStoriesPublic"
+import ShareBar from "@/components/article/ShareBar"
 
 interface ShortStoryCardMobileProps {
   story: PublicShortStory
+  hideExternalLink?: boolean
 }
 
-export default function ShortStoryCardMobile({ story }: ShortStoryCardMobileProps) {
+export default function ShortStoryCardMobile({ story, hideExternalLink }: ShortStoryCardMobileProps) {
   const router = useRouter()
   const { layout, containerRef, measureRef } = useStoryLayout(story.short_story_content)
 
@@ -66,18 +68,20 @@ export default function ShortStoryCardMobile({ story }: ShortStoryCardMobileProp
         </button>
 
         {/* Open in new page button */}
-        <Link
-          href={storyHref}
-          className="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center rounded-full transition-opacity active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          style={{
-            background: "rgba(0,0,0,0.45)",
-            backdropFilter: "blur(8px)",
-            WebkitBackdropFilter: "blur(8px)",
-          }}
-          aria-label="Open story in new page"
-        >
-          <ExternalLink size={18} color="#fff" />
-        </Link>
+        {!hideExternalLink && (
+          <Link
+            href={storyHref}
+            className="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center rounded-full transition-opacity active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            style={{
+              background: "rgba(0,0,0,0.45)",
+              backdropFilter: "blur(8px)",
+              WebkitBackdropFilter: "blur(8px)",
+            }}
+            aria-label="Open story in new page"
+          >
+            <ExternalLink size={18} color="#fff" />
+          </Link>
+        )}
       </div>
 
       {/* Content — remaining space */}
@@ -94,6 +98,11 @@ export default function ShortStoryCardMobile({ story }: ShortStoryCardMobileProp
             {story.title}
           </h2>
         </Link>
+
+        <ShareBar
+          articleTitle={story.title}
+          url={typeof window !== "undefined" ? `${window.location.origin}${storyHref}` : undefined}
+        />
 
         {visibleBullets.length > 0 && (
           <div className="mt-4 flex-1 overflow-hidden">
