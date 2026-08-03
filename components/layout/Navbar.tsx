@@ -355,7 +355,7 @@ export default function Navbar() {
         {/* Mobile Category Tabs */}
         <div className="md:hidden" style={{ borderTop: "1px solid var(--border)" }}>
           <div className="overflow-x-auto scrollbar-none">
-            <div className="flex items-center px-4 gap-3 scrollbar-none">
+            <div className="flex items-center px-4 gap-2 scrollbar-none">
               <Link href="/" aria-current={isActive("/") ? "page" : undefined}
                 className="shrink-0 px-3 py-2.5 text-[12px] font-medium tracking-wide transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) rounded-sm"
                 style={{

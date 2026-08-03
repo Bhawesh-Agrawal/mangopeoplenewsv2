@@ -2,7 +2,7 @@
 
 import { memo, useMemo } from "react"
 import Link from "next/link"
-import { ArrowRight, Clock } from "lucide-react"
+import { Clock } from "lucide-react"
 import { cloudinaryCropUrl, timeAgo } from "@/lib/utils"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 import type { Article, Category, Quote } from "@/lib/types"
@@ -239,8 +239,9 @@ const CategoryBlock = memo(function CategoryBlock({
 
   return (
     <div id={category.slug} className="py-8 scroll-mt-28" style={{ borderTop: "1px solid var(--border)" }}>
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex items-center mb-6">
+        <Link href={`/category/${category.slug}`}
+          className="flex items-center gap-2.5 min-w-0 group transition-opacity duration-200 hover:opacity-70">
           <div className="w-1.5 h-7 rounded-full flex-shrink-0" style={{ background: category.color }} />
           <h2 className="text-display-lg font-bold tracking-tight uppercase truncate"
             style={{ color: "var(--text-primary)" }}>
@@ -252,11 +253,6 @@ const CategoryBlock = memo(function CategoryBlock({
               {category.article_count} stories
             </span>
           )}
-        </div>
-        <Link href={`/category/${category.slug}`}
-          className="flex items-center gap-1.5 text-xs font-bold tracking-wide uppercase flex-shrink-0 whitespace-nowrap transition-all duration-200 hover:gap-2.5"
-          style={{ color: category.color }}>
-          Read more <ArrowRight size={12} />
         </Link>
       </div>
 

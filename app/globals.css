@@ -261,13 +261,13 @@ img { display: block; max-width: 100%; }
 
 .text-body-lg {
   font-family: var(--font-body);
-  font-size: 0.9375rem; /* 15px */
+  font-size: 1.0625rem; /* 17px */
   font-weight: 400;
-  line-height: 1.6;
+  line-height: 1.75;
   letter-spacing: 0;
 }
 @media (min-width: 1024px) {
-  .text-body-lg { font-size: 1rem; /* 16px */ }
+  .text-body-lg { font-size: 1.125rem; /* 18px */ }
 }
 
 .text-body-md {
@@ -505,7 +505,7 @@ img { display: block; max-width: 100%; }
 /* ── Article prose ── */
 .prose-article h2 {
   font-family: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
-  font-size: 1.4rem;
+  font-size: 1.55rem;
   font-weight: 800;
   line-height: 1.2;
   color: var(--text-primary);
@@ -514,14 +514,14 @@ img { display: block; max-width: 100%; }
 }
 .prose-article h3 {
   font-family: 'DM Sans', system-ui, sans-serif;
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   font-weight: 700;
   color: var(--text-primary);
   margin-top: 1.2em;
   margin-bottom: 0.4em;
 }
 .prose-article p {
-  margin: 0.8em 0;
+  margin: 0.9em 0;
   color: var(--text-secondary);
 }
 .prose-article strong { font-weight: 600; color: var(--text-primary); }
