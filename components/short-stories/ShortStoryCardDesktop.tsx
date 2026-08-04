@@ -6,6 +6,10 @@ import { Clock } from "lucide-react"
 import { cloudinaryUrl, timeAgo } from "@/lib/utils"
 import type { PublicShortStory } from "@/lib/api/shortStoriesPublic"
 
+function isHtmlContent(content: string): boolean {
+  return /<[a-z][\s\S]*>/i.test(content)
+}
+
 
 interface ShortStoryCardDesktopProps {
   story: PublicShortStory
@@ -50,24 +54,36 @@ export default function ShortStoryCardDesktop({ story }: ShortStoryCardDesktopPr
 
         {story.short_story_content && (
           <div className="mt-1.5 line-clamp-3">
-            {story.short_story_content
-              .split(/\s*[•\u2022\u25CF\u25AA]\s*/)
-              .map((s) => s.trim())
-              .filter(Boolean)
-              .map((line, i) => (
-                <p
-                  key={i}
-                  className="text-sm leading-relaxed flex gap-1.5"
-                  style={{
-                    color: "var(--text-secondary)",
-                    wordBreak: "break-word",
-                    overflowWrap: "break-word",
-                  }}
-                >
-                  <span className="flex-shrink-0" style={{ color: "var(--accent)" }}>•</span>
-                  <span>{line}</span>
-                </p>
-              ))}
+            {isHtmlContent(story.short_story_content) ? (
+              <div
+                className="text-sm leading-relaxed story-content-desktop"
+                style={{
+                  color: "var(--text-secondary)",
+                  wordBreak: "break-word",
+                  overflowWrap: "break-word",
+                }}
+                dangerouslySetInnerHTML={{ __html: story.short_story_content }}
+              />
+            ) : (
+              story.short_story_content
+                .split(/\s*[•\u2022\u25CF\u25AA]\s*/)
+                .map((s) => s.trim())
+                .filter(Boolean)
+                .map((line, i) => (
+                  <p
+                    key={i}
+                    className="text-sm leading-relaxed flex gap-1.5"
+                    style={{
+                      color: "var(--text-secondary)",
+                      wordBreak: "break-word",
+                      overflowWrap: "break-word",
+                    }}
+                  >
+                    <span className="flex-shrink-0" style={{ color: "var(--accent)" }}>•</span>
+                    <span>{line}</span>
+                  </p>
+                ))
+            )}
           </div>
         )}
 

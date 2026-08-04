@@ -9,6 +9,10 @@ import { useStoryLayout } from "@/lib/useStoryLayout"
 import type { PublicShortStory } from "@/lib/api/shortStoriesPublic"
 import ShareBar from "@/components/article/ShareBar"
 
+function isHtmlContent(content: string): boolean {
+  return /<[a-z][\s\S]*>/i.test(content)
+}
+
 interface ShortStoryCardMobileProps {
   story: PublicShortStory
   hideExternalLink?: boolean
@@ -16,9 +20,10 @@ interface ShortStoryCardMobileProps {
 
 export default function ShortStoryCardMobile({ story, hideExternalLink }: ShortStoryCardMobileProps) {
   const router = useRouter()
-  const { layout, containerRef, measureRef } = useStoryLayout(story.short_story_content)
+  const isHtml = story.short_story_content ? isHtmlContent(story.short_story_content) : false
+  const { layout, containerRef, measureRef } = useStoryLayout(isHtml ? null : story.short_story_content)
 
-  const bullets = story.short_story_content
+  const bullets = !isHtml && story.short_story_content
     ? story.short_story_content
         .split(/\s*[•\u2022\u25CF\u25AA]\s*/)
         .map((s) => s.trim())
@@ -104,7 +109,18 @@ export default function ShortStoryCardMobile({ story, hideExternalLink }: ShortS
           url={typeof window !== "undefined" ? `${window.location.origin}${storyHref}` : undefined}
         />
 
-        {visibleBullets.length > 0 && (
+        {isHtml && story.short_story_content ? (
+          <div
+            className="mt-4 flex-1 overflow-auto story-content-mobile"
+            style={{
+              fontSize: `${layout.fontSize}px`,
+              color: "var(--text-secondary)",
+              wordBreak: "break-word",
+              overflowWrap: "break-word",
+            }}
+            dangerouslySetInnerHTML={{ __html: story.short_story_content }}
+          />
+        ) : visibleBullets.length > 0 ? (
           <div className="mt-4 flex-1 overflow-hidden">
             {visibleBullets.map((line, i, arr) => (
               <p
@@ -123,7 +139,7 @@ export default function ShortStoryCardMobile({ story, hideExternalLink }: ShortS
               </p>
             ))}
           </div>
-        )}
+        ) : null}
       </div>
 
       {/* Hidden measurement div for text height calculation */}

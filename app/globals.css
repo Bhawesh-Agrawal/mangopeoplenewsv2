@@ -485,6 +485,80 @@ img { display: block; max-width: 100%; }
 .img-zoom img { transition: transform 0.4s ease; }
 .img-zoom:hover img { transform: scale(1.03); }
 
+/* ── Mango-Bite Story Content (HTML rendering) ── */
+.story-content p,
+.story-content-mobile p,
+.story-content-desktop p,
+.story-content-preview p {
+  margin: 0.5em 0;
+  line-height: 1.75;
+}
+.story-content a,
+.story-content-mobile a,
+.story-content-desktop a,
+.story-content-preview a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+.story-content a.mention-article,
+.story-content-mobile a.mention-article,
+.story-content-desktop a.mention-article,
+.story-content-preview a.mention-article {
+  color: var(--accent);
+  background: var(--accent-light);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+  transition: background 0.15s;
+}
+.story-content a.mention-article:hover,
+.story-content-mobile a.mention-article:hover,
+.story-content-desktop a.mention-article:hover,
+.story-content-preview a.mention-article:hover {
+  background: var(--accent);
+  color: #fff;
+}
+.story-content a.external-link,
+.story-content-mobile a.external-link,
+.story-content-desktop a.external-link,
+.story-content-preview a.external-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 500;
+}
+.story-content ul,
+.story-content-mobile ul,
+.story-content-desktop ul,
+.story-content-preview ul {
+  list-style: disc;
+  padding-left: 1.5em;
+  margin: 0.5em 0;
+}
+.story-content ol,
+.story-content-mobile ol,
+.story-content-desktop ol,
+.story-content-preview ol {
+  list-style: decimal;
+  padding-left: 1.5em;
+  margin: 0.5em 0;
+}
+.story-content li,
+.story-content-mobile li,
+.story-content-desktop li,
+.story-content-preview li {
+  margin: 0.2em 0;
+  line-height: 1.75;
+}
+.story-content li::marker,
+.story-content-mobile li::marker,
+.story-content-desktop li::marker,
+.story-content-preview li::marker {
+  color: var(--accent);
+}
+
 .cat-article-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 24px rgba(0,0,0,0.08);

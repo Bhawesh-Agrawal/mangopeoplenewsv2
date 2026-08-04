@@ -1,8 +1,16 @@
 "use client"
 
-import { useState } from "react"
-import { X } from "lucide-react"
+import { useState, useEffect, useCallback, useRef } from "react"
+import dynamic from "next/dynamic"
+import { X, Link as LinkIcon, ExternalLink } from "lucide-react"
 import type { ShortStory } from "@/types/shortStory"
+import { setContentPreselectedText } from "@/components/editor/ContentMentionExtension"
+import { setExternalLinkPreselectedText } from "@/components/editor/externalLinkNode"
+
+const MangoBiteEditor = dynamic(
+  () => import("@/components/editor/MangoBiteEditor"),
+  { ssr: false }
+)
 
 interface EditTextModalProps {
   story: ShortStory
@@ -10,11 +18,46 @@ interface EditTextModalProps {
   onSave: (storyId: string, patch: { title: string; short_story_content: string }) => void
 }
 
+function stripHtml(html: string): string {
+  return html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim()
+}
+
 export default function EditTextModal({ story, onClose, onSave }: EditTextModalProps) {
   const [title, setTitle] = useState(story.title)
-  const [content, setContent] = useState(story.short_story_content ?? "")
+  const [htmlContent, setHtmlContent] = useState(story.short_story_content ?? "")
+  const editorRef = useRef<any>(null)
 
-  const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0
+  const wordCount = htmlContent.trim()
+    ? stripHtml(htmlContent).split(/\s+/).filter(Boolean).length
+    : 0
+
+  const handleSave = useCallback(() => {
+    if (!editorRef.current) return
+    const content = editorRef.current.getHTML()
+    onSave(story.id, { title, short_story_content: content })
+  }, [title, story.id, onSave])
+
+  const handleInternalLink = useCallback(() => {
+    const editor = editorRef.current
+    if (!editor) return
+    const { from, to } = editor.state.selection
+    const selectedText = from !== to
+      ? editor.state.doc.textBetween(from, to)
+      : ""
+    if (selectedText) setContentPreselectedText(selectedText)
+    editor.chain().focus().insertContent("@").run()
+  }, [])
+
+  const handleExternalLink = useCallback(() => {
+    const editor = editorRef.current
+    if (!editor) return
+    const { from, to } = editor.state.selection
+    const selectedText = from !== to
+      ? editor.state.doc.textBetween(from, to)
+      : ""
+    if (selectedText) setExternalLinkPreselectedText(selectedText)
+    editor.chain().focus().insertContent("*").run()
+  }, [])
 
   return (
     <div
@@ -23,14 +66,14 @@ export default function EditTextModal({ story, onClose, onSave }: EditTextModalP
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-5"
+        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-5"
         style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-bold" style={{ color: "var(--text-primary)" }}>
-            Edit Text
+            Edit Story
           </h3>
           <button
             onClick={onClose}
@@ -56,21 +99,51 @@ export default function EditTextModal({ story, onClose, onSave }: EditTextModalP
           }}
         />
 
-        {/* Short story field */}
+        {/* Toolbar */}
         <label className="block mb-1 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
-          Short Story
+          Content
         </label>
-        <textarea
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          rows={6}
-          className="w-full px-3 py-2.5 rounded-xl text-sm outline-none resize-none mb-1"
+        <div
+          className="flex items-center gap-0.5 px-2 py-1.5 rounded-xl mb-2"
           style={{
             background: "var(--bg-subtle)",
             border: "1px solid var(--border)",
-            color: "var(--text-primary)",
           }}
-        />
+        >
+          <button
+            onClick={handleInternalLink}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors hover:bg-[var(--bg-muted)]"
+            style={{ color: "var(--text-secondary)" }}
+            title="Link to article or mango-bite"
+          >
+            <LinkIcon size={13} style={{ color: "#10b981" }} />
+            Internal Link
+          </button>
+          <button
+            onClick={handleExternalLink}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors hover:bg-[var(--bg-muted)]"
+            style={{ color: "var(--text-secondary)" }}
+            title="External link (nofollow)"
+          >
+            <ExternalLink size={13} style={{ color: "#6366f1" }} />
+            External Link
+          </button>
+        </div>
+
+        {/* TipTap editor */}
+        <div
+          className="rounded-xl overflow-hidden mb-1"
+          style={{
+            border: "1px solid var(--border)",
+            background: "var(--bg-subtle)",
+          }}
+        >
+          <MangoBiteEditor
+            content={story.short_story_content ?? ""}
+            onUpdate={(html: string) => setHtmlContent(html)}
+            editorRef={editorRef}
+          />
+        </div>
         <p className="text-[11px] mb-4" style={{ color: wordCount >= 80 && wordCount <= 100 ? "var(--positive)" : "var(--text-faint)" }}>
           {wordCount} words {wordCount >= 80 && wordCount <= 100 ? "— ideal length" : "(target: 80-100 words)"}
         </p>
@@ -85,8 +158,8 @@ export default function EditTextModal({ story, onClose, onSave }: EditTextModalP
             Cancel
           </button>
           <button
-            onClick={() => onSave(story.id, { title, short_story_content: content })}
-            disabled={!title.trim() || !content.trim()}
+            onClick={handleSave}
+            disabled={!title.trim() || !htmlContent.trim()}
             className="px-4 py-2 rounded-xl text-sm font-semibold text-white transition-colors disabled:opacity-40"
             style={{ background: "var(--accent)" }}
           >

@@ -12,6 +12,14 @@ import ShareBar from "@/components/article/ShareBar"
 
 export const revalidate = 3600
 
+function isHtmlContent(content: string): boolean {
+  return /<[a-z][\s\S]*>/i.test(content)
+}
+
+function stripHtml(html: string): string {
+  return html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim()
+}
+
 interface PageProps {
   params: Promise<{ slug: string }>
 }
@@ -31,7 +39,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const siteUrl = getSiteUrl()
   const title = story.title
   const desc = story.short_story_content
-    ? story.short_story_content.split(/\s*[•\u2022\u25CF\u25AA]\s*/).filter(Boolean).join(" ").slice(0, 160)
+    ? isHtmlContent(story.short_story_content)
+      ? stripHtml(story.short_story_content).slice(0, 160)
+      : story.short_story_content.split(/\s*[•\u2022\u25CF\u25AA]\s*/).filter(Boolean).join(" ").slice(0, 160)
     : `Read "${story.title}" on Mango People News`
   const image = story.hero_image_url
     ? cloudinaryUrl(story.hero_image_url, 1200, 630)
@@ -78,14 +88,18 @@ export default async function StoryPage({ params }: PageProps) {
   const siteUrl = getSiteUrl()
 
   const bullets = story.short_story_content
-    ? story.short_story_content.split(/\s*[•\u2022\u25CF\u25AA]\s*/).map(s => s.trim()).filter(Boolean)
+    ? isHtmlContent(story.short_story_content)
+      ? []
+      : story.short_story_content.split(/\s*[•\u2022\u25CF\u25AA]\s*/).map(s => s.trim()).filter(Boolean)
     : []
+
+  const isHtml = story.short_story_content ? isHtmlContent(story.short_story_content) : false
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     "headline": story.title,
-    "description": bullets.join(" "),
+    "description": isHtml ? stripHtml(story.short_story_content ?? "").slice(0, 300) : bullets.join(" "),
     "image": story.hero_image_url ? [cloudinaryUrl(story.hero_image_url, 1200, 675)] : [],
     "datePublished": story.created_at,
     "dateModified": story.updated_at || story.created_at,
@@ -167,7 +181,17 @@ export default async function StoryPage({ params }: PageProps) {
               </figure>
             )}
 
-            {bullets.length > 0 && (
+            {isHtml && story.short_story_content ? (
+              <div
+                className="space-y-4 mb-8 story-content"
+                style={{
+                  color: "var(--text-secondary)",
+                  wordBreak: "break-word",
+                  overflowWrap: "break-word",
+                }}
+                dangerouslySetInnerHTML={{ __html: story.short_story_content }}
+              />
+            ) : bullets.length > 0 ? (
               <div className="space-y-4 mb-8">
                 {bullets.map((line, i) => (
                   <p
@@ -184,7 +208,7 @@ export default async function StoryPage({ params }: PageProps) {
                   </p>
                 ))}
               </div>
-            )}
+            ) : null}
 
             <div
               className="flex items-center gap-4 pt-6 mt-8 text-sm"

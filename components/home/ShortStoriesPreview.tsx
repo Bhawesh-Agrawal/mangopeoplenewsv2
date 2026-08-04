@@ -8,8 +8,13 @@ import { getViewedStoryIds } from "@/lib/viewedStories"
 import { cloudinaryUrl, timeAgo } from "@/lib/utils"
 import ShortStoriesOverlay from "@/components/short-stories/ShortStoriesOverlay"
 
+function isHtmlContent(content: string): boolean {
+  return /<[a-z][\s\S]*>/i.test(content)
+}
+
 function parseBullets(content: string | null): string[] {
   if (!content) return []
+  if (isHtmlContent(content)) return []
   return content
     .split(/\s*[•\u2022\u25CF\u25AA]\s*/)
     .map((s) => s.trim())
@@ -120,7 +125,7 @@ export default function ShortStoriesPreview() {
                     style={{ color: "var(--text-primary)" }}>
                     {story.title}
                   </p>
-                  {bullets.length > 0 && (
+                  {bullets.length > 0 ? (
                     <div className="mt-2 space-y-1">
                       {bullets.map((line, i) => (
                         <p key={i} className="text-[11px] leading-snug line-clamp-2 flex gap-1"
@@ -130,7 +135,13 @@ export default function ShortStoriesPreview() {
                         </p>
                       ))}
                     </div>
-                  )}
+                  ) : story.short_story_content && isHtmlContent(story.short_story_content) ? (
+                    <div
+                      className="mt-2 text-[11px] leading-snug line-clamp-3 story-content-preview"
+                      style={{ color: "var(--text-muted)" }}
+                      dangerouslySetInnerHTML={{ __html: story.short_story_content }}
+                    />
+                  ) : null}
                   <div className="mt-2.5 text-[11px]" style={{ color: "var(--text-faint)" }}>
                     {timeAgo(story.created_at)}
                   </div>

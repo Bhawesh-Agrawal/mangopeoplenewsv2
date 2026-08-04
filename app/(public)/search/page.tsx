@@ -122,7 +122,9 @@ function MangoBiteCard({ story }: { story: PublicShortStory }) {
         </h2>
         {story.short_story_content && (
           <p className="text-sm leading-relaxed line-clamp-2 mb-4 flex-1" style={{ color: "var(--text-muted)" }}>
-            {story.short_story_content.split("•")[1]?.trim() || story.short_story_content.slice(0, 120)}
+            {/<[a-z][\s\S]*>/i.test(story.short_story_content)
+              ? story.short_story_content.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").slice(0, 120)
+              : story.short_story_content.split("•")[1]?.trim() || story.short_story_content.slice(0, 120)}
           </p>
         )}
         <div className="flex items-center gap-4 text-[11px] pt-3 mt-auto"
