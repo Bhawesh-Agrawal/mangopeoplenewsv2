@@ -2,7 +2,7 @@ import { useState, useLayoutEffect, useRef, useCallback } from "react"
 import { parseStoryBullets, isHtmlContent } from "@/lib/storyContent"
 
 const BULLET_SPACING_PX = 12
-const CHROME_PX = 185
+const CHROME_PX = 191
 
 interface StoryLayout {
   imageHeightPercent: number
@@ -32,6 +32,10 @@ const CONFIGS: Array<{ image: number; font: number }> = [
   { image: 15, font: 13 },
 ]
 
+function getVh(): number {
+  return window.visualViewport?.height ?? window.innerHeight
+}
+
 function measureLayout(
   content: string | null,
   containerEl: HTMLDivElement,
@@ -40,8 +44,7 @@ function measureLayout(
   const containerWidth = containerEl.getBoundingClientRect().width
   if (containerWidth <= 0 || !content) return { imageHeightPercent: 35, fontSize: 15, visibleBullets: 0 }
 
-  const cardRoot = containerEl.parentElement
-  const vh = cardRoot ? cardRoot.getBoundingClientRect().height : window.innerHeight
+  const vh = getVh()
   const textWidth = containerWidth - 40
   measureEl.style.width = `${textWidth}px`
 
@@ -121,13 +124,31 @@ function measureLayout(
   return { imageHeightPercent: minImage, fontSize: minFont, visibleBullets: 1 }
 }
 
+function shrinkLayout(prev: StoryLayout): StoryLayout | null {
+  const isHtml = prev.visibleBullets === 0
+  const currentIdx = CONFIGS.findIndex(
+    (c) => c.image === prev.imageHeightPercent && c.font === prev.fontSize,
+  )
+  if (currentIdx >= 0 && currentIdx < CONFIGS.length - 1) {
+    const next = CONFIGS[currentIdx + 1]
+    return { imageHeightPercent: next.image, fontSize: next.font, visibleBullets: prev.visibleBullets }
+  }
+  if (isHtml) return null
+  if (prev.visibleBullets > 1) {
+    return { ...prev, visibleBullets: prev.visibleBullets - 1 }
+  }
+  return null
+}
+
 export function useStoryLayout(content: string | null): {
   layout: StoryLayout
   containerRef: React.RefObject<HTMLDivElement | null>
   measureRef: React.RefObject<HTMLDivElement | null>
+  contentRef: React.RefObject<HTMLDivElement | null>
 } {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const measureRef = useRef<HTMLDivElement | null>(null)
+  const contentRef = useRef<HTMLDivElement | null>(null)
   const [layout, setLayout] = useState<StoryLayout>({
     imageHeightPercent: 35,
     fontSize: 15,
@@ -152,5 +173,13 @@ export function useStoryLayout(content: string | null): {
     return () => ro.disconnect()
   }, [runMeasure])
 
-  return { layout, containerRef, measureRef }
+  useLayoutEffect(() => {
+    const el = contentRef.current
+    if (!el) return
+    if (el.scrollHeight > el.clientHeight + 1) {
+      setLayout((prev) => shrinkLayout(prev) ?? prev)
+    }
+  }, [layout])
+
+  return { layout, containerRef, measureRef, contentRef }
 }
