@@ -1,4 +1,5 @@
 import { useState, useLayoutEffect, useRef } from "react"
+import { parseStoryBullets } from "@/lib/storyContent"
 
 const BULLET_SPACING_PX = 12
 const CHROME_PX = 162
@@ -7,14 +8,6 @@ interface StoryLayout {
   imageHeightPercent: number
   fontSize: number
   visibleBullets: number
-}
-
-function parseBullets(content: string | null): string[] {
-  if (!content) return []
-  return content
-    .split(/\s*[•\u2022\u25CF\u25AA]\s*/)
-    .map((s) => s.trim())
-    .filter(Boolean)
 }
 
 function buildBulletHTML(bullets: string[], fontSize: number, maxBullets: number): string {
@@ -45,7 +38,7 @@ export function useStoryLayout(content: string | null): {
   const [layout, setLayout] = useState<StoryLayout>({
     imageHeightPercent: 35,
     fontSize: 15,
-    visibleBullets: parseBullets(content).length,
+    visibleBullets: parseStoryBullets(content).length,
   })
 
   useLayoutEffect(() => {
@@ -53,7 +46,7 @@ export function useStoryLayout(content: string | null): {
     const mEl = measureRef.current
     if (!el || !mEl) return
 
-    const bullets = parseBullets(content)
+    const bullets = parseStoryBullets(content)
     if (bullets.length === 0) {
       setLayout({ imageHeightPercent: 35, fontSize: 15, visibleBullets: 0 })
       return
