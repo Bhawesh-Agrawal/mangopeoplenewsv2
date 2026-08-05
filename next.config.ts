@@ -34,6 +34,10 @@ const nextConfig: NextConfig = {
         destination: "/sitemap-google-news",
       },
       {
+        source: "/sitemap-mango-bites.xml",
+        destination: "/sitemap-mango-bites",
+      },
+      {
         source: "/sitemap-stories.xml",
         destination: "/sitemap-mango-bites",
       },
