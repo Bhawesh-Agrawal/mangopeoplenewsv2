@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef, useCallback } from "react"
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, CheckCircle, AlertTriangle, ChevronDown } from "lucide-react"
 import ShortStoryCardMobile from "./ShortStoryCardMobile"
@@ -53,8 +53,9 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
     initialStories.forEach(s => freshStoryIdsRef.current.add(s.id))
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* Sync --vh CSS var with visualViewport for stable 100dvh on iOS Safari */
-  useEffect(() => {
+  /* Sync --vh CSS var with visualViewport for stable 100dvh on iOS Safari.
+     Use useLayoutEffect so it runs before child card measurements. */
+  useLayoutEffect(() => {
     const setVH = () => {
       const vh = window.visualViewport?.height ?? window.innerHeight
       document.documentElement.style.setProperty("--vh", `${vh}px`)

@@ -1,8 +1,8 @@
-import { useState, useLayoutEffect, useRef } from "react"
+import { useState, useLayoutEffect, useRef, useCallback } from "react"
 import { parseStoryBullets, isHtmlContent } from "@/lib/storyContent"
 
 const BULLET_SPACING_PX = 12
-const CHROME_PX = 162
+const CHROME_PX = 185
 
 interface StoryLayout {
   imageHeightPercent: number
@@ -32,6 +32,95 @@ const CONFIGS: Array<{ image: number; font: number }> = [
   { image: 15, font: 13 },
 ]
 
+function measureLayout(
+  content: string | null,
+  containerEl: HTMLDivElement,
+  measureEl: HTMLDivElement,
+): StoryLayout {
+  const containerWidth = containerEl.getBoundingClientRect().width
+  if (containerWidth <= 0 || !content) return { imageHeightPercent: 35, fontSize: 15, visibleBullets: 0 }
+
+  const cardRoot = containerEl.parentElement
+  const vh = cardRoot ? cardRoot.getBoundingClientRect().height : window.innerHeight
+  const textWidth = containerWidth - 40
+  measureEl.style.width = `${textWidth}px`
+
+  const isHtml = content ? isHtmlContent(content) : false
+  const isList = content ? hasListTags(content) : false
+
+  if (isHtml && isList) {
+    measureEl.classList.add("story-content-mobile")
+
+    for (const cfg of CONFIGS) {
+      const available = vh * (1 - cfg.image / 100) - CHROME_PX
+      if (available <= 0) continue
+
+      measureEl.style.fontSize = `${cfg.font}px`
+      measureEl.innerHTML = content
+      const textH = measureEl.scrollHeight
+
+      if (textH <= available) {
+        measureEl.classList.remove("story-content-mobile")
+        measureEl.innerHTML = ""
+        return { imageHeightPercent: cfg.image, fontSize: cfg.font, visibleBullets: 0 }
+      }
+    }
+
+    const minImage = 15
+    const minFont = 13
+    measureEl.classList.remove("story-content-mobile")
+    measureEl.innerHTML = ""
+    return { imageHeightPercent: minImage, fontSize: minFont, visibleBullets: 0 }
+  }
+
+  measureEl.classList.remove("story-content-mobile")
+
+  const bullets = parseStoryBullets(content)
+  if (bullets.length === 0) {
+    measureEl.innerHTML = ""
+    return { imageHeightPercent: 35, fontSize: 15, visibleBullets: 0 }
+  }
+
+  for (const cfg of CONFIGS) {
+    const available = vh * (1 - cfg.image / 100) - CHROME_PX
+    if (available <= 0) continue
+
+    measureEl.style.fontSize = `${cfg.font}px`
+    measureEl.innerHTML = buildBulletHTML(bullets, cfg.font, bullets.length)
+    const textH = measureEl.scrollHeight
+
+    if (textH <= available) {
+      measureEl.innerHTML = ""
+      return {
+        imageHeightPercent: cfg.image,
+        fontSize: cfg.font,
+        visibleBullets: bullets.length,
+      }
+    }
+  }
+
+  const minImage = 15
+  const minFont = 13
+  const available = vh * (1 - minImage / 100) - CHROME_PX
+
+  for (let n = bullets.length; n >= 1; n--) {
+    measureEl.style.fontSize = `${minFont}px`
+    measureEl.innerHTML = buildBulletHTML(bullets, minFont, n)
+    const textH = measureEl.scrollHeight
+    if (textH <= available) {
+      measureEl.innerHTML = ""
+      return {
+        imageHeightPercent: minImage,
+        fontSize: minFont,
+        visibleBullets: n,
+      }
+    }
+  }
+
+  measureEl.innerHTML = ""
+  return { imageHeightPercent: minImage, fontSize: minFont, visibleBullets: 1 }
+}
+
 export function useStoryLayout(content: string | null): {
   layout: StoryLayout
   containerRef: React.RefObject<HTMLDivElement | null>
@@ -45,99 +134,23 @@ export function useStoryLayout(content: string | null): {
     visibleBullets: parseStoryBullets(content).length,
   })
 
-  useLayoutEffect(() => {
+  const runMeasure = useCallback(() => {
     const el = containerRef.current
     const mEl = measureRef.current
     if (!el || !mEl) return
-    if (!content) return
-
-    const containerWidth = el.getBoundingClientRect().width
-    if (containerWidth <= 0) return
-
-    const vh = window.innerHeight
-    const textWidth = containerWidth - 40
-    mEl.style.width = `${textWidth}px`
-
-    const isHtml = content ? isHtmlContent(content) : false
-    const isList = content ? hasListTags(content) : false
-
-    if (isHtml && isList) {
-      mEl.classList.add("story-content-mobile")
-
-      for (const cfg of CONFIGS) {
-        const available = vh * (1 - cfg.image / 100) - CHROME_PX
-        if (available <= 0) continue
-
-        mEl.style.fontSize = `${cfg.font}px`
-        mEl.innerHTML = content
-        const textH = mEl.scrollHeight
-
-        if (textH <= available) {
-          mEl.classList.remove("story-content-mobile")
-          mEl.innerHTML = ""
-          setLayout({ imageHeightPercent: cfg.image, fontSize: cfg.font, visibleBullets: 0 })
-          return
-        }
-      }
-
-      const minImage = 15
-      const minFont = 13
-      mEl.classList.remove("story-content-mobile")
-      mEl.innerHTML = ""
-      setLayout({ imageHeightPercent: minImage, fontSize: minFont, visibleBullets: 0 })
-      return
-    }
-
-    mEl.classList.remove("story-content-mobile")
-
-    const bullets = parseStoryBullets(content)
-    if (bullets.length === 0) {
-      mEl.innerHTML = ""
-      setLayout({ imageHeightPercent: 35, fontSize: 15, visibleBullets: 0 })
-      return
-    }
-
-    for (const cfg of CONFIGS) {
-      const available = vh * (1 - cfg.image / 100) - CHROME_PX
-      if (available <= 0) continue
-
-      mEl.style.fontSize = `${cfg.font}px`
-      mEl.innerHTML = buildBulletHTML(bullets, cfg.font, bullets.length)
-      const textH = mEl.scrollHeight
-
-      if (textH <= available) {
-        mEl.innerHTML = ""
-        setLayout({
-          imageHeightPercent: cfg.image,
-          fontSize: cfg.font,
-          visibleBullets: bullets.length,
-        })
-        return
-      }
-    }
-
-    const minImage = 15
-    const minFont = 13
-    const available = vh * (1 - minImage / 100) - CHROME_PX
-
-    for (let n = bullets.length; n >= 1; n--) {
-      mEl.style.fontSize = `${minFont}px`
-      mEl.innerHTML = buildBulletHTML(bullets, minFont, n)
-      const textH = mEl.scrollHeight
-      if (textH <= available) {
-        mEl.innerHTML = ""
-        setLayout({
-          imageHeightPercent: minImage,
-          fontSize: minFont,
-          visibleBullets: n,
-        })
-        return
-      }
-    }
-
-    mEl.innerHTML = ""
-    setLayout({ imageHeightPercent: minImage, fontSize: minFont, visibleBullets: 1 })
+    setLayout(measureLayout(content, el, mEl))
   }, [content])
+
+  useLayoutEffect(() => {
+    runMeasure()
+
+    const cardRoot = containerRef.current?.parentElement
+    if (!cardRoot) return
+
+    const ro = new ResizeObserver(() => runMeasure())
+    ro.observe(cardRoot)
+    return () => ro.disconnect()
+  }, [runMeasure])
 
   return { layout, containerRef, measureRef }
 }
