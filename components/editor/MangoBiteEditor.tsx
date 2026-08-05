@@ -6,6 +6,7 @@ import StarterKit from "@tiptap/starter-kit"
 import LinkExtension from "@tiptap/extension-link"
 import ContentMentionExtension from "./ContentMentionExtension"
 import ExternalLinkExtension from "./externalLinkNode"
+import { convertBulletsToHtml } from "@/lib/storyContent"
 
 interface MangoBiteEditorProps {
   content: string
@@ -45,7 +46,7 @@ const MangoBiteEditor = forwardRef<ReturnType<typeof useEditor>, MangoBiteEditor
         ContentMentionExtension,
         ExternalLinkExtension,
       ],
-      content: content || "",
+      content: convertBulletsToHtml(content) || "",
       onUpdate: ({ editor }) => {
         onUpdate(editor.getHTML())
       },

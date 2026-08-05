@@ -549,6 +549,7 @@ img { display: block; max-width: 100%; }
 .story-content-mobile li,
 .story-content-desktop li,
 .story-content-preview li {
+  display: list-item;
   margin: 0.2em 0;
   line-height: 1.75;
 }

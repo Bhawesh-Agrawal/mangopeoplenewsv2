@@ -7,18 +7,11 @@ import { apiFetch } from "@/lib/api/server"
 import { getSiteUrl } from "@/lib/api/auth-helpers"
 import { buildHreflang } from "@/lib/seo"
 import { cloudinaryUrl, timeAgo } from "@/lib/utils"
+import { isHtmlContent, parseStoryBullets } from "@/lib/storyContent"
 import type { PublicShortStory } from "@/lib/api/shortStoriesPublic"
 import ShareBar from "@/components/article/ShareBar"
 
 export const revalidate = 3600
-
-function isHtmlContent(content: string): boolean {
-  return /<[a-z][\s\S]*>/i.test(content)
-}
-
-function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim()
-}
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -39,9 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const siteUrl = getSiteUrl()
   const title = story.title
   const desc = story.short_story_content
-    ? isHtmlContent(story.short_story_content)
-      ? stripHtml(story.short_story_content).slice(0, 160)
-      : story.short_story_content.split(/\s*[•\u2022\u25CF\u25AA]\s*/).filter(Boolean).join(" ").slice(0, 160)
+    ? parseStoryBullets(story.short_story_content).join(" ").slice(0, 160) || `Read "${story.title}" on Mango People News`
     : `Read "${story.title}" on Mango People News`
   const image = story.hero_image_url
     ? cloudinaryUrl(story.hero_image_url, 1200, 630)
@@ -87,11 +78,7 @@ export default async function StoryPage({ params }: PageProps) {
 
   const siteUrl = getSiteUrl()
 
-  const bullets = story.short_story_content
-    ? isHtmlContent(story.short_story_content)
-      ? []
-      : story.short_story_content.split(/\s*[•\u2022\u25CF\u25AA]\s*/).map(s => s.trim()).filter(Boolean)
-    : []
+  const bullets = parseStoryBullets(story.short_story_content)
 
   const isHtml = story.short_story_content ? isHtmlContent(story.short_story_content) : false
 
@@ -99,7 +86,7 @@ export default async function StoryPage({ params }: PageProps) {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     "headline": story.title,
-    "description": isHtml ? stripHtml(story.short_story_content ?? "").slice(0, 300) : bullets.join(" "),
+    "description": bullets.length > 0 ? bullets.join(" ").slice(0, 300) : story.short_story_content ? story.short_story_content.slice(0, 300) : `Read "${story.title}" on Mango People News`,
     "image": story.hero_image_url ? [cloudinaryUrl(story.hero_image_url, 1200, 675)] : [],
     "datePublished": story.created_at,
     "dateModified": story.updated_at || story.created_at,
@@ -181,7 +168,7 @@ export default async function StoryPage({ params }: PageProps) {
               </figure>
             )}
 
-            {isHtml && story.short_story_content ? (
+            {isHtml && story.short_story_content && /<\s*(ul|ol)\b/i.test(story.short_story_content) ? (
               <div
                 className="space-y-4 mb-8 story-content"
                 style={{

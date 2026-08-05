@@ -7,18 +7,8 @@ import {
   ExternalLink, Clock, Eye,
 } from "lucide-react"
 import { cloudinaryUrl, timeAgo } from "@/lib/utils"
+import { isHtmlContent, parseStoryBullets } from "@/lib/storyContent"
 import type { ShortStory } from "@/types/shortStory"
-
-function isHtmlContent(content: string): boolean {
-  return /<[a-z][\s\S]*>/i.test(content)
-}
-
-function parseBullets(content: string): string[] {
-  return content
-    .split(/\s*[•\u2022\u25CF\u25AA]\s*/)
-    .map((s) => s.trim())
-    .filter(Boolean)
-}
 
 interface FailureInfo {
   label: string
@@ -156,7 +146,7 @@ export default function ShortStoryCard({
           </div>
         ) : story.short_story_content ? (
           <div className="mt-2 line-clamp-5">
-            {isHtmlContent(story.short_story_content) ? (
+            {isHtmlContent(story.short_story_content) && /<\s*(ul|ol)\b/i.test(story.short_story_content) ? (
               <div
                 className="text-sm leading-relaxed story-content-preview"
                 style={{
@@ -167,7 +157,7 @@ export default function ShortStoryCard({
                 dangerouslySetInnerHTML={{ __html: story.short_story_content }}
               />
             ) : (
-              parseBullets(story.short_story_content).map((line, i) => (
+              parseStoryBullets(story.short_story_content).map((line, i) => (
                 <p
                   key={i}
                   className="text-sm leading-relaxed flex gap-1.5"
@@ -331,7 +321,7 @@ export default function ShortStoryCard({
                     </h3>
                     {story.short_story_content && (
                       <div className="mt-2">
-                        {isHtmlContent(story.short_story_content) ? (
+                        {isHtmlContent(story.short_story_content) && /<\s*(ul|ol)\b/i.test(story.short_story_content) ? (
                           <div
                             className="text-[13px] leading-relaxed story-content-preview"
                             style={{
@@ -342,7 +332,7 @@ export default function ShortStoryCard({
                             dangerouslySetInnerHTML={{ __html: story.short_story_content }}
                           />
                         ) : (
-                          parseBullets(story.short_story_content).map((line, i) => (
+                          parseStoryBullets(story.short_story_content).map((line, i) => (
                             <p
                               key={i}
                               className="text-[13px] leading-relaxed flex gap-1.5"

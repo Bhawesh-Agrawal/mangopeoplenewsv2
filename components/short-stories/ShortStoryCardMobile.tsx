@@ -6,12 +6,9 @@ import { useRouter } from "next/navigation"
 import { ArrowLeft, ExternalLink } from "lucide-react"
 import { cloudinaryUrl } from "@/lib/utils"
 import { useStoryLayout } from "@/lib/useStoryLayout"
+import { isHtmlContent, parseStoryBullets } from "@/lib/storyContent"
 import type { PublicShortStory } from "@/lib/api/shortStoriesPublic"
 import ShareBar from "@/components/article/ShareBar"
-
-function isHtmlContent(content: string): boolean {
-  return /<[a-z][\s\S]*>/i.test(content)
-}
 
 interface ShortStoryCardMobileProps {
   story: PublicShortStory
@@ -21,14 +18,10 @@ interface ShortStoryCardMobileProps {
 export default function ShortStoryCardMobile({ story, hideExternalLink }: ShortStoryCardMobileProps) {
   const router = useRouter()
   const isHtml = story.short_story_content ? isHtmlContent(story.short_story_content) : false
-  const { layout, containerRef, measureRef } = useStoryLayout(isHtml ? null : story.short_story_content)
+  const hasListTags = isHtml && story.short_story_content ? /<\s*(ul|ol)\b/i.test(story.short_story_content) : false
+  const { layout, containerRef, measureRef } = useStoryLayout(hasListTags ? null : story.short_story_content)
 
-  const bullets = !isHtml && story.short_story_content
-    ? story.short_story_content
-        .split(/\s*[•\u2022\u25CF\u25AA]\s*/)
-        .map((s) => s.trim())
-        .filter(Boolean)
-    : []
+  const bullets = parseStoryBullets(story.short_story_content)
 
   const visibleBullets = bullets.slice(0, layout.visibleBullets)
 
@@ -109,7 +102,7 @@ export default function ShortStoryCardMobile({ story, hideExternalLink }: ShortS
           url={typeof window !== "undefined" ? `${window.location.origin}${storyHref}` : undefined}
         />
 
-        {isHtml && story.short_story_content ? (
+        {hasListTags && story.short_story_content ? (
           <div
             className="mt-4 flex-1 overflow-auto story-content-mobile"
             style={{

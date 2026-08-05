@@ -6,20 +6,8 @@ import { Film } from "lucide-react"
 import { getPublicShortStories, type PublicShortStory } from "@/lib/api/shortStoriesPublic"
 import { getViewedStoryIds } from "@/lib/viewedStories"
 import { cloudinaryUrl, timeAgo } from "@/lib/utils"
+import { parseStoryBullets } from "@/lib/storyContent"
 import ShortStoriesOverlay from "@/components/short-stories/ShortStoriesOverlay"
-
-function isHtmlContent(content: string): boolean {
-  return /<[a-z][\s\S]*>/i.test(content)
-}
-
-function parseBullets(content: string | null): string[] {
-  if (!content) return []
-  if (isHtmlContent(content)) return []
-  return content
-    .split(/\s*[•\u2022\u25CF\u25AA]\s*/)
-    .map((s) => s.trim())
-    .filter(Boolean)
-}
 
 export default function ShortStoriesPreview() {
   const [stories, setStories] = useState<PublicShortStory[]>([])
@@ -94,7 +82,8 @@ export default function ShortStoriesPreview() {
         <div className="flex gap-3 md:gap-4 overflow-x-auto scrollbar-none snap-x snap-mandatory -mx-4 px-4 pb-2">
           {stories.map((story) => {
             const href = story.slug ? `/mango-bite/${story.slug}` : "/mango-bites"
-            const bullets = parseBullets(story.short_story_content).slice(0, 2)
+            const bullets = parseStoryBullets(story.short_story_content).slice(0, 2)
+            const hasListTags = story.short_story_content && /<\s*(ul|ol)\b/i.test(story.short_story_content)
             return (
               <Link
                 key={story.id}
@@ -135,7 +124,7 @@ export default function ShortStoriesPreview() {
                         </p>
                       ))}
                     </div>
-                  ) : story.short_story_content && isHtmlContent(story.short_story_content) ? (
+                  ) : hasListTags && story.short_story_content ? (
                     <div
                       className="mt-2 text-[11px] leading-snug line-clamp-3 story-content-preview"
                       style={{ color: "var(--text-muted)" }}

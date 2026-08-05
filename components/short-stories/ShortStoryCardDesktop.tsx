@@ -4,11 +4,8 @@ import Image from "next/image"
 import Link from "next/link"
 import { Clock } from "lucide-react"
 import { cloudinaryUrl, timeAgo } from "@/lib/utils"
+import { isHtmlContent, parseStoryBullets } from "@/lib/storyContent"
 import type { PublicShortStory } from "@/lib/api/shortStoriesPublic"
-
-function isHtmlContent(content: string): boolean {
-  return /<[a-z][\s\S]*>/i.test(content)
-}
 
 
 interface ShortStoryCardDesktopProps {
@@ -54,7 +51,7 @@ export default function ShortStoryCardDesktop({ story }: ShortStoryCardDesktopPr
 
         {story.short_story_content && (
           <div className="mt-1.5 line-clamp-3">
-            {isHtmlContent(story.short_story_content) ? (
+            {isHtmlContent(story.short_story_content) && /<\s*(ul|ol)\b/i.test(story.short_story_content) ? (
               <div
                 className="text-sm leading-relaxed story-content-desktop"
                 style={{
@@ -65,24 +62,20 @@ export default function ShortStoryCardDesktop({ story }: ShortStoryCardDesktopPr
                 dangerouslySetInnerHTML={{ __html: story.short_story_content }}
               />
             ) : (
-              story.short_story_content
-                .split(/\s*[•\u2022\u25CF\u25AA]\s*/)
-                .map((s) => s.trim())
-                .filter(Boolean)
-                .map((line, i) => (
-                  <p
-                    key={i}
-                    className="text-sm leading-relaxed flex gap-1.5"
-                    style={{
-                      color: "var(--text-secondary)",
-                      wordBreak: "break-word",
-                      overflowWrap: "break-word",
-                    }}
-                  >
-                    <span className="flex-shrink-0" style={{ color: "var(--accent)" }}>•</span>
-                    <span>{line}</span>
-                  </p>
-                ))
+              parseStoryBullets(story.short_story_content).map((line, i) => (
+                <p
+                  key={i}
+                  className="text-sm leading-relaxed flex gap-1.5"
+                  style={{
+                    color: "var(--text-secondary)",
+                    wordBreak: "break-word",
+                    overflowWrap: "break-word",
+                  }}
+                >
+                  <span className="flex-shrink-0" style={{ color: "var(--accent)" }}>•</span>
+                  <span>{line}</span>
+                </p>
+              ))
             )}
           </div>
         )}
