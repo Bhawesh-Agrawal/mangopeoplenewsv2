@@ -49,6 +49,7 @@ export function useStoryLayout(content: string | null): {
     const el = containerRef.current
     const mEl = measureRef.current
     if (!el || !mEl) return
+    if (!content) return
 
     const containerWidth = el.getBoundingClientRect().width
     if (containerWidth <= 0) return
