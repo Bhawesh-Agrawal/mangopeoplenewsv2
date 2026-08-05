@@ -1,5 +1,5 @@
 import { useState, useLayoutEffect, useRef } from "react"
-import { parseStoryBullets } from "@/lib/storyContent"
+import { parseStoryBullets, isHtmlContent } from "@/lib/storyContent"
 
 const BULLET_SPACING_PX = 12
 const CHROME_PX = 162
@@ -8,6 +8,10 @@ interface StoryLayout {
   imageHeightPercent: number
   fontSize: number
   visibleBullets: number
+}
+
+function hasListTags(content: string): boolean {
+  return /<\s*(ul|ol)\b/i.test(content)
 }
 
 function buildBulletHTML(bullets: string[], fontSize: number, maxBullets: number): string {
@@ -46,18 +50,51 @@ export function useStoryLayout(content: string | null): {
     const mEl = measureRef.current
     if (!el || !mEl) return
 
-    const bullets = parseStoryBullets(content)
-    if (bullets.length === 0) {
-      setLayout({ imageHeightPercent: 35, fontSize: 15, visibleBullets: 0 })
-      return
-    }
-
     const containerWidth = el.getBoundingClientRect().width
     if (containerWidth <= 0) return
 
     const vh = window.innerHeight
     const textWidth = containerWidth - 40
     mEl.style.width = `${textWidth}px`
+
+    const isHtml = content ? isHtmlContent(content) : false
+    const isList = content ? hasListTags(content) : false
+
+    if (isHtml && isList) {
+      mEl.classList.add("story-content-mobile")
+
+      for (const cfg of CONFIGS) {
+        const available = vh * (1 - cfg.image / 100) - CHROME_PX
+        if (available <= 0) continue
+
+        mEl.style.fontSize = `${cfg.font}px`
+        mEl.innerHTML = content
+        const textH = mEl.scrollHeight
+
+        if (textH <= available) {
+          mEl.classList.remove("story-content-mobile")
+          mEl.innerHTML = ""
+          setLayout({ imageHeightPercent: cfg.image, fontSize: cfg.font, visibleBullets: 0 })
+          return
+        }
+      }
+
+      const minImage = 15
+      const minFont = 13
+      mEl.classList.remove("story-content-mobile")
+      mEl.innerHTML = ""
+      setLayout({ imageHeightPercent: minImage, fontSize: minFont, visibleBullets: 0 })
+      return
+    }
+
+    mEl.classList.remove("story-content-mobile")
+
+    const bullets = parseStoryBullets(content)
+    if (bullets.length === 0) {
+      mEl.innerHTML = ""
+      setLayout({ imageHeightPercent: 35, fontSize: 15, visibleBullets: 0 })
+      return
+    }
 
     for (const cfg of CONFIGS) {
       const available = vh * (1 - cfg.image / 100) - CHROME_PX
@@ -68,6 +105,7 @@ export function useStoryLayout(content: string | null): {
       const textH = mEl.scrollHeight
 
       if (textH <= available) {
+        mEl.innerHTML = ""
         setLayout({
           imageHeightPercent: cfg.image,
           fontSize: cfg.font,
@@ -86,6 +124,7 @@ export function useStoryLayout(content: string | null): {
       mEl.innerHTML = buildBulletHTML(bullets, minFont, n)
       const textH = mEl.scrollHeight
       if (textH <= available) {
+        mEl.innerHTML = ""
         setLayout({
           imageHeightPercent: minImage,
           fontSize: minFont,
@@ -95,6 +134,7 @@ export function useStoryLayout(content: string | null): {
       }
     }
 
+    mEl.innerHTML = ""
     setLayout({ imageHeightPercent: minImage, fontSize: minFont, visibleBullets: 1 })
   }, [content])
 

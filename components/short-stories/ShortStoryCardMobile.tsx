@@ -19,7 +19,7 @@ export default function ShortStoryCardMobile({ story, hideExternalLink }: ShortS
   const router = useRouter()
   const isHtml = story.short_story_content ? isHtmlContent(story.short_story_content) : false
   const hasListTags = isHtml && story.short_story_content ? /<\s*(ul|ol)\b/i.test(story.short_story_content) : false
-  const { layout, containerRef, measureRef } = useStoryLayout(hasListTags ? null : story.short_story_content)
+  const { layout, containerRef, measureRef } = useStoryLayout(story.short_story_content)
 
   const bullets = parseStoryBullets(story.short_story_content)
 
@@ -104,7 +104,7 @@ export default function ShortStoryCardMobile({ story, hideExternalLink }: ShortS
 
         {hasListTags && story.short_story_content ? (
           <div
-            className="mt-4 flex-1 overflow-auto story-content-mobile"
+            className="mt-4 flex-1 overflow-hidden story-content-mobile"
             style={{
               fontSize: `${layout.fontSize}px`,
               color: "var(--text-secondary)",
