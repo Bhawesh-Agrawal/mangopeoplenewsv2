@@ -50,7 +50,7 @@ export default function ShortStoryCardDesktop({ story }: ShortStoryCardDesktopPr
         </h3>
 
         {story.short_story_content && (
-          <div className="mt-1.5 line-clamp-3">
+          <div className="mt-1.5">
             {isHtmlContent(story.short_story_content) && /<\s*(ul|ol)\b/i.test(story.short_story_content) ? (
               <div
                 className="text-sm leading-relaxed story-content-desktop"
