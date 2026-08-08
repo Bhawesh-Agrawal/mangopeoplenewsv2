@@ -5,10 +5,6 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ['192.168.101.5', '192.168.101.7'],
   poweredByHeader: false,
 
-  experimental: {
-    inlineCss: true,
-  },
-
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com" },
