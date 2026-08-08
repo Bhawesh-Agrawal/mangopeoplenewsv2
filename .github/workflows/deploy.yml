@@ -61,6 +61,7 @@ jobs:
             --concurrency=80 \
             --timeout=300 \
             --allow-unauthenticated \
+            --service-account=mpn-cloudrun-sa@mango-people-news-504608.iam.gserviceaccount.com \
             --set-env-vars="NODE_ENV=production,BACKEND_API_URL=https://mangopeople-backend-cyg4ubprzq-uc.a.run.app/api/v1,SITE_URL=https://www.mangopeoplenews.com,NEXT_PUBLIC_GOOGLE_CLIENT_ID=282751963482-n6teqm9pko1nm113fa3j0kj5gsphg7s2.apps.googleusercontent.com,NEXT_PUBLIC_TURNSTILE_SITE_KEY=0x4AAAAAACuvAmLw4rtmrwDXYes"
 
       - name: Verify deployment
