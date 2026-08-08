@@ -15,7 +15,7 @@ import AnalyticsProviders from "@/components/ui/AnalyticsProviders"
 import "./globals.css"
 
 const spaceGrotesk = Space_Grotesk({
-  variable: "--",
+  variable: "--font-space-grotesk",
   subsets: ["latin"],
   weight: ["700"],
   display: "swap",
