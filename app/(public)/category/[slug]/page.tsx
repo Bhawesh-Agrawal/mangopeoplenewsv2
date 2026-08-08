@@ -3,7 +3,7 @@ import Link from "next/link"
 import { apiFetch } from "@/lib/api/server"
 import { getSiteUrl } from "@/lib/api/auth-helpers"
 import { buildHreflang } from "@/lib/seo"
-import type { Article, Category, PaginatedResponse } from "@/lib/types"
+import type { Article, Category, PaginatedResponse, VideoArticle } from "@/lib/types"
 import CategoryClient from "@/components/category/CategoryClient"
 
 export const revalidate = 60
@@ -58,12 +58,16 @@ export default async function CategoryPage({ params }: PageProps) {
   const initialArticles = articlesRes.success && articlesRes.data ? articlesRes.data : []
   const initialHasMore = articlesRes.success && articlesRes.pagination?.hasNextPage ? articlesRes.pagination.hasNextPage : false
 
+  const videosRes = (await apiFetch<any>(`/videos?category=${slug}&limit=10&page=1`, { revalidate }).catch(() => ({ success: false, data: [] }))) as unknown as PaginatedResponse<VideoArticle>
+  const initialVideos = videosRes.success && videosRes.data ? videosRes.data : []
+
   return (
     <CategoryClient
       slug={slug}
       category={category}
       initialArticles={initialArticles}
       initialHasMore={initialHasMore}
+      initialVideos={initialVideos}
     />
   )
 }

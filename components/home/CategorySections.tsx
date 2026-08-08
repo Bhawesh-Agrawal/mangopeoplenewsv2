@@ -2,10 +2,11 @@
 
 import { memo, useMemo } from "react"
 import Link from "next/link"
-import { Clock } from "lucide-react"
-import { cloudinaryCropUrl, timeAgo } from "@/lib/utils"
+import { Clock, Play } from "lucide-react"
+import { cloudinaryCropUrl, timeAgo, formatCount } from "@/lib/utils"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
-import type { Article, Category, Quote } from "@/lib/types"
+import type { Article, Category, Quote, VideoArticle } from "@/lib/types"
+import { getVideoThumbnail, formatDuration } from "@/lib/videoUtils"
 import MarketTicker from "@/components/ui/MarketTicker"
 
 const ArticleCover = memo(function ArticleCover({ article, className = "" }: { article: Article; className?: string }) {
@@ -163,6 +164,43 @@ const SmallStackCard = memo(function SmallStackCard({ article }: { article: Arti
   )
 })
 
+const VideoStackCard = memo(function VideoStackCard({ video }: { video: VideoArticle }) {
+  const thumbnail = video.cover_image || getVideoThumbnail(video.video_url, video.video_provider) || undefined
+  return (
+    <Link href={`/video/${video.slug}`}
+      className="group py-3 flex items-start gap-3"
+      style={{ borderBottom: "1px solid var(--border-muted)" }}>
+      <div className="relative flex-shrink-0 rounded-lg overflow-hidden" style={{ width: "120px", aspectRatio: "16/9", background: "var(--bg-muted)" }}>
+        {thumbnail ? (
+          <img src={thumbnail} alt={video.title} className="w-full h-full object-cover" loading="lazy" />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center"><Play size={20} style={{ color: "var(--text-muted)" }} /></div>
+        )}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: "rgba(200,130,10,0.9)", color: "#fff" }}>
+            <Play size={14} fill="currentColor" className="ml-0.5" />
+          </div>
+        </div>
+      </div>
+      <div className="flex-1 min-w-0">
+        <h4 className="font-semibold leading-tight tracking-tight line-clamp-2 transition-colors duration-150 group-hover:text-[var(--accent)]"
+          style={{ color: "var(--text-primary)" }}>
+          {video.title}
+        </h4>
+        {video.excerpt && (
+          <p className="text-xs leading-relaxed mt-1 line-clamp-2" style={{ color: "var(--text-secondary)" }}>
+            {video.excerpt}
+          </p>
+        )}
+        <div className="flex items-center gap-1.5 text-[11px] mt-1.5" style={{ color: "var(--text-muted)" }}>
+          <Clock size={10} />{timeAgo(video.published_at)}<span>·</span>
+          {video.video_duration != null && <span>{formatDuration(video.video_duration)}</span>}
+        </div>
+      </div>
+    </Link>
+  )
+})
+
 function Layout1({ articles }: { articles: Article[] }) {
   return <ArticleCell article={articles[0]} size="lg" />
 }
@@ -223,19 +261,22 @@ const CategoryBlock = memo(function CategoryBlock({
   category,
   index,
   categoryArticles,
+  categoryVideos,
   marketQuotes,
 }: {
   category: Category
   index: number
   categoryArticles: Record<string, Article[]>
+  categoryVideos: Record<string, VideoArticle[]>
   marketQuotes: Quote[]
 }) {
   const articles = categoryArticles[category.slug] ?? []
+  const videos = categoryVideos[category.slug] ?? []
   const flip = index % 2 !== 0
   const isMarkets = category.slug === "market"
   const count = articles.length
 
-  if (count === 0) return null
+  if (count === 0 && videos.length === 0) return null
 
   return (
     <div id={category.slug} className="py-8 scroll-mt-28" style={{ borderTop: "1px solid var(--border)" }}>
@@ -262,6 +303,21 @@ const CategoryBlock = memo(function CategoryBlock({
       {count === 2 && <Layout2 articles={articles} />}
       {count === 3 && <Layout3 articles={articles} />}
       {count >= 4 && <Layout4Plus articles={articles} flip={flip} />}
+
+      {videos.length > 0 && (
+        <>
+          {count > 0 && <RowDivider />}
+          <div className="mt-5 pt-5" style={{ borderTop: count > 0 ? undefined : "1px solid var(--border-muted)" }}>
+            <div className="flex items-center gap-2 mb-3">
+              <Play size={14} style={{ color: "var(--accent)" }} />
+              <span className="text-xs font-bold uppercase tracking-wide" style={{ color: "var(--accent)" }}>Videos</span>
+            </div>
+            {videos.slice(0, 3).map(v => (
+              <VideoStackCard key={v.id} video={v} />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   )
 })
@@ -269,10 +325,12 @@ const CategoryBlock = memo(function CategoryBlock({
 export default function CategorySections({
   categories,
   categoryArticles,
+  categoryVideos = {},
   marketQuotes,
 }: {
   categories: Category[]
   categoryArticles: Record<string, Article[]>
+  categoryVideos?: Record<string, VideoArticle[]>
   marketQuotes: Quote[]
 }) {
   return (
@@ -291,7 +349,7 @@ export default function CategorySections({
 
       {categories.map((cat, i) => (
         <CategoryBlock key={cat.id} category={cat} index={i}
-          categoryArticles={categoryArticles} marketQuotes={marketQuotes} />
+          categoryArticles={categoryArticles} categoryVideos={categoryVideos} marketQuotes={marketQuotes} />
       ))}
     </section>
   )

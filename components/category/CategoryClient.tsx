@@ -2,11 +2,13 @@
 
 import { useState, useEffect, useCallback } from "react"
 import Link from "next/link"
-import { Clock, ChevronRight, ArrowRight } from "lucide-react"
+import { Clock, ChevronRight, ArrowRight, Play } from "lucide-react"
 import { useCategories } from "@/lib/categories/CategoriesProvider"
 import { getArticles } from "@/lib/api/articles"
-import type { Article, Category } from "@/lib/types"
+import { getVideoArticles } from "@/lib/api/videos"
+import type { Article, Category, VideoArticle } from "@/lib/types"
 import { timeAgo, truncate } from "@/lib/utils"
+import { getVideoThumbnail, formatDuration } from "@/lib/videoUtils"
 import MarketTicker from "@/components/ui/MarketTicker"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 
@@ -242,11 +244,70 @@ function SectionDivider({ label }: { label: string }) {
   )
 }
 
+function VideoCard({ video }: { video: VideoArticle }) {
+  const thumbnail = video.cover_image || getVideoThumbnail(video.video_url, video.video_provider) || undefined
+  return (
+    <Link href={`/video/${video.slug}`} className="group block min-w-[240px] md:min-w-0">
+      <div className="relative rounded-[1.5rem] mb-4 overflow-hidden" style={{ aspectRatio: "16/9", background: "var(--bg-muted)" }}>
+        {thumbnail ? (
+          <img src={thumbnail} alt={video.title} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center"><Play size={32} style={{ color: "var(--text-muted)" }} /></div>
+        )}
+        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="w-14 h-14 rounded-full flex items-center justify-center" style={{ background: "rgba(200,130,10,0.95)", color: "#fff" }}>
+            <Play size={24} fill="currentColor" className="ml-1" />
+          </div>
+        </div>
+        {video.video_duration != null && (
+          <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded text-[10px] font-semibold" style={{ background: "rgba(0,0,0,0.75)", color: "#fff" }}>
+            {formatDuration(video.video_duration)}
+          </div>
+        )}
+      </div>
+      <div className="flex items-center gap-2 mb-2">
+        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-sm uppercase tracking-wide" style={{ background: "var(--accent-light)", color: "var(--accent-text)" }}>Video</span>
+      </div>
+      <h3 className="font-semibold leading-tight tracking-tight mb-2 transition-colors duration-150 group-hover:text-[var(--accent)]"
+        style={{ color: "var(--text-primary)" }}>
+        {video.title}
+      </h3>
+      {video.excerpt && (
+        <p className="text-sm leading-relaxed line-clamp-2" style={{ color: "var(--text-secondary)" }}>
+          {truncate(video.excerpt, 26)}
+        </p>
+      )}
+      <div className="flex items-center gap-2 mt-3 text-xs" style={{ color: "var(--text-muted)" }}>
+        <span>{timeAgo(video.published_at)}</span>
+        {video.video_duration != null && <><span>·</span><span>{formatDuration(video.video_duration)}</span></>}
+      </div>
+    </Link>
+  )
+}
+
+function VideoCarousel({ videos }: { videos: VideoArticle[] }) {
+  return (
+    <div className="space-y-5">
+      <div className="hidden md:grid md:grid-cols-2 xl:grid-cols-3 gap-5">
+        {videos.map(video => <VideoCard key={video.id} video={video} />)}
+      </div>
+      <div className="md:hidden overflow-x-auto scrollbar-none -mx-4 px-4 pb-4">
+        <div className="flex gap-4">
+          {videos.map(video => (
+            <div key={video.id} className="min-w-[260px]"><VideoCard video={video} /></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 interface CategoryClientProps {
   slug: string
   category: Category | null
   initialArticles: Article[]
   initialHasMore: boolean
+  initialVideos?: VideoArticle[]
 }
 
 export default function CategoryClient({
@@ -254,10 +315,12 @@ export default function CategoryClient({
   category,
   initialArticles,
   initialHasMore,
+  initialVideos = [],
 }: CategoryClientProps) {
   const { categories } = useCategories()
 
   const [allArticles, setAllArticles] = useState<Article[]>(initialArticles)
+  const [allVideos, setAllVideos] = useState<VideoArticle[]>(initialVideos)
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(initialHasMore)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -267,10 +330,11 @@ export default function CategoryClient({
 
   useEffect(() => {
     setAllArticles(initialArticles)
+    setAllVideos(initialVideos)
     setPage(1)
     setHasMore(initialHasMore)
     setLoadingMore(false)
-  }, [slug, initialArticles, initialHasMore])
+  }, [slug, initialArticles, initialHasMore, initialVideos])
 
   const loadMore = useCallback(async () => {
     if (loadingMore || !hasMore || !slug) return
@@ -305,9 +369,9 @@ export default function CategoryClient({
           </nav>
 
           <div>
-            {allArticles.length > 0 && (
+            {(allArticles.length > 0 || allVideos.length > 0) && (
               <span className="text-sm hidden sm:block" style={{ color: "var(--text-muted)" }}>
-                {allArticles.length} stories
+                {allArticles.length} stories · {allVideos.length} videos
               </span>
             )}
             {isMarkets && (
@@ -326,7 +390,7 @@ export default function CategoryClient({
         )}
 
         <div className="py-2">
-          {allArticles.length === 0 ? (
+          {allArticles.length === 0 && allVideos.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-24 text-center">
               <p className="text-5xl mb-4">📰</p>
               <h2 className="font-bold text-heading-md mb-2" style={{ color: "var(--text-primary)" }}>
@@ -383,6 +447,13 @@ export default function CategoryClient({
                 </div>
               )}
 
+              {allVideos.length > 0 && (
+                <div className="mt-10">
+                  <SectionDivider label="Videos" />
+                  <VideoCarousel videos={allVideos} />
+                </div>
+              )}
+
               {hasMore && (
                 <div className="flex justify-center pt-10 pb-4">
                   <button onClick={loadMore} disabled={loadingMore}
@@ -397,9 +468,9 @@ export default function CategoryClient({
                 </div>
               )}
 
-              {!hasMore && allArticles.length > 0 && (
+              {!hasMore && (allArticles.length > 0 || allVideos.length > 0) && (
                 <p className="text-center text-xs pt-8 pb-4" style={{ color: "var(--text-faint)" }}>
-                  You've read it all · {allArticles.length} stories
+                  You've read it all · {allArticles.length} stories · {allVideos.length} videos
                 </p>
               )}
             </>

@@ -6,7 +6,7 @@ import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
 import {
   Sun, Moon, Menu, X,
-  Home, TrendingUp, Bookmark, BarChart2, Film,
+  Home, TrendingUp, Bookmark, BarChart2, Film, Video,
   ChevronRight, ChevronDown, Settings,
   Search, LogIn, UserPlus,
 } from "lucide-react"
@@ -334,6 +334,13 @@ export default function Navbar() {
                 <Film size={14} />
                 <span>Mango Bites</span>
               </Link>
+              <Link href="/videos"
+                className="h-8 flex items-center gap-1.5 px-3 rounded-lg text-[13px] font-semibold transition-colors duration-150 hover:text-(--accent) hover:border-(--accent) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
+                style={{ background: "var(--bg-subtle)", border: "1px solid var(--border)", color: "var(--text-muted)" }}
+                aria-label="Videos">
+                <Video size={14} />
+                <span>Videos</span>
+              </Link>
               <button onClick={toggleTheme} suppressHydrationWarning
                 className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors duration-150 hover:border-(--accent) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
                 style={{ background: "var(--bg-subtle)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}
@@ -543,6 +550,13 @@ export default function Navbar() {
               style={{ borderTop: "2px solid var(--border)" }}>
               <span className="text-2xl font-bold tracking-tight uppercase" style={{ color: "var(--accent)" }}>All News</span>
               <ChevronRight size={15} style={{ color: "var(--accent)" }} aria-hidden="true" />
+            </Link>
+
+            <Link href="/videos" onClick={() => setMenuOpen(false)}
+              className="flex items-center justify-between px-4 py-3.5 transition-colors hover:bg-(--bg-subtle) focus-visible:outline-none focus-visible:bg-(--bg-subtle)"
+              style={{ borderTop: "1px solid var(--border)" }}>
+              <span className="text-2xl font-bold tracking-tight uppercase" style={{ color: "var(--text-primary)" }}>Videos</span>
+              <ChevronRight size={15} style={{ color: "var(--text-faint)" }} aria-hidden="true" />
             </Link>
 
             {isLoggedIn && (

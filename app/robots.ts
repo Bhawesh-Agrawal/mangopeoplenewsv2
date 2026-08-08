@@ -15,6 +15,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     `${siteUrl}/sitemap-static.xml`,
     `${siteUrl}/sitemap-authors.xml`,
     `${siteUrl}/sitemap-mango-bites.xml`,
+    `${siteUrl}/sitemap-videos.xml`,
   ]
 
   try {
