@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic"
 
-const AdminVideoEditorPage = dynamic(() => import("@/components/editor/AdminVideoEditorPage"), {
+const AdminEditorPage = dynamic(() => import("@/components/editor/AdminEditorPage"), {
   ssr: false,
   loading: () => (
     <div className="flex items-center justify-center h-[60vh]">
@@ -15,5 +15,5 @@ const AdminVideoEditorPage = dynamic(() => import("@/components/editor/AdminVide
 })
 
 export default function VideoEditorNew() {
-  return <AdminVideoEditorPage />
+  return <AdminEditorPage />
 }

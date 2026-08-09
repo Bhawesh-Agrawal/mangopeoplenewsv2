@@ -7,7 +7,7 @@ import { apiFetch } from "@/lib/api/server"
 import { getSiteUrl } from "@/lib/api/auth-helpers"
 import { buildHreflang } from "@/lib/seo"
 import type { VideoArticle } from "@/lib/types"
-import { cloudinaryUrl, timeAgo, formatCount, formatDate } from "@/lib/utils"
+import { cloudinaryUrl, timeAgo, formatDate } from "@/lib/utils"
 import { getVideoThumbnail } from "@/lib/videoUtils"
 import VideoPlayer from "@/components/video/VideoPlayer"
 import VideoArticleClient from "@/components/video/VideoArticleClient"
@@ -136,22 +136,22 @@ export default async function VideoPage({ params }: PageProps) {
 
       <div style={{ background: "var(--bg)" }}>
         <div className="page-container">
-          <nav className="flex items-center gap-2 pt-2 text-xs" style={{ color: "var(--text-muted)" }}>
+          <nav className="flex items-center gap-2 py-4 mb-6 text-xs" style={{ color: "var(--text-muted)", borderBottom: "1px solid var(--border)" }}>
             <Link href="/" className="transition-opacity hover:opacity-70">Home</Link>
             <ChevronRight size={12} />
-            <Link href={`/category/${video.category_slug}`} className="whitespace-nowrap transition-opacity hover:opacity-70">
+            <Link href={`/category/${video.category_slug}`} className="whitespace-nowrap transition-opacity hover:opacity-70 font-medium" style={{ color: "var(--text-secondary)" }}>
               {video.category_name}
             </Link>
             <ChevronRight size={12} />
-            <span className="truncate max-w-50" style={{ color: "var(--text-faint)" }}>
+            <span className="truncate max-w-60" style={{ color: "var(--text-faint)" }}>
               {video.title}
             </span>
           </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-12 pb-16">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-10 pb-16">
             <article>
               {/* Video Player */}
-              <div className="mb-6">
+              <div className="mb-6 rounded-2xl overflow-hidden shadow-lg">
                 <VideoPlayer
                   videoUrl={video.video_url}
                   videoType={video.video_type as "uploaded" | "embedded"}
@@ -161,7 +161,11 @@ export default async function VideoPage({ params }: PageProps) {
                 />
               </div>
 
-              <div className="flex items-center gap-2 mb-4">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded"
+                  style={{ background: video.category_color || "var(--accent)", color: "#fff" }}>
+                  {video.category_name}
+                </span>
                 {video.is_breaking && <span className="breaking-strip">● Breaking</span>}
                 {video.is_featured && !video.is_breaking && (
                   <span className="text-[10px] font-semibold px-2 py-0.5 rounded-sm uppercase tracking-wide"
@@ -169,28 +173,31 @@ export default async function VideoPage({ params }: PageProps) {
                 )}
               </div>
 
-              <h1 className="font-black text-display-lg leading-tight mb-3"
+              <h1 className="font-extrabold text-2xl md:text-3xl lg:text-4xl leading-tight mb-3"
                 style={{ color: "var(--text-primary)" }}>
                 {video.title}
               </h1>
 
               {video.subtitle && (
-                <p className="serif-text text-xl mb-5 leading-relaxed hidden md:block" style={{ color: "var(--text-secondary)" }}>
+                <p className="serif-text text-lg md:text-xl mb-4 leading-relaxed" style={{ color: "var(--text-secondary)" }}>
                   {video.subtitle}
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pb-5 mb-3 text-sm"
-                style={{ color: "var(--text-muted)", borderBottom: "1px solid var(--border)" }}>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 py-3 mb-6 text-xs md:text-sm"
+                style={{ color: "var(--text-muted)", borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)" }}>
                 <Link href={`/user/${video.author_id}`}
-                  className="font-medium transition-opacity hover:opacity-70"
-                  style={{ color: "var(--text-secondary)" }}>
+                  className="font-bold transition-opacity hover:opacity-70"
+                  style={{ color: "var(--text-primary)" }}>
                   {video.author_name}
                 </Link>
-                <span className="flex items-center gap-1"><Clock size={13} />{formatDate(video.published_at)}</span>
-                <span className="flex items-center gap-1"><Clock size={13} />{video.reading_time} min read</span>
-                {video.view_count != null && (
-                  <span>{formatCount(video.view_count)} views</span>
+                <span>•</span>
+                <span className="flex items-center gap-1">Published • {formatDate(video.published_at)}</span>
+                {video.reading_time && (
+                  <>
+                    <span>•</span>
+                    <span className="flex items-center gap-1"><Clock size={13} />{video.reading_time} min read</span>
+                  </>
                 )}
               </div>
 
@@ -226,7 +233,7 @@ export default async function VideoPage({ params }: PageProps) {
               )}
 
               {video.author_id && (
-                <div className="mt-12 pt-12" style={{ borderTop: "1px solid var(--border)" }}>
+                <div className="mt-12 pt-10" style={{ borderTop: "1px solid var(--border)" }}>
                   <div style={{ borderLeft: "3px solid var(--accent)", paddingLeft: "1.25rem" }}>
                     <div className="flex items-start gap-4">
                       <Link href={`/user/${video.author_id}`} className="shrink-0">
@@ -272,15 +279,30 @@ export default async function VideoPage({ params }: PageProps) {
               )}
 
               <VideoArticleClient video={video} />
+
+              {related.length > 0 && (
+                <div className="mt-14 pt-8" style={{ borderTop: "2px solid var(--border)" }}>
+                  <h2 className="text-xl font-bold tracking-tight mb-6" style={{ color: "var(--text-primary)" }}>
+                    More Videos
+                  </h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    {related.slice(0, 4).map(v => (
+                      <VideoCard key={v.id} video={v} size="normal" />
+                    ))}
+                  </div>
+                </div>
+              )}
             </article>
 
             <aside className="hidden lg:block">
               <div className="sticky top-24 space-y-8">
                 <div>
-                  <div className="pb-3 mb-4" style={{ borderBottom: "1px solid var(--border)" }}>
-                    <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Related Videos</h2>
+                  <div className="pb-3 mb-5" style={{ borderBottom: "2px solid var(--text-primary)" }}>
+                    <h2 className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--text-primary)" }}>
+                      Trending Stories
+                    </h2>
                   </div>
-                  <div className="space-y-4">
+                  <div className="space-y-5">
                     {related.map((v, i) => (
                       <VideoCard key={v.id ?? i} video={v} size="small" />
                     ))}
@@ -293,7 +315,7 @@ export default async function VideoPage({ params }: PageProps) {
                   </h2>
                   <p className="text-sm font-semibold mb-1" style={{ color: "var(--text-primary)" }}>Stay informed</p>
                   <p className="text-xs leading-relaxed mb-4" style={{ color: "var(--text-secondary)" }}>
-                    Get India's top business and market stories every morning.
+                    Get India&apos;s top business and market stories every morning.
                   </p>
                   <Link href="/#newsletter" className="btn-accent text-sm w-full justify-center">
                     Subscribe free
@@ -302,21 +324,6 @@ export default async function VideoPage({ params }: PageProps) {
               </div>
             </aside>
           </div>
-
-          {related.length > 0 && (
-            <div className="lg:hidden pb-16">
-              <div className="pb-3 mb-5" style={{ borderBottom: "1px solid var(--border)" }}>
-                <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
-                  Related Videos
-                </h2>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {related.map((v, i) => (
-                  <VideoCard key={v.id ?? i} video={v} size="small" />
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </>

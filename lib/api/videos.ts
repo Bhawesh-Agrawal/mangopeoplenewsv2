@@ -27,6 +27,7 @@ export function getVideoArticles(params?: {
   category?: string
   search?: string
   status?: string
+  date_range?: string
 }): Promise<PaginatedResponse<VideoArticle>> {
   const searchParams = new URLSearchParams()
   if (params?.page) searchParams.set("page", String(params.page))
@@ -34,6 +35,7 @@ export function getVideoArticles(params?: {
   if (params?.category) searchParams.set("category", params.category)
   if (params?.search) searchParams.set("search", params.search)
   if (params?.status) searchParams.set("status", params.status)
+  if (params?.date_range) searchParams.set("date_range", params.date_range)
   const qs = searchParams.toString()
   return apiFetch(`/videos${qs ? `?${qs}` : ""}`)
 }
@@ -145,6 +147,16 @@ export function updateVideoArticle(
 
 export function deleteVideoArticle(id: string): Promise<void> {
   return apiFetch(`/videos/${id}`, { method: "DELETE" })
+}
+
+export function updateVideoSortOrder(
+  id: string,
+  sort_order: number,
+): Promise<ApiResponse<VideoArticle>> {
+  return apiFetch(`/videos/${id}`, {
+    method: "PUT",
+    body: JSON.stringify({ sort_order }),
+  })
 }
 
 export function uploadVideoFile(

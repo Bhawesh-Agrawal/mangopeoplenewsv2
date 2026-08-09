@@ -1,4 +1,4 @@
-export type VideoProvider = "youtube" | "vimeo" | "dailymotion" | "instagram" | "facebook" | "tiktok" | "other"
+export type VideoProvider = "youtube" | "vimeo" | "dailymotion" | "instagram" | "facebook" | "tiktok" | "twitch" | "rumble" | "x" | "other"
 
 export function detectVideoProvider(url: string): VideoProvider {
   const u = url.toLowerCase()
@@ -8,6 +8,9 @@ export function detectVideoProvider(url: string): VideoProvider {
   if (u.includes("instagram.com")) return "instagram"
   if (u.includes("facebook.com") || u.includes("fb.watch")) return "facebook"
   if (u.includes("tiktok.com")) return "tiktok"
+  if (u.includes("twitch.tv") || u.includes("clips.twitch.tv")) return "twitch"
+  if (u.includes("rumble.com")) return "rumble"
+  if (u.includes("x.com") || u.includes("twitter.com")) return "x"
   return "other"
 }
 
@@ -29,6 +32,56 @@ export function extractVimeoId(url: string): string | null {
 
 export function extractDailymotionId(url: string): string | null {
   const m = url.match(/dailymotion\.com\/video\/([a-zA-Z0-9]+)/)
+  return m ? m[1] : null
+}
+
+export function extractTiktokId(url: string): string | null {
+  const m = url.match(/\/video\/(\d+)/)
+  return m ? m[1] : null
+}
+
+export function extractInstagramShortcode(url: string): string | null {
+  const m = url.match(/\/(?:p|reel|tv)\/([A-Za-z0-9_-]+)/)
+  return m ? m[1] : null
+}
+
+export function extractFacebookVideoUrl(url: string): string | null {
+  if (url.includes("facebook.com") || url.includes("fb.watch")) {
+    return url
+  }
+  return null
+}
+
+export type TwitchEmbedType = "channel" | "video" | "clip"
+
+export function extractTwitchInfo(url: string): { type: TwitchEmbedType; id: string } | null {
+  const clipMatch = url.match(/clips\.twitch\.tv\/([A-Za-z0-9_-]+)/)
+  if (clipMatch) return { type: "clip", id: clipMatch[1] }
+
+  const clipPathMatch = url.match(/twitch\.tv\/[^/]+\/clip\/([A-Za-z0-9_-]+)/)
+  if (clipPathMatch) return { type: "clip", id: clipPathMatch[1] }
+
+  const videoMatch = url.match(/twitch\.tv\/videos\/(\d+)/)
+  if (videoMatch) return { type: "video", id: videoMatch[1] }
+
+  const channelMatch = url.match(/twitch\.tv\/([A-Za-z0-9_]+)(?:\/|$)/)
+  if (channelMatch) return { type: "channel", id: channelMatch[1] }
+
+  return null
+}
+
+export function extractRumbleId(url: string): string | null {
+  const embedMatch = url.match(/rumble\.com\/embed\/(v[a-z0-9]+)/)
+  if (embedMatch) return embedMatch[1]
+
+  const pageMatch = url.match(/rumble\.com\/(v[a-z0-9]+)-/)
+  if (pageMatch) return pageMatch[1]
+
+  return null
+}
+
+export function extractXPostId(url: string): string | null {
+  const m = url.match(/\/status\/(\d+)/)
   return m ? m[1] : null
 }
 
@@ -57,7 +110,7 @@ export function getVideoThumbnail(url: string, provider?: string): string | null
 }
 
 export function getYouTubeEmbedUrl(videoId: string): string {
-  return `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`
+  return `https://www.youtube.com/embed/${videoId}?rel=0`
 }
 
 export function getVimeoEmbedUrl(videoId: string): string {
@@ -66,6 +119,63 @@ export function getVimeoEmbedUrl(videoId: string): string {
 
 export function getDailymotionEmbedUrl(videoId: string): string {
   return `https://www.dailymotion.com/embed/video/${videoId}`
+}
+
+export function getTiktokEmbedUrl(videoId: string): string {
+  return `https://www.tiktok.com/player/v1/${videoId}`
+}
+
+export function getRumbleEmbedUrl(videoId: string): string {
+  return `https://rumble.com/embed/${videoId}/`
+}
+
+export function getTwitchEmbedUrl(type: TwitchEmbedType, id: string, parent?: string): string {
+  const p = parent || (typeof window !== "undefined" ? window.location.hostname : "localhost")
+  if (type === "clip") {
+    return `https://clips.twitch.tv/embed?clip=${id}&parent=${p}`
+  }
+  return `https://player.twitch.tv/?${type}=${id}&parent=${p}&autoplay=false`
+}
+
+export function convertToEmbedUrl(url: string): string {
+  const provider = detectVideoProvider(url)
+
+  switch (provider) {
+    case "youtube": {
+      const id = extractYouTubeId(url)
+      return id ? getYouTubeEmbedUrl(id) : url
+    }
+    case "vimeo": {
+      const id = extractVimeoId(url)
+      return id ? getVimeoEmbedUrl(id) : url
+    }
+    case "dailymotion": {
+      const id = extractDailymotionId(url)
+      return id ? getDailymotionEmbedUrl(id) : url
+    }
+    case "tiktok": {
+      const id = extractTiktokId(url)
+      return id ? getTiktokEmbedUrl(id) : url
+    }
+    case "rumble": {
+      const id = extractRumbleId(url)
+      return id ? getRumbleEmbedUrl(id) : url
+    }
+    case "twitch": {
+      const info = extractTwitchInfo(url)
+      return info ? getTwitchEmbedUrl(info.type, info.id) : url
+    }
+    case "instagram":
+    case "facebook":
+    case "x":
+      return url
+    default:
+      return url
+  }
+}
+
+export function isIframeProvider(provider: string): boolean {
+  return ["youtube", "vimeo", "dailymotion", "tiktok", "rumble", "twitch"].includes(provider)
 }
 
 export function formatDuration(seconds: number): string {

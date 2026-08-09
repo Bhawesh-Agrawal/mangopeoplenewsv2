@@ -1,15 +1,22 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useRef } from "react"
 import { ExternalLink, Play } from "lucide-react"
 import {
   extractYouTubeId,
   extractVimeoId,
   extractDailymotionId,
+  extractTiktokId,
+  extractRumbleId,
+  extractTwitchInfo,
   getYouTubeEmbedUrl,
   getVimeoEmbedUrl,
   getDailymotionEmbedUrl,
+  getTiktokEmbedUrl,
+  getRumbleEmbedUrl,
+  getTwitchEmbedUrl,
   detectVideoProvider,
+  isIframeProvider,
 } from "@/lib/videoUtils"
 
 interface VideoPlayerProps {
@@ -156,6 +163,270 @@ function DailymotionEmbed({ url, title }: { url: string; title: string }) {
   )
 }
 
+function TikTokEmbed({ url, title }: { url: string; title: string }) {
+  const videoId = extractTiktokId(url)
+  if (!videoId) return <GenericEmbed url={url} title={title} />
+
+  return (
+    <div>
+      <EmbeddedIframe src={getTiktokEmbedUrl(videoId)} title={title} />
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1.5 mt-3 text-sm font-medium transition-colors hover:opacity-80"
+        style={{ color: "var(--accent)" }}
+      >
+        <ExternalLink size={14} />
+        Watch on TikTok
+      </a>
+    </div>
+  )
+}
+
+function RumbleEmbed({ url, title }: { url: string; title: string }) {
+  const videoId = extractRumbleId(url)
+  if (!videoId) return <GenericEmbed url={url} title={title} />
+
+  return (
+    <div>
+      <EmbeddedIframe src={getRumbleEmbedUrl(videoId)} title={title} />
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1.5 mt-3 text-sm font-medium transition-colors hover:opacity-80"
+        style={{ color: "var(--accent)" }}
+      >
+        <ExternalLink size={14} />
+        Watch on Rumble
+      </a>
+    </div>
+  )
+}
+
+function TwitchEmbed({ url, title }: { url: string; title: string }) {
+  const info = extractTwitchInfo(url)
+  if (!info) return <GenericEmbed url={url} title={title} />
+
+  return (
+    <div>
+      <EmbeddedIframe src={getTwitchEmbedUrl(info.type, info.id)} title={title} />
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1.5 mt-3 text-sm font-medium transition-colors hover:opacity-80"
+        style={{ color: "var(--accent)" }}
+      >
+        <ExternalLink size={14} />
+        Watch on Twitch
+      </a>
+    </div>
+  )
+}
+
+let igScriptLoaded = false
+
+function InstagramEmbed({ url, title }: { url: string; title: string }) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [timedOut, setTimedOut] = useState(false)
+
+  useEffect(() => {
+    if (!containerRef.current) return
+    const container = containerRef.current
+
+    const blockquote = document.createElement("blockquote")
+    blockquote.className = "instagram-media"
+    blockquote.setAttribute("data-instgrm-permalink", url)
+    blockquote.setAttribute("data-instgrm-version", "14")
+    blockquote.style.cssText = "max-width:100%; min-width:325px; width:100%;"
+
+    const caption = document.createElement("p")
+    caption.textContent = "Loading Instagram post..."
+    blockquote.appendChild(caption)
+
+    container.innerHTML = ""
+    container.appendChild(blockquote)
+
+    const processEmbeds = (retries = 10, delay = 200) => {
+      const attempt = (remaining: number) => {
+        if (window.instgrm?.Embeds) {
+          window.instgrm.Embeds.process()
+        } else if (remaining > 0) {
+          setTimeout(() => attempt(remaining - 1), delay)
+        }
+      }
+      attempt(retries)
+    }
+
+    if (!igScriptLoaded) {
+      const script = document.createElement("script")
+      script.id = "instagram-embed-script"
+      script.async = true
+      script.src = "https://www.instagram.com/embed.js"
+      script.onload = () => processEmbeds()
+      document.body.appendChild(script)
+      igScriptLoaded = true
+    } else if (window.instgrm?.Embeds) {
+      window.instgrm.Embeds.process()
+    }
+
+    const timeout = setTimeout(() => {
+      if (container.querySelector("p") && !container.querySelector("iframe")) {
+        setTimedOut(true)
+      }
+    }, 10000)
+
+    return () => {
+      clearTimeout(timeout)
+      container.innerHTML = ""
+    }
+  }, [url])
+
+  if (timedOut) {
+    return (
+      <div className="flex flex-col items-center justify-center py-8 rounded-xl text-center"
+        style={{ background: "var(--bg-muted)", border: "1px solid var(--border)" }}>
+        <p className="text-sm mb-3" style={{ color: "var(--text-muted)" }}>
+          Instagram embed unavailable in this environment.
+        </p>
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+          style={{ background: "var(--accent)", color: "#fff" }}
+        >
+          <ExternalLink size={14} />
+          View on Instagram
+        </a>
+      </div>
+    )
+  }
+
+  return (
+    <div>
+      <div ref={containerRef} className="flex justify-center" />
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1.5 mt-3 text-sm font-medium transition-colors hover:opacity-80"
+        style={{ color: "var(--accent)" }}
+      >
+        <ExternalLink size={14} />
+        View on Instagram
+      </a>
+    </div>
+  )
+}
+
+function FacebookEmbed({ url, title }: { url: string; title: string }) {
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!containerRef.current) return
+    const container = containerRef.current
+
+    const div = document.createElement("div")
+    div.className = "fb-video"
+    div.setAttribute("data-href", url)
+    div.setAttribute("data-allowfullscreen", "true")
+    div.setAttribute("data-width", "500")
+
+    container.innerHTML = ""
+    container.appendChild(div)
+
+    if (!document.getElementById("facebook-sdk-script")) {
+      const fbRoot = document.createElement("div")
+      fbRoot.id = "fb-root"
+      document.body.appendChild(fbRoot)
+
+      const script = document.createElement("script")
+      script.id = "facebook-sdk-script"
+      script.async = true
+      script.defer = true
+      script.crossOrigin = "anonymous"
+      script.src = "https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v19.0"
+      document.body.appendChild(script)
+    } else if (window.FB) {
+      window.FB.XFBML.parse(container)
+    }
+
+    return () => {
+      container.innerHTML = ""
+    }
+  }, [url])
+
+  return (
+    <div>
+      <div ref={containerRef} className="flex justify-center" />
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1.5 mt-3 text-sm font-medium transition-colors hover:opacity-80"
+        style={{ color: "var(--accent)" }}
+      >
+        <ExternalLink size={14} />
+        Watch on Facebook
+      </a>
+    </div>
+  )
+}
+
+function XTwitterEmbed({ url, title }: { url: string; title: string }) {
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!containerRef.current) return
+    const container = containerRef.current
+
+    const blockquote = document.createElement("blockquote")
+    blockquote.className = "twitter-tweet"
+    blockquote.setAttribute("data-dnt", "true")
+
+    const link = document.createElement("a")
+    link.href = url
+    blockquote.appendChild(link)
+
+    container.innerHTML = ""
+    container.appendChild(blockquote)
+
+    if (!document.getElementById("x-widgets-script")) {
+      const script = document.createElement("script")
+      script.id = "x-widgets-script"
+      script.async = true
+      script.src = "https://platform.x.com/widgets.js"
+      script.charset = "utf-8"
+      document.body.appendChild(script)
+    } else if (window.twttr?.widgets) {
+      window.twttr.widgets.load(container)
+    }
+
+    return () => {
+      container.innerHTML = ""
+    }
+  }, [url])
+
+  return (
+    <div>
+      <div ref={containerRef} className="flex justify-center" />
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1.5 mt-3 text-sm font-medium transition-colors hover:opacity-80"
+        style={{ color: "var(--accent)" }}
+      >
+        <ExternalLink size={14} />
+        View on X
+      </a>
+    </div>
+  )
+}
+
 function GenericEmbed({ url, title }: { url: string; title: string }) {
   return (
     <div className="flex flex-col items-center justify-center py-12 rounded-xl text-center"
@@ -181,6 +452,14 @@ function GenericEmbed({ url, title }: { url: string; title: string }) {
   )
 }
 
+declare global {
+  interface Window {
+    instgrm?: { Embeds: { process: () => void } }
+    FB?: { XFBML: { parse: (container?: HTMLElement) => void } }
+    twttr?: { widgets: { load: (container?: HTMLElement) => void } }
+  }
+}
+
 export default function VideoPlayer({
   videoUrl,
   videoType,
@@ -204,9 +483,13 @@ export default function VideoPlayer({
       {provider === "youtube" && <YouTubeEmbed url={videoUrl} title={title} />}
       {provider === "vimeo" && <VimeoEmbed url={videoUrl} title={title} />}
       {provider === "dailymotion" && <DailymotionEmbed url={videoUrl} title={title} />}
-      {!["youtube", "vimeo", "dailymotion"].includes(provider) && (
-        <GenericEmbed url={videoUrl} title={title} />
-      )}
+      {provider === "tiktok" && <TikTokEmbed url={videoUrl} title={title} />}
+      {provider === "rumble" && <RumbleEmbed url={videoUrl} title={title} />}
+      {provider === "twitch" && <TwitchEmbed url={videoUrl} title={title} />}
+      {provider === "instagram" && <InstagramEmbed url={videoUrl} title={title} />}
+      {provider === "facebook" && <FacebookEmbed url={videoUrl} title={title} />}
+      {provider === "x" && <XTwitterEmbed url={videoUrl} title={title} />}
+      {provider === "other" && <GenericEmbed url={videoUrl} title={title} />}
     </div>
   )
 }

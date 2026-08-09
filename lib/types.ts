@@ -97,6 +97,7 @@ export interface VideoArticle {
   meta_title?:      string
   meta_description?: string
   ai_summary?:      string
+  sort_order?:      number
   tags?:            Tag[]
 }
 

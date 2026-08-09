@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation"
 import { Search, X, TrendingUp, ArrowRight } from "lucide-react"
 import { getArticles } from "@/lib/api/articles"
 import { getPublicShortStories } from "@/lib/api/shortStoriesPublic"
-import type { Article } from "@/lib/types"
+import { getVideoArticles } from "@/lib/api/videos"
+import type { Article, VideoArticle } from "@/lib/types"
 import type { PublicShortStory } from "@/lib/api/shortStoriesPublic"
 import { timeAgo } from "@/lib/utils"
+import { getVideoThumbnail } from "@/lib/videoUtils"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 import { useFocusTrap } from "@/hooks/useFocusTrap"
 
@@ -38,6 +40,7 @@ export default function SearchOverlay({ open, onClose }: Props) {
   const [query, setQuery] = useState("")
   const [results, setResults] = useState<Article[]>([])
   const [mangoBites, setMangoBites] = useState<PublicShortStory[]>([])
+  const [videos, setVideos] = useState<VideoArticle[]>([])
   const [loading, setLoading] = useState(false)
   const [searched, setSearched] = useState(false)
 
@@ -53,6 +56,7 @@ export default function SearchOverlay({ open, onClose }: Props) {
       setQuery("")
       setResults([])
       setMangoBites([])
+      setVideos([])
       setSearched(false)
       setLoading(false)
     }
@@ -70,6 +74,7 @@ export default function SearchOverlay({ open, onClose }: Props) {
     if (debouncedQuery.length < 2) {
       setResults([])
       setMangoBites([])
+      setVideos([])
       setSearched(false)
       setLoading(false)
       return
@@ -79,11 +84,13 @@ export default function SearchOverlay({ open, onClose }: Props) {
     Promise.all([
       getArticles({ search: debouncedQuery, limit: 6 }).catch(() => ({ data: [] as Article[] })),
       getPublicShortStories(1, 3, { search: debouncedQuery }).catch(() => ({ data: [] as PublicShortStory[] })),
+      getVideoArticles({ search: debouncedQuery, limit: 4 }).catch(() => ({ data: [] as VideoArticle[] })),
     ])
-      .then(([articlesRes, bitesRes]) => {
+      .then(([articlesRes, bitesRes, videosRes]) => {
         if (!cancelled) {
           setResults(articlesRes.data ?? [])
           setMangoBites(bitesRes.data ?? [])
+          setVideos(videosRes.data ?? [])
           setSearched(true)
         }
       })
@@ -99,6 +106,11 @@ export default function SearchOverlay({ open, onClose }: Props) {
   const goToMangoBite = useCallback((slug: string) => {
     onClose()
     router.push(`/mango-bite/${slug}`)
+  }, [router, onClose])
+
+  const goToVideo = useCallback((slug: string) => {
+    onClose()
+    router.push(`/video/${slug}`)
   }, [router, onClose])
 
   const goToSearch = useCallback((term?: string) => {
@@ -176,7 +188,7 @@ export default function SearchOverlay({ open, onClose }: Props) {
           </form>
         </div>
         <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-8" style={{ minHeight: 0 }}>
-          <Results query={query} debouncedQuery={debouncedQuery} results={results} mangoBites={mangoBites} loading={loading} searched={searched} onArticleClick={goToArticle} onMangoBiteClick={goToMangoBite} onTermClick={goToSearch} onViewAll={() => goToSearch()} />
+          <Results query={query} debouncedQuery={debouncedQuery} results={results} mangoBites={mangoBites} videos={videos} loading={loading} searched={searched} onArticleClick={goToArticle} onMangoBiteClick={goToMangoBite} onVideoClick={goToVideo} onTermClick={goToSearch} onViewAll={() => goToSearch()} />
         </div>
       </div>
 
@@ -207,7 +219,7 @@ export default function SearchOverlay({ open, onClose }: Props) {
             )}
           </form>
           <div style={{ maxHeight: "440px", overflowY: "auto" }}>
-            <Results query={query} debouncedQuery={debouncedQuery} results={results} mangoBites={mangoBites} loading={loading} searched={searched} onArticleClick={goToArticle} onMangoBiteClick={goToMangoBite} onTermClick={goToSearch} onViewAll={() => goToSearch()} desktop />
+            <Results query={query} debouncedQuery={debouncedQuery} results={results} mangoBites={mangoBites} videos={videos} loading={loading} searched={searched} onArticleClick={goToArticle} onMangoBiteClick={goToMangoBite} onVideoClick={goToVideo} onTermClick={goToSearch} onViewAll={() => goToSearch()} desktop />
           </div>
         </div>
       </div>
@@ -222,23 +234,25 @@ export default function SearchOverlay({ open, onClose }: Props) {
 }
 
 function Results({
-  query, debouncedQuery, results, mangoBites, loading, searched,
-  onArticleClick, onMangoBiteClick, onTermClick, onViewAll, desktop = false,
+  query, debouncedQuery, results, mangoBites, videos, loading, searched,
+  onArticleClick, onMangoBiteClick, onVideoClick, onTermClick, onViewAll, desktop = false,
 }: {
   query: string
   debouncedQuery: string
   results: Article[]
   mangoBites: PublicShortStory[]
+  videos: VideoArticle[]
   loading: boolean
   searched: boolean
   onArticleClick: (slug: string) => void
   onMangoBiteClick: (slug: string) => void
+  onVideoClick: (slug: string) => void
   onTermClick: (term: string) => void
   onViewAll: () => void
   desktop?: boolean
 }) {
   const pad = desktop ? "p-3" : "py-3"
-  const hasResults = results.length > 0 || mangoBites.length > 0
+  const hasResults = results.length > 0 || mangoBites.length > 0 || videos.length > 0
 
   if (!query || query.trim().length < 2) {
     return (
@@ -340,6 +354,38 @@ function Results({
                 </p>
                 <p className="text-[11px] mt-1" style={{ color: "var(--text-muted)" }}>
                   {timeAgo(story.created_at)}
+                </p>
+              </div>
+            </button>
+          ))}
+        </>
+      )}
+      {videos.length > 0 && (
+        <>
+          <SectionLabel>Videos</SectionLabel>
+          {videos.map(video => (
+            <button key={video.id} type="button" onClick={() => onVideoClick(video.slug)} className="w-full flex items-start gap-3 px-3 py-3 rounded-xl text-left transition-colors hover:bg-[var(--bg-subtle)]">
+              <div className="flex-shrink-0 rounded-lg overflow-hidden relative"
+                style={{ width: "56px", aspectRatio: "16/9", background: "var(--bg-subtle)" }}>
+                {(video.cover_image || getVideoThumbnail(video.video_url, video.video_provider)) ? (
+                  <img src={video.cover_image || getVideoThumbnail(video.video_url, video.video_provider) || undefined} alt="" className="w-full h-full object-cover" />
+                ) : null}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-6 h-6 rounded-full flex items-center justify-center"
+                    style={{ background: "rgba(200,130,10,0.9)", color: "#fff" }}>
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21" /></svg>
+                  </div>
+                </div>
+              </div>
+              <div className="flex-1 min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-wider block mb-0.5" style={{ color: video.category_color ?? "var(--accent)" }}>
+                  {video.category_name}
+                </span>
+                <p className="text-sm font-medium leading-snug line-clamp-2" style={{ color: "var(--text-primary)" }}>
+                  {video.title}
+                </p>
+                <p className="text-[11px] mt-1" style={{ color: "var(--text-muted)" }}>
+                  {timeAgo(video.published_at)}
                 </p>
               </div>
             </button>

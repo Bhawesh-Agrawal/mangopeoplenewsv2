@@ -3,7 +3,7 @@
 import { use } from "react"
 import dynamic from "next/dynamic"
 
-const AdminVideoEditorPage = dynamic(() => import("@/components/editor/AdminVideoEditorPage"), {
+const AdminEditorPage = dynamic(() => import("@/components/editor/AdminEditorPage"), {
   ssr: false,
   loading: () => (
     <div className="flex items-center justify-center h-[60vh]">
@@ -21,5 +21,5 @@ export default function VideoEditorEdit({
   params: Promise<{ id: string }>
 }) {
   const { id } = use(params)
-  return <AdminVideoEditorPage id={id} />
+  return <AdminEditorPage id={id} />
 }
