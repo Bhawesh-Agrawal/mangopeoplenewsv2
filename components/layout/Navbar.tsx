@@ -31,7 +31,7 @@ const BOTTOM_NAV: NavSlot[] = [
   { kind: "link", to: "/", icon: Home, label: "Home" },
   { kind: "link", to: "/mango-bites", icon: Film, label: "Bites" },
   { kind: "search", icon: Search, label: "Search" },
-  { kind: "link", to: "/videos", icon: Video, label: "Mango Lens" },
+  { kind: "link", to: "/videos", icon: Video, label: "Lens" },
   { kind: "link", to: "/saved", icon: Bookmark, label: "Saved" },
 ]
 
