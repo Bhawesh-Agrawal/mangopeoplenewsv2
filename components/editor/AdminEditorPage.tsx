@@ -15,7 +15,6 @@ import Placeholder          from "@tiptap/extension-placeholder"
 import CharacterCount       from "@tiptap/extension-character-count"
 import ArticleMentionExtension, { setPreselectedText } from "./mentionNode"
 import ExternalLinkExtension, { setExternalLinkPreselectedText } from "./externalLinkNode"
-
 import LinkExtension        from "@tiptap/extension-link"
 
 import {
@@ -25,12 +24,29 @@ import {
   ChevronDown, ChevronUp, Upload, X, Save,
   Globe, AlertTriangle, Loader2, Eye, Trash2,
   ArrowLeft, Zap, Star, RefreshCw, ShieldAlert, CheckCircle2,
-  Clock, Archive, Unlink,
+  Clock, Archive, Unlink, Film, Video, Play, Link2,
 } from "lucide-react"
 
 import { useAuth } from "@/lib/auth/AuthContext"
 
 import CoverImageEditor, { DEFAULT_CROP, type CoverCrop } from "@/components/editor/CoverImageEditor"
+
+import {
+  uploadVideoFile,
+  uploadThumbnailFile,
+  createVideoArticle,
+  updateVideoArticle,
+} from "@/lib/api/videos"
+
+import {
+  detectVideoProvider,
+  getVideoThumbnail,
+  formatDuration,
+  convertToEmbedUrl,
+  isIframeProvider,
+} from "@/lib/videoUtils"
+
+import type { VideoProvider } from "@/lib/videoUtils"
 
 interface Category { id: string; name: string; slug: string; color: string }
 
@@ -51,13 +67,23 @@ interface ArticleForm {
   tag_ids:          string[]
 }
 
+interface VideoForm extends ArticleForm {
+  video_type:       "uploaded" | "embedded" | ""
+  video_url:        string
+  video_public_id:  string
+  video_provider:   string
+  video_duration:   number
+}
+
+type EditorMode = "article" | "video"
+
 type Action =
-  | { type: "SET_FIELD"; field: keyof ArticleForm; value: any }
-  | { type: "LOAD"; payload: Partial<ArticleForm> }
+  | { type: "SET_FIELD"; field: keyof VideoForm; value: any }
+  | { type: "LOAD"; payload: Partial<VideoForm> }
   | { type: "RESET_DIRTY" }
 
 interface State {
-  form:  ArticleForm
+  form:  VideoForm
   dirty: boolean
 }
 
@@ -70,12 +96,14 @@ function generateSlug(title: string): string {
     .replace(/^-+|-+$/g, "")
 }
 
-const INITIAL_FORM: ArticleForm = {
+const INITIAL_FORM: VideoForm = {
   title: "", subtitle: "", slug: "", body: "", excerpt: "",
   category_id: "", cover_image: "",
   cover_crop: { ...DEFAULT_CROP },
   status: "draft", is_featured: false, is_breaking: false,
   meta_title: "", meta_description: "", tag_ids: [],
+  video_type: "", video_url: "", video_public_id: "",
+  video_provider: "", video_duration: 0,
 }
 
 function reducer(state: State, action: Action): State {
@@ -246,7 +274,7 @@ function ReviewReadOnlyView({
   form,
   onBack,
 }: {
-  form:   ArticleForm
+  form:   VideoForm
   onBack: () => void
 }) {
   const coverCrop = { ...DEFAULT_CROP, ...(form.cover_crop ?? {}) }
@@ -258,7 +286,7 @@ function ReviewReadOnlyView({
         className="flex items-center gap-2 mb-5 text-sm font-medium transition-opacity hover:opacity-70"
         style={{ color: "var(--text-muted)" }}
       >
-        <ArrowLeft size={15} /> Back to articles
+        <ArrowLeft size={15} /> Back to editor
       </button>
 
       <div
@@ -272,10 +300,10 @@ function ReviewReadOnlyView({
         <Clock size={16} className="flex-shrink-0 mt-0.5" style={{ color: "#d97706" }} />
         <div>
           <p className="font-semibold" style={{ color: "#d97706" }}>
-            Article is under review
+            {form.video_type ? "Video article" : "Article"} is under review
           </p>
           <p className="text-xs mt-0.5 leading-relaxed">
-            This article has been submitted and is awaiting editor approval.
+            This content has been submitted and is awaiting editor approval.
             Editing is locked until a decision is made. You&apos;ll be able to edit
             again if changes are requested.
           </p>
@@ -299,6 +327,12 @@ function ReviewReadOnlyView({
               style={{ background: "var(--accent-light)", color: "var(--accent)" }}
             >Featured</span>
           )}
+          {form.video_type && (
+            <span
+              className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md"
+              style={{ background: "rgba(99,102,241,0.12)", color: "#6366f1" }}
+            >Video</span>
+          )}
           <span
             className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-md"
             style={{ background: "rgba(217,119,6,0.10)", color: "#d97706" }}
@@ -307,7 +341,29 @@ function ReviewReadOnlyView({
           </span>
         </div>
 
-        {form.cover_image && (
+        {form.video_type === "uploaded" && form.video_url && (
+          <div className="mb-6 rounded-xl overflow-hidden" style={{ aspectRatio: "16/9" }}>
+            <video
+              src={form.video_url}
+              controls
+              className="w-full h-full object-cover"
+              poster={form.cover_image || undefined}
+            />
+          </div>
+        )}
+
+        {form.video_type === "embedded" && form.video_url && (
+          <div className="mb-6 rounded-xl overflow-hidden" style={{ aspectRatio: "16/9" }}>
+            <iframe
+              src={form.video_url}
+              className="w-full h-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+        )}
+
+        {form.cover_image && !form.video_type && (
           <div
             className="rounded-xl overflow-hidden mb-6"
             style={{ aspectRatio: "16/9" }}
@@ -396,35 +452,44 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
   const [{ form, dirty }, dispatch] = useReducer(reducer, { form: INITIAL_FORM, dirty: false })
   const formCoverCrop = { ...DEFAULT_CROP, ...(form.cover_crop ?? {}) }
 
-  const [loadingArticle, setLoadingArticle] = useState(!isNew)
-  const [loadError,      setLoadError]      = useState("")
-  const [saving,         setSaving]         = useState(false)
-  const [saveStatus,     setSaveStatus]     = useState<"idle" | "saving" | "saved" | "error">("idle")
-  const [saveError,      setSaveError]      = useState("")
+  const [mode,              setMode]              = useState<EditorMode>("article")
+  const [loadingArticle,    setLoadingArticle]    = useState(!isNew)
+  const [loadError,         setLoadError]         = useState("")
+  const [saving,            setSaving]            = useState(false)
+  const [saveStatus,        setSaveStatus]        = useState<"idle" | "saving" | "saved" | "error">("idle")
+  const [saveError,         setSaveError]         = useState("")
 
-  const [categories,     setCategories]     = useState<Category[]>([])
-  const [coverUploading, setCoverUploading] = useState(false)
-  const [coverError,     setCoverError]     = useState("")
-  const [coverWarning,   setCoverWarning]   = useState("")
-  const [imageUploading, setImageUploading] = useState(false)
-  const [imageError,     setImageError]     = useState("")
+  const [categories,        setCategories]        = useState<Category[]>([])
+  const [coverUploading,    setCoverUploading]    = useState(false)
+  const [coverError,        setCoverError]        = useState("")
+  const [coverWarning,      setCoverWarning]      = useState("")
+  const [imageUploading,    setImageUploading]    = useState(false)
+  const [imageError,        setImageError]        = useState("")
 
-  const [slugLocked,  setSlugLocked]  = useState(!isNew)
-  const [seoOpen,     setSeoOpen]     = useState(false)
-  const [dangerOpen,  setDangerOpen]  = useState(false)
-  const [deleting,    setDeleting]    = useState(false)
-  const [deleteError, setDeleteError] = useState("")
-  const [dragOver,    setDragOver]    = useState(false)
-  const [editorDragOver, setEditorDragOver] = useState(false)
-  const [validationErrors, setValidationErrors] = useState<string[]>([])
+  const [slugLocked,        setSlugLocked]        = useState(!isNew)
+  const [seoOpen,           setSeoOpen]           = useState(false)
+  const [dangerOpen,        setDangerOpen]        = useState(false)
+  const [deleting,          setDeleting]          = useState(false)
+  const [deleteError,       setDeleteError]       = useState("")
+  const [dragOver,          setDragOver]          = useState(false)
+  const [editorDragOver,    setEditorDragOver]    = useState(false)
+  const [validationErrors,  setValidationErrors]  = useState<string[]>([])
 
-  const coverInputRef = useRef<HTMLInputElement>(null)
-  const articleId     = useRef<string | null>(activeId ?? null)
-  const saveInFlight  = useRef(false)
-  const formRef       = useRef<ArticleForm>(form)
-  const dirtyRef      = useRef(dirty)
-  const publishModalRef = useRef<HTMLDivElement>(null)
-  const publishTriggerRef = useRef<HTMLButtonElement>(null)
+  const [videoUploading,    setVideoUploading]    = useState(false)
+  const [videoProgress,     setVideoProgress]     = useState(0)
+  const [videoError,        setVideoError]        = useState("")
+  const [thumbnailUploading, setThumbnailUploading] = useState(false)
+  const [thumbnailError,    setThumbnailError]    = useState("")
+
+  const coverInputRef       = useRef<HTMLInputElement>(null)
+  const videoInputRef       = useRef<HTMLInputElement>(null)
+  const thumbnailInputRef   = useRef<HTMLInputElement>(null)
+  const articleId           = useRef<string | null>(activeId ?? null)
+  const saveInFlight        = useRef(false)
+  const formRef             = useRef<VideoForm>(form)
+  const dirtyRef            = useRef(dirty)
+  const publishModalRef     = useRef<HTMLDivElement>(null)
+  const publishTriggerRef   = useRef<HTMLButtonElement>(null)
 
   useEffect(() => { formRef.current  = form  }, [form])
   useEffect(() => { dirtyRef.current = dirty }, [dirty])
@@ -495,37 +560,62 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
   useEffect(() => {
     if (isNew) return
     setLoadingArticle(true)
+
+    const loadArticle = (a: any) => {
+      const isVideo = !!(a.video_type && a.video_url)
+      if (isVideo) setMode("video")
+      dispatch({
+        type: "LOAD",
+        payload: {
+          title:            a.title            ?? "",
+          subtitle:         a.subtitle         ?? "",
+          slug:             a.slug             ?? "",
+          body:             a.body             ?? "",
+          excerpt:          a.excerpt          ?? "",
+          category_id:      a.category_id      ?? "",
+          cover_image:      a.cover_image      ?? "",
+          cover_crop:       a.cover_crop && typeof a.cover_crop === "object"
+            ? { ...DEFAULT_CROP, ...a.cover_crop }
+            : { ...DEFAULT_CROP },
+          status:           a.status           ?? "draft",
+          is_featured:      a.is_featured      ?? false,
+          is_breaking:      a.is_breaking      ?? false,
+          meta_title:       a.meta_title       ?? "",
+          meta_description: a.meta_description ?? "",
+          tag_ids:          a.tag_ids          ?? [],
+          video_type:       a.video_type       ?? "",
+          video_url:        a.video_url        ?? "",
+          video_public_id:  a.video_public_id  ?? "",
+          video_provider:   a.video_provider   ?? "",
+          video_duration:   a.video_duration   ?? 0,
+        },
+      })
+      editor?.commands.setContent(a.body ?? "")
+    }
+
     apiFetch(`/articles/admin/${activeId}`)
       .then((r: any) => {
-        const a = r?.data ?? r
-        dispatch({
-          type: "LOAD",
-          payload: {
-            title:            a.title            ?? "",
-            subtitle:         a.subtitle         ?? "",
-            slug:             a.slug             ?? "",
-            body:             a.body             ?? "",
-            excerpt:          a.excerpt          ?? "",
-            category_id:      a.category_id      ?? "",
-            cover_image:      a.cover_image      ?? "",
-            cover_crop:       a.cover_crop && typeof a.cover_crop === "object"
-              ? { ...DEFAULT_CROP, ...a.cover_crop }
-              : { ...DEFAULT_CROP },
-            status:           a.status           ?? "draft",
-            is_featured:      a.is_featured      ?? false,
-            is_breaking:      a.is_breaking      ?? false,
-            meta_title:       a.meta_title       ?? "",
-            meta_description: a.meta_description ?? "",
-            tag_ids:          a.tag_ids          ?? [],
-          },
-        })
-        editor?.commands.setContent(a.body ?? "")
+        loadArticle(r?.data ?? r)
       })
-      .catch((e: any) => {
+      .catch(async (articleErr: any) => {
+        if (articleErr?.status === 404) {
+          try {
+            const r: any = await apiFetch(`/videos/admin/${activeId}`)
+            loadArticle(r?.data ?? r)
+            return
+          } catch (videoErr: any) {
+            setLoadError(
+              videoErr?.status === 403
+                ? "You don't have permission to edit this video."
+                : "Article or video not found."
+            )
+            return
+          }
+        }
         setLoadError(
-          e?.status === 403
+          articleErr?.status === 403
             ? "You don't have permission to edit this article."
-            : e?.message ?? "Failed to load article."
+            : articleErr?.message ?? "Failed to load article."
         )
       })
       .finally(() => setLoadingArticle(false))
@@ -542,14 +632,14 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
 
   const lsKey = `mpn_draft_${isNew ? "new" : (activeId ?? "new")}`
   const [showDraftBanner, setShowDraftBanner] = useState(false)
-  const [localDraft,      setLocalDraft]      = useState<ArticleForm | null>(null)
+  const [localDraft,      setLocalDraft]      = useState<VideoForm | null>(null)
 
   useEffect(() => {
     if (!isNew) return
     try {
       const raw = localStorage.getItem(lsKey)
       if (!raw) return
-      const saved: ArticleForm = JSON.parse(raw)
+      const saved: VideoForm = JSON.parse(raw)
       if (saved.title || saved.body) { setLocalDraft(saved); setShowDraftBanner(true) }
     } catch {}
   }, [lsKey, isNew])
@@ -558,6 +648,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
     if (!localDraft) return
     dispatch({ type: "LOAD", payload: localDraft })
     editor?.commands.setContent(localDraft.body || "")
+    if (localDraft.video_type) setMode("video")
     setShowDraftBanner(false)
     setLocalDraft(null)
   }
@@ -583,13 +674,22 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
 
       saveInFlight.current = true
       try {
-        await apiFetch(`/articles/${articleId.current}`, {
-          method: "PUT",
-          body: JSON.stringify({
-            ...formRef.current,
-            status: ["published", "archived"].includes(formRef.current.status) ? formRef.current.status : "draft",
-          }),
-        })
+        const formData = { ...formRef.current }
+        const formStatus = ["published", "archived"].includes(formData.status) ? formData.status : "draft"
+        
+        if (formData.video_type === "uploaded" || formData.video_type === "embedded") {
+          const videoData: Record<string, any> = { ...formData, status: formStatus }
+          if (!videoData.video_duration) delete videoData.video_duration
+          await updateVideoArticle(articleId.current, videoData)
+        } else {
+          await apiFetch(`/articles/${articleId.current}`, {
+            method: "PUT",
+            body: JSON.stringify({
+              ...formData,
+              status: formStatus,
+            }),
+          })
+        }
         dispatch({ type: "RESET_DIRTY" })
         clearLocalDraft()
         setSaveStatus("saved")
@@ -615,11 +715,16 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
     if (form.title.length > 200)   errors.push("Title must be under 200 characters.")
     if (!form.slug.trim())         errors.push("URL slug is required.")
     if (!form.category_id)         errors.push("Category must be selected.")
-    if (!form.cover_image)         errors.push("Cover image must be uploaded.")
-    if (!editor || editor.getText().trim().length === 0)
-                                    errors.push("Article body content is required.")
+    if (mode === "video") {
+      if (!form.video_url)         errors.push("Video URL is required.")
+      if (!form.video_type)        errors.push("Video type (upload or embed) must be selected.")
+    } else {
+      if (!form.cover_image)       errors.push("Cover image must be uploaded.")
+      if (!editor || editor.getText().trim().length === 0)
+                                      errors.push("Article body content is required.")
+    }
     return errors
-  }, [form, editor])
+  }, [form, editor, mode])
 
   const doSave = useCallback(async (statusOverride?: "draft" | "published" | "archived") => {
     if (saveInFlight.current) return
@@ -631,31 +736,80 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
     const payload = { ...form, status: statusOverride ?? form.status }
 
     try {
-      if (isNew && !articleId.current) {
-        const res: any = await apiFetch("/articles", {
-          method: "POST",
-          body: JSON.stringify(payload),
-        })
-        const newId = res?.data?.id ?? res?.id
-        if (newId) {
-          articleId.current = newId
+      if (mode === "video") {
+        if (isNew && !articleId.current) {
+          const createPayload: Record<string, any> = {
+            title:            payload.title,
+            body:             payload.body,
+            category_id:      payload.category_id,
+            video_type:       payload.video_type as "uploaded" | "embedded",
+            video_url:        payload.video_url,
+            video_public_id:  payload.video_public_id || undefined,
+            video_provider:   payload.video_provider || undefined,
+            cover_image:      payload.cover_image || undefined,
+            status:           payload.status,
+            tag_ids:          payload.tag_ids,
+          }
+          if (payload.video_duration > 0) createPayload.video_duration = Math.round(Number(payload.video_duration))
+          const res: any = await createVideoArticle(createPayload as any)
+          const newId = res?.data?.id ?? res?.id
+          if (newId) {
+            articleId.current = newId
+            dispatch({ type: "RESET_DIRTY" })
+            clearLocalDraft()
+            setSaveStatus("saved")
+            if (res?.data?.status === "review") {
+              router.push("/admin/videos")
+              return
+            }
+            router.push(`/admin/videos/${newId}`)
+          }
+        } else {
+          const updatePayload: Record<string, any> = {
+            title:            payload.title,
+            body:             payload.body,
+            category_id:      payload.category_id,
+            video_type:       payload.video_type as "uploaded" | "embedded",
+            video_url:        payload.video_url,
+            video_public_id:  payload.video_public_id || undefined,
+            video_provider:   payload.video_provider || undefined,
+            cover_image:      payload.cover_image || undefined,
+            status:           payload.status,
+            tag_ids:          payload.tag_ids,
+          }
+          if (payload.video_duration > 0) updatePayload.video_duration = Math.round(Number(payload.video_duration))
+          await updateVideoArticle(articleId.current!, updatePayload as any)
           dispatch({ type: "RESET_DIRTY" })
           clearLocalDraft()
           setSaveStatus("saved")
-          if (res?.data?.status === "review") {
-            router.push("/admin/editor?submitted=review")
-            return
-          }
-          router.push(`/admin/editor/${newId}`)
         }
       } else {
-        await apiFetch(`/articles/${articleId.current}`, {
-          method: "PUT",
-          body: JSON.stringify(payload),
-        })
-        dispatch({ type: "RESET_DIRTY" })
-        clearLocalDraft()
-        setSaveStatus("saved")
+        if (isNew && !articleId.current) {
+          const res: any = await apiFetch("/articles", {
+            method: "POST",
+            body: JSON.stringify(payload),
+          })
+          const newId = res?.data?.id ?? res?.id
+          if (newId) {
+            articleId.current = newId
+            dispatch({ type: "RESET_DIRTY" })
+            clearLocalDraft()
+            setSaveStatus("saved")
+            if (res?.data?.status === "review") {
+              router.push("/admin/editor?submitted=review")
+              return
+            }
+            router.push(`/admin/editor/${newId}`)
+          }
+        } else {
+          await apiFetch(`/articles/${articleId.current}`, {
+            method: "PUT",
+            body: JSON.stringify(payload),
+          })
+          dispatch({ type: "RESET_DIRTY" })
+          clearLocalDraft()
+          setSaveStatus("saved")
+        }
       }
       setTimeout(() => setSaveStatus("idle"), 3000)
     } catch (e: any) {
@@ -669,7 +823,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
       setSaving(false)
       saveInFlight.current = false
     }
-  }, [form, isNew, router, clearLocalDraft])
+  }, [form, isNew, router, clearLocalDraft, mode])
 
   const [serverStatus,     setServerStatus]    = useState<string>("")
   const [showPublishModal, setShowPublishModal] = useState(false)
@@ -790,12 +944,80 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
     }
   }, [editor])
 
+  const handleVideoFileUpload = useCallback(async (file: File) => {
+    if (!file.type.match(/^video\/(mp4|webm|mov)$/)) {
+      setVideoError("Only MP4, WebM, and MOV files are supported.")
+      return
+    }
+    if (file.size > 500 * 1024 * 1024) {
+      setVideoError("Video file must be under 500 MB.")
+      return
+    }
+    setVideoUploading(true)
+    setVideoProgress(0)
+    setVideoError("")
+    try {
+      const res = await uploadVideoFile(file, (pct) => setVideoProgress(pct))
+      const data = res?.data
+      if (!data?.url) throw new Error("Upload succeeded but no URL was returned.")
+      dispatch({ type: "SET_FIELD", field: "video_url",       value: data.url })
+      dispatch({ type: "SET_FIELD", field: "video_public_id", value: data.public_id ?? "" })
+      dispatch({ type: "SET_FIELD", field: "video_duration",  value: data.duration ?? 0 })
+      dispatch({ type: "SET_FIELD", field: "video_provider",  value: "uploaded" })
+      dispatch({ type: "SET_FIELD", field: "video_type",      value: "uploaded" })
+    } catch (e: any) {
+      setVideoError(e?.message ?? "Video upload failed.")
+    } finally {
+      setVideoUploading(false)
+    }
+  }, [])
+
+  const handleThumbnailUpload = useCallback(async (file: File) => {
+    if (file.size > 5 * 1024 * 1024) { setThumbnailError("Thumbnail must be under 5 MB."); return }
+    setThumbnailUploading(true)
+    setThumbnailError("")
+    try {
+      const res = await uploadThumbnailFile(file)
+      const url = res?.data?.url ?? ""
+      if (!url) throw new Error("Upload succeeded but no URL was returned.")
+      dispatch({ type: "SET_FIELD", field: "cover_image", value: url })
+      dispatch({ type: "SET_FIELD", field: "cover_crop",  value: { ...DEFAULT_CROP } })
+    } catch (e: any) {
+      setThumbnailError(e?.message ?? "Thumbnail upload failed.")
+    } finally {
+      setThumbnailUploading(false)
+    }
+  }, [])
+
+  const handleEmbedUrlChange = useCallback((url: string) => {
+    if (url.trim()) {
+      const provider = detectVideoProvider(url)
+      const embedUrl = convertToEmbedUrl(url)
+      dispatch({ type: "SET_FIELD", field: "video_url",      value: embedUrl })
+      dispatch({ type: "SET_FIELD", field: "video_provider",  value: provider })
+      dispatch({ type: "SET_FIELD", field: "video_type",      value: "embedded" })
+      const thumb = getVideoThumbnail(url, provider)
+      if (thumb && !form.cover_image) {
+        dispatch({ type: "SET_FIELD", field: "cover_image", value: thumb })
+      }
+    } else {
+      dispatch({ type: "SET_FIELD", field: "video_url",      value: "" })
+      dispatch({ type: "SET_FIELD", field: "video_provider", value: "" })
+      dispatch({ type: "SET_FIELD", field: "video_type",     value: "" })
+    }
+  }, [form.cover_image])
+
   const handleDelete = async () => {
     if (!articleId.current) return
     setDeleting(true)
     setDeleteError("")
     try {
-      await apiFetch(`/articles/${articleId.current}`, { method: "DELETE" })
+      if (mode === "video") {
+        const { deleteVideoArticle } = await import("@/lib/api/videos")
+        await deleteVideoArticle(articleId.current)
+      } else {
+        await apiFetch(`/articles/${articleId.current}`, { method: "DELETE" })
+      }
       router.push("/admin/editor")
     } catch (e: any) {
       setDeleteError(
@@ -826,7 +1048,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
           className="text-sm font-medium transition-opacity hover:opacity-70"
           style={{ color: "var(--text-muted)" }}
         >
-          ← Back to articles
+          ← Back to editor
         </button>
       </div>
     )
@@ -877,6 +1099,23 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
         ? "#16a34a"
         : "var(--accent)"
 
+  const detectedProvider: VideoProvider | "" = form.video_url
+    ? detectVideoProvider(form.video_url)
+    : ""
+
+  const providerBadgeColor: Record<string, string> = {
+    youtube:     "#ff0000",
+    vimeo:       "#1ab7ea",
+    dailymotion: "#0066dc",
+    instagram:   "#e1306c",
+    facebook:    "#1877f2",
+    tiktok:      "#010101",
+    twitch:      "#9146ff",
+    rumble:      "#85c742",
+    x:           "#000000",
+    other:       "#6b7280",
+  }
+
   return (
     <div style={{ color: "var(--text-primary)" }}>
       <div className="flex items-center justify-between gap-3 mb-6 flex-wrap overflow-hidden">
@@ -885,13 +1124,13 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
             onClick={() => safeNavigate("/admin/editor")}
             className="flex-shrink-0 p-2 rounded-xl transition-colors hover:bg-[var(--bg-subtle)]"
             style={{ color: "var(--text-muted)" }}
-            title="Back to articles"
+            title="Back to editor"
           >
             <ArrowLeft size={16} />
           </button>
           <div className="min-w-0">
             <span className="text-base font-bold truncate" style={{ color: "var(--text-primary)" }}>
-              {isNew ? "New Article" : (form.title || "Edit Article")}
+              {isNew ? `New ${mode === "video" ? "Video" : "Article"}` : (form.title || `Edit ${mode === "video" ? "Video" : "Article"}`)}
             </span>
             {saveLabel && (
               <p className="text-xs mt-0.5" style={{ color: saveLabelColor }}>{saveLabel}</p>
@@ -902,7 +1141,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
         <div className="flex items-center gap-2 flex-shrink-0">
           {!isNew && form.slug && form.status === "published" && (
             <Link
-              href={`/article/${form.slug}`}
+              href={mode === "video" ? `/video/${form.slug}` : `/article/${form.slug}`}
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-colors hover:bg-[var(--bg-subtle)]"
@@ -984,7 +1223,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
         >
           <span className="mt-0.5 text-base">ℹ️</span>
           <p className="leading-relaxed">
-            Clicking <strong>Submit for Review</strong> will send this article to an editor.
+            Clicking <strong>Submit for Review</strong> will send this {mode === "video" ? "video article" : "article"} to an editor.
             It will go live once approved. You won&apos;t be able to edit it while it&apos;s under review.
           </p>
         </div>
@@ -996,12 +1235,39 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
             className="rounded-2xl p-4 sm:p-6"
             style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}
           >
+            <div className="flex items-center gap-2 mb-4">
+              <button
+                type="button"
+                onClick={() => setMode("article")}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
+                style={{
+                  background: mode === "article" ? "var(--accent)" : "transparent",
+                  color:      mode === "article" ? "#fff" : "var(--text-muted)",
+                  border:     mode === "article" ? "none" : "1px solid var(--border)",
+                }}
+              >
+                <Film size={12} /> Article
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode("video")}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
+                style={{
+                  background: mode === "video" ? "var(--accent)" : "transparent",
+                  color:      mode === "video" ? "#fff" : "var(--text-muted)",
+                  border:     mode === "video" ? "none" : "1px solid var(--border)",
+                }}
+              >
+                <Video size={12} /> Video
+              </button>
+            </div>
+
             <textarea
               value={form.title}
               onChange={e => handleTitleChange(e.target.value)}
-              placeholder="Article headline…"
+              placeholder={mode === "video" ? "Video headline…" : "Article headline…"}
               rows={2}
-              aria-label="Article headline"
+              aria-label={mode === "video" ? "Video headline" : "Article headline"}
               className="w-full bg-transparent outline-none resize-none text-2xl sm:text-3xl font-black leading-tight"
               style={{ color: "var(--text-primary)" }}
             />
@@ -1017,7 +1283,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
               className="flex items-center gap-2 mt-4 px-3 py-2 rounded-xl"
               style={{ background: "var(--bg)", border: "1px solid var(--border)" }}
             >
-              <span className="text-xs flex-shrink-0" style={{ color: "var(--text-muted)" }}>/article/</span>
+              <span className="text-xs flex-shrink-0" style={{ color: "var(--text-muted)" }}>{mode === "video" ? "/video/" : "/article/"}</span>
               <input
                 value={form.slug}
                 onChange={e => dispatch({ type: "SET_FIELD", field: "slug", value: e.target.value })}
@@ -1038,6 +1304,352 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
               </button>
             </div>
           </div>
+
+          {mode === "video" && (
+            <div
+              className="rounded-2xl p-4 sm:p-5"
+              style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}
+            >
+              <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--text-muted)" }}>
+                Video Source
+              </p>
+
+              <div className="flex items-center gap-3 mb-4">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="video_type"
+                    value="uploaded"
+                    checked={form.video_type === "uploaded"}
+                    onChange={() => {
+                      dispatch({ type: "SET_FIELD", field: "video_type", value: "uploaded" })
+                      dispatch({ type: "SET_FIELD", field: "video_url", value: "" })
+                      dispatch({ type: "SET_FIELD", field: "video_public_id", value: "" })
+                      dispatch({ type: "SET_FIELD", field: "video_provider", value: "uploaded" })
+                      dispatch({ type: "SET_FIELD", field: "video_duration", value: 0 })
+                    }}
+                    className="accent-[var(--accent)]"
+                  />
+                  <Upload size={13} style={{ color: "var(--text-muted)" }} />
+                  <span className="text-sm" style={{ color: "var(--text-primary)" }}>Upload Video</span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="video_type"
+                    value="embedded"
+                    checked={form.video_type === "embedded"}
+                    onChange={() => {
+                      dispatch({ type: "SET_FIELD", field: "video_type", value: "embedded" })
+                      dispatch({ type: "SET_FIELD", field: "video_url", value: "" })
+                      dispatch({ type: "SET_FIELD", field: "video_public_id", value: "" })
+                      dispatch({ type: "SET_FIELD", field: "video_provider", value: "" })
+                      dispatch({ type: "SET_FIELD", field: "video_duration", value: 0 })
+                    }}
+                    className="accent-[var(--accent)]"
+                  />
+                  <Link2 size={13} style={{ color: "var(--text-muted)" }} />
+                  <span className="text-sm" style={{ color: "var(--text-primary)" }}>Embed from URL</span>
+                </label>
+              </div>
+
+              {form.video_type === "uploaded" && (
+                <div className="space-y-3">
+                  {videoError && (
+                    <div
+                      role="alert"
+                      className="flex items-center gap-2 p-2.5 rounded-xl text-xs"
+                      style={{ background: "rgba(185,28,28,0.07)", color: "var(--breaking)", border: "1px solid rgba(185,28,28,0.12)" }}
+                    >
+                      <AlertTriangle size={12} /> {videoError}
+                      <button type="button" className="ml-auto" onClick={() => setVideoError("")} style={{ color: "var(--breaking)" }}>
+                        <X size={12} />
+                      </button>
+                    </div>
+                  )}
+
+                  {form.video_url && !videoUploading ? (
+                    <div className="rounded-xl overflow-hidden" style={{ aspectRatio: "16/9" }}>
+                      <video
+                        src={form.video_url}
+                        controls
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      onDragOver={e => { e.preventDefault(); e.stopPropagation() }}
+                      onDrop={async e => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        const file = e.dataTransfer.files?.[0]
+                        if (file) await handleVideoFileUpload(file)
+                      }}
+                      onClick={() => !videoUploading && videoInputRef.current?.click()}
+                      className="flex flex-col items-center justify-center gap-2 rounded-xl cursor-pointer transition-all"
+                      style={{
+                        border:     "2px dashed var(--border)",
+                        background: "var(--bg)",
+                        aspectRatio: "16 / 9",
+                        width:      "100%",
+                      }}
+                    >
+                      {videoUploading ? (
+                        <>
+                          <Loader2 size={20} className="animate-spin" style={{ color: "var(--accent)" }} />
+                          <p className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>
+                            Uploading… {videoProgress}%
+                          </p>
+                          <div className="w-48 h-1.5 rounded-full overflow-hidden" style={{ background: "var(--bg-subtle)" }}>
+                            <div
+                              className="h-full rounded-full transition-all"
+                              style={{ width: `${videoProgress}%`, background: "var(--accent)" }}
+                            />
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <Video size={20} style={{ color: "var(--text-muted)" }} />
+                          <p className="text-xs text-center" style={{ color: "var(--text-muted)" }}>
+                            Drag & drop or click to upload
+                          </p>
+                          <p className="text-[11px]" style={{ color: "var(--text-muted)", opacity: 0.6 }}>
+                            MP4, WebM, MOV · Max 500 MB
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  )}
+
+                  <input
+                    ref={videoInputRef}
+                    type="file"
+                    accept="video/mp4,video/webm,video/quicktime"
+                    className="hidden"
+                    onChange={async e => {
+                      const f = e.target.files?.[0]
+                      if (f) await handleVideoFileUpload(f)
+                      e.target.value = ""
+                    }}
+                  />
+
+                  {form.video_url && !videoUploading && (
+                    <div className="space-y-3">
+                      <p className="text-xs" style={{ color: "var(--text-muted)" }}>
+                        {form.video_duration > 0 && `Duration: ${formatDuration(form.video_duration)}`}
+                      </p>
+
+                      <div>
+                        <p className="text-xs font-semibold mb-1.5" style={{ color: "var(--text-muted)" }}>
+                          Custom Thumbnail (optional)
+                        </p>
+                        {form.cover_image ? (
+                          <div className="relative">
+                            <div className="w-full rounded-xl overflow-hidden" style={{ aspectRatio: "16/9" }}>
+                              <img
+                                src={form.cover_image}
+                                alt="Thumbnail preview"
+                                width={1280}
+                                height={720}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                            <button
+                              onClick={() => {
+                                dispatch({ type: "SET_FIELD", field: "cover_image", value: "" })
+                                dispatch({ type: "SET_FIELD", field: "cover_crop",  value: { ...DEFAULT_CROP } })
+                              }}
+                              className="absolute top-2 right-2 w-6 h-6 rounded-lg flex items-center justify-center transition-opacity hover:opacity-80"
+                              style={{ background: "rgba(0,0,0,0.55)", color: "#fff" }}
+                              title="Remove thumbnail"
+                            >
+                              <X size={12} />
+                            </button>
+                          </div>
+                        ) : (
+                          <div
+                            onClick={() => !thumbnailUploading && thumbnailInputRef.current?.click()}
+                            className="flex flex-col items-center justify-center gap-1.5 rounded-xl cursor-pointer py-4"
+                            style={{ border: "2px dashed var(--border)", background: "var(--bg)" }}
+                          >
+                            {thumbnailUploading ? (
+                              <Loader2 size={16} className="animate-spin" style={{ color: "var(--accent)" }} />
+                            ) : (
+                              <>
+                                <Upload size={16} style={{ color: "var(--text-muted)" }} />
+                                <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+                                  Upload custom thumbnail
+                                </p>
+                              </>
+                            )}
+                          </div>
+                        )}
+                        {thumbnailError && (
+                          <p className="text-xs mt-1" style={{ color: "var(--breaking)" }}>{thumbnailError}</p>
+                        )}
+                        <input
+                          ref={thumbnailInputRef}
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          className="hidden"
+                          onChange={async e => {
+                            const f = e.target.files?.[0]
+                            if (f) await handleThumbnailUpload(f)
+                            e.target.value = ""
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {form.video_type === "embedded" && (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <div
+                      className="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl"
+                      style={{ background: "var(--bg)", border: "1px solid var(--border)" }}
+                    >
+                      <Link2 size={13} style={{ color: "var(--text-muted)" }} />
+                      <input
+                        value={form.video_url}
+                        onChange={e => handleEmbedUrlChange(e.target.value)}
+                        placeholder="Paste YouTube, TikTok, Vimeo, Instagram, Facebook, X, Twitch, Rumble URL…"
+                        className="flex-1 bg-transparent outline-none text-sm"
+                        style={{ color: "var(--text-primary)" }}
+                      />
+                      {form.video_url && (
+                        <button
+                          type="button"
+                          onClick={() => handleEmbedUrlChange("")}
+                          className="p-0.5 rounded transition-colors hover:bg-[var(--bg-subtle)]"
+                          style={{ color: "var(--text-muted)" }}
+                        >
+                          <X size={12} />
+                        </button>
+                      )}
+                    </div>
+                    {detectedProvider && detectedProvider !== "other" && (
+                      <span
+                        className="text-[10px] font-bold uppercase px-2 py-1 rounded-md flex-shrink-0"
+                        style={{
+                          background: `${providerBadgeColor[detectedProvider] ?? "#6b7280"}18`,
+                          color:      providerBadgeColor[detectedProvider] ?? "#6b7280",
+                        }}
+                      >
+                        {detectedProvider}
+                      </span>
+                    )}
+                  </div>
+
+                  {form.video_url && form.video_type === "embedded" && (
+                    isIframeProvider(detectedProvider) ? (
+                      <div className="rounded-xl overflow-hidden" style={{ aspectRatio: "16/9" }}>
+                        <iframe
+                          src={form.video_url}
+                          className="w-full h-full border-0"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
+                      </div>
+                    ) : (
+                      <div
+                        className="flex flex-col items-center justify-center gap-2 rounded-xl py-6"
+                        style={{ border: "2px dashed var(--border)", background: "var(--bg)" }}
+                      >
+                        <Link2 size={20} style={{ color: "var(--text-muted)" }} />
+                        <p className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>
+                          {detectedProvider === "instagram" && "Instagram embed will render on the public page"}
+                          {detectedProvider === "facebook" && "Facebook embed will render on the public page"}
+                          {detectedProvider === "x" && "X/Twitter embed will render on the public page"}
+                          {!["instagram", "facebook", "x"].includes(detectedProvider) && "Embed will render on the public page"}
+                        </p>
+                        <a
+                          href={form.video_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors hover:bg-[var(--bg-subtle)]"
+                          style={{ color: "var(--accent)", border: "1px solid var(--border)" }}
+                        >
+                          Open original ↗
+                        </a>
+                      </div>
+                    )
+                  )}
+
+                  {form.video_url && getVideoThumbnail(form.video_url, detectedProvider) && !form.cover_image && (
+                    <p className="text-xs" style={{ color: "var(--text-muted)" }}>
+                      Thumbnail auto-extracted from {detectedProvider}. Upload a custom one below to override.
+                    </p>
+                  )}
+
+                  {form.video_url && form.video_type === "embedded" && (
+                    <div>
+                      <p className="text-xs font-semibold mb-1.5" style={{ color: "var(--text-muted)" }}>
+                        Custom Thumbnail (optional)
+                      </p>
+                      {form.cover_image ? (
+                        <div className="relative">
+                          <div className="w-full rounded-xl overflow-hidden" style={{ aspectRatio: "16/9" }}>
+                            <img
+                              src={form.cover_image}
+                              alt="Thumbnail preview"
+                              width={1280}
+                              height={720}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          <button
+                            onClick={() => {
+                              dispatch({ type: "SET_FIELD", field: "cover_image", value: "" })
+                              dispatch({ type: "SET_FIELD", field: "cover_crop",  value: { ...DEFAULT_CROP } })
+                            }}
+                            className="absolute top-2 right-2 w-6 h-6 rounded-lg flex items-center justify-center transition-opacity hover:opacity-80"
+                            style={{ background: "rgba(0,0,0,0.55)", color: "#fff" }}
+                            title="Remove thumbnail"
+                          >
+                            <X size={12} />
+                          </button>
+                        </div>
+                      ) : (
+                        <div
+                          onClick={() => !thumbnailUploading && thumbnailInputRef.current?.click()}
+                          className="flex flex-col items-center justify-center gap-1.5 rounded-xl cursor-pointer py-4"
+                          style={{ border: "2px dashed var(--border)", background: "var(--bg)" }}
+                        >
+                          {thumbnailUploading ? (
+                            <Loader2 size={16} className="animate-spin" style={{ color: "var(--accent)" }} />
+                          ) : (
+                            <>
+                              <Upload size={16} style={{ color: "var(--text-muted)" }} />
+                              <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+                                Upload custom thumbnail
+                              </p>
+                            </>
+                          )}
+                        </div>
+                      )}
+                      {thumbnailError && (
+                        <p className="text-xs mt-1" style={{ color: "var(--breaking)" }}>{thumbnailError}</p>
+                      )}
+                      <input
+                        ref={thumbnailInputRef}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="hidden"
+                        onChange={async e => {
+                          const f = e.target.files?.[0]
+                          if (f) await handleThumbnailUpload(f)
+                          e.target.value = ""
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           <div
             className="rounded-2xl p-4 sm:p-5"
@@ -1146,6 +1758,51 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
         </div>
 
         <div className="w-full lg:w-80 xl:w-96 flex-shrink-0 space-y-4">
+          {mode === "video" && form.video_url && (
+            <div
+              className="rounded-2xl p-4"
+              style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}
+            >
+              <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--text-muted)" }}>
+                Video Preview
+              </p>
+              {form.video_type === "uploaded" ? (
+                <div className="rounded-xl overflow-hidden" style={{ aspectRatio: "16/9" }}>
+                  <video
+                    src={form.video_url}
+                    controls
+                    className="w-full h-full object-cover"
+                    poster={form.cover_image || undefined}
+                  />
+                </div>
+              ) : isIframeProvider(detectedProvider) ? (
+                <div className="rounded-xl overflow-hidden" style={{ aspectRatio: "16/9" }}>
+                  <iframe
+                    src={form.video_url}
+                    className="w-full h-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              ) : (
+                <div
+                  className="flex flex-col items-center justify-center gap-2 rounded-xl py-6"
+                  style={{ border: "2px dashed var(--border)", background: "var(--bg)" }}
+                >
+                  <Link2 size={16} style={{ color: "var(--text-muted)" }} />
+                  <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+                    Preview available on public page
+                  </p>
+                </div>
+              )}
+              {form.video_duration > 0 && (
+                <p className="text-xs mt-2" style={{ color: "var(--text-muted)" }}>
+                  Duration: {formatDuration(form.video_duration)}
+                </p>
+              )}
+            </div>
+          )}
+
           <div
             className="rounded-2xl p-4"
             style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}
@@ -1159,7 +1816,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
                 <span className="text-xs mb-1 block" style={{ color: "var(--text-muted)" }}>Status</span>
                 <select
                   value={form.status}
-                  onChange={e => dispatch({ type: "SET_FIELD", field: "status", value: e.target.value as ArticleForm["status"] })}
+                  onChange={e => dispatch({ type: "SET_FIELD", field: "status", value: e.target.value as VideoForm["status"] })}
                   className="w-full px-3 py-2 rounded-xl text-sm font-medium outline-none cursor-pointer"
                   style={{ background: "var(--bg)", border: "1px solid var(--border)", color: "var(--text-primary)" }}
                 >
@@ -1245,7 +1902,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
             style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}
           >
             <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--text-muted)" }}>
-              Cover Image
+              {mode === "video" ? "Cover Image (optional)" : "Cover Image"}
             </p>
 
             {coverWarning && (
@@ -1447,7 +2104,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
                     style={{ background: "var(--breaking)", color: "#fff" }}
                   >
                     {deleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
-                    {deleting ? "Deleting…" : "Delete article"}
+                    {deleting ? "Deleting…" : `Delete ${mode === "video" ? "video" : "article"}`}
                   </button>
                 </div>
               )}
@@ -1516,21 +2173,21 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
                 <div>
                   <h3 className="text-base font-bold" style={{ color: "var(--text-primary)" }}>
                     {publishIntent === "submit"
-                      ? "Submit article for review?"
+                      ? `Submit ${mode === "video" ? "video" : "article"} for review?`
                       : publishIntent === "update"
-                        ? "Update live article?"
+                        ? `Update live ${mode === "video" ? "video" : "article"}?`
                         : publishIntent === "archive"
-                          ? "Archive this article?"
-                          : "Publish to the public?"}
+                          ? `Archive this ${mode === "video" ? "video" : "article"}?`
+                          : `Publish ${mode === "video" ? "video" : "article"} to the public?`}
                   </h3>
                   <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>
                     {publishIntent === "submit"
-                      ? "You won't be able to edit this article while it's under review."
+                      ? "You won't be able to edit this while it's under review."
                       : publishIntent === "update"
                         ? "Changes will be visible to all readers immediately."
                         : publishIntent === "archive"
-                          ? "This article will be removed from the public site."
-                          : "This will make the article publicly visible right now."}
+                          ? `This ${mode === "video" ? "video" : "article"} will be removed from the public site.`
+                          : `This will make the ${mode === "video" ? "video" : "article"} publicly visible right now.`}
                   </p>
                 </div>
               </div>
@@ -1554,23 +2211,21 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
               </p>
               <div className="space-y-2.5">
                 {(publishIntent === "archive" ? [
-                  "Article is no longer needed for public viewing",
+                  `${mode === "video" ? "Video" : "Article"} is no longer needed for public viewing`,
                   "Content will not be permanently deleted",
-                  "You can restore this article later if needed",
+                  `You can restore this ${mode === "video" ? "video" : "article"} later if needed`,
                 ] : [
                   "Headline is accurate and not misleading",
                   "All facts, names, and dates have been verified",
-                  "Article has been proofread for errors",
+                  `${mode === "video" ? "Video" : "Article"} has been proofread for errors`,
                   "Cover image is appropriate and properly sourced",
-                  "Category correctly classifies this article",
+                  "Category correctly classifies this content",
                 ]).map((text, i) => <CheckItem key={i} text={text} />)}
               </div>
               <div
                 className="mt-4 p-3 rounded-xl text-xs leading-relaxed"
                 style={{
-                  background: publishIntent === "archive"
-                    ? "rgba(185,28,28,0.05)"
-                    : "rgba(185,28,28,0.05)",
+                  background: "rgba(185,28,28,0.05)",
                   border: `1px solid ${publishIntent === "archive" ? "rgba(185,28,28,0.2)" : "rgba(185,28,28,0.15)"}`,
                   color: "var(--text-secondary)",
                 }}
@@ -1579,8 +2234,8 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
                   {publishIntent === "archive" ? "Note: " : publishIntent === "submit" ? "Author responsibility: " : "Editorial responsibility: "}
                 </span>
                 {publishIntent === "archive"
-                  ? "Archiving this article will hide it from all public pages. You can change the status back to Published or Draft at any time."
-                  : <>By {publishIntent === "submit" ? "submitting" : publishIntent === "update" ? "updating" : "publishing"} this article,{" "}
+                  ? `Archiving this ${mode === "video" ? "video" : "article"} will hide it from all public pages. You can change the status back to Published or Draft at any time.`
+                  : <>By {publishIntent === "submit" ? "submitting" : publishIntent === "update" ? "updating" : "publishing"} this {mode === "video" ? "video" : "article"},{" "}
                     <strong>{user?.full_name ?? "you"}</strong>{" "}
                     {publishIntent === "submit"
                       ? "confirm that the content is ready for editorial review and meets this publication's standards."

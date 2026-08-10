@@ -64,13 +64,52 @@ export interface Quote {
   currency:  string
 }
 
+export interface VideoArticle {
+  id:               string
+  title:            string
+  slug:             string
+  subtitle?:        string
+  body:             string
+  excerpt:          string
+  cover_image?:     string
+  video_type:       "uploaded" | "embedded"
+  video_url:        string
+  video_public_id?: string
+  video_provider?:  string
+  video_duration?:  number
+  category_id:      string
+  category_name:    string
+  category_color:   string
+  category_slug:    string
+  author_id:        string
+  author_name:      string
+  author_avatar?:   string
+  author_bio?:      string
+  status:           string
+  is_featured:      boolean
+  is_breaking:      boolean
+  reading_time:     number
+  view_count:       number
+  like_count:       number
+  comment_count:    number
+  published_at:     string
+  updated_at?:      string
+  meta_title?:      string
+  meta_description?: string
+  ai_summary?:      string
+  sort_order?:      number
+  tags?:            Tag[]
+}
+
 export interface HomeData {
   categories:       Category[]
   breaking:         Article[]
   hero:             Article[]
   aiSummaries:      Article[]
   categoryArticles: Record<string, Article[]>
+  categoryVideos?:  Record<string, VideoArticle[]>
   marketQuotes:     Quote[]
+  recentVideos?:    VideoArticle[]
 }
 
 export interface PaginatedResponse<T> {

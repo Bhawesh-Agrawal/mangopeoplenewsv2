@@ -111,10 +111,7 @@ export default function BreakingBar({ articles }: { articles: Article[] }) {
             Story {current + 1} of {items.length}: {active.title}
           </div>
 
-          <div className="flex items-center justify-between pb-2">
-            <span className="text-[9px] font-bold tracking-wide uppercase" style={{ color: active.category_color }}>
-              {active.category_name}
-            </span>
+          <div className="flex items-center justify-end pb-2">
             <div className="flex items-center gap-1.5">
               <div className="flex items-center gap-1">
                 {items.slice(0, 8).map((item, i) => (
@@ -174,14 +171,6 @@ export default function BreakingBar({ articles }: { articles: Article[] }) {
               opacity: animating ? 0 : 1,
               transition: "opacity 0.2s ease",
             }}>
-            <span className="flex-shrink-0 text-[9px] font-semibold tracking-wide uppercase px-2 py-0.5 rounded-sm"
-              style={{
-                background: `${active.category_color}20`,
-                color: active.category_color,
-                border: `1px solid ${active.category_color}40`,
-              }}>
-              {active.category_name}
-            </span>
             <span className="text-xs font-semibold truncate group-hover:text-[#E8A020] transition-colors duration-150"
               style={{ color: "rgba(255,255,255,0.88)" }}>
               {active.title}

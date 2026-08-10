@@ -311,13 +311,13 @@ describe("auth API", () => {
 describe("admin API", () => {
   it("fetchStats calls /admin/stats", async () => {
     const { fetchStats } = await import("@/lib/api/admin")
-    mockFetch(true, { data: { totalArticles: 10, totalUsers: 5, totalViews: 100, totalComments: 20 } })
+    mockFetch(true, { data: { articles: { total: 10 }, users: { total: 5 } } })
     const result = await fetchStats()
     expect(global.fetch).toHaveBeenCalledWith(
       "/api/backend/admin/stats",
       expect.anything(),
     )
-    expect(result.data.totalArticles).toBe(10)
+    expect(result.data.articles.total).toBe(10)
   })
 
   it("fetchArticles uses page and limit params", async () => {
@@ -499,3 +499,63 @@ describe("categories API", () => {
     expect(result.data).toHaveLength(1)
   })
 })
+
+// ── Videos API ─────────────────────────────────────────────
+describe("videos API", () => {
+  it("createVideoArticle sends POST with payload", async () => {
+    const { createVideoArticle } = await import("@/lib/api/videos")
+    mockFetch(true, { data: { id: "v1", title: "Test Video" } })
+    const payload = {
+      title: "Test Video",
+      body: "Description",
+      category_id: "cat1",
+      video_type: "embedded" as const,
+      video_url: "https://youtube.com/watch?v=123",
+      video_duration: 120,
+    }
+    const result = await createVideoArticle(payload)
+    const call = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0]
+    expect(call[0]).toBe("/api/backend/videos")
+    expect(call[1].method).toBe("POST")
+    expect(JSON.parse(call[1].body)).toEqual(payload)
+    expect(result.data.id).toBe("v1")
+  })
+
+  it("createVideoArticle omits video_duration when not set in payload", async () => {
+    const { createVideoArticle } = await import("@/lib/api/videos")
+    mockFetch(true, { data: { id: "v2", title: "Test Video No Duration" } })
+    const payload: Record<string, any> = {
+      title: "Test Video No Duration",
+      body: "Description",
+      category_id: "cat1",
+      video_type: "embedded",
+      video_url: "https://youtube.com/watch?v=123",
+    }
+    await createVideoArticle(payload as any)
+    const call = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0]
+    const sentBody = JSON.parse(call[1].body)
+    expect(sentBody).not.toHaveProperty("video_duration")
+  })
+
+  it("updateVideoArticle sends PUT with payload", async () => {
+    const { updateVideoArticle } = await import("@/lib/api/videos")
+    mockFetch(true, { data: { id: "v1", title: "Updated Video" } })
+    const payload = { title: "Updated Video", video_duration: 180 }
+    await updateVideoArticle("v1", payload)
+    const call = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0]
+    expect(call[0]).toBe("/api/backend/videos/v1")
+    expect(call[1].method).toBe("PUT")
+    expect(JSON.parse(call[1].body)).toEqual(payload)
+  })
+
+  it("updateVideoArticle omits video_duration when not included", async () => {
+    const { updateVideoArticle } = await import("@/lib/api/videos")
+    mockFetch(true, { data: { id: "v1", title: "Updated Video" } })
+    const payload = { title: "Updated Video" }
+    await updateVideoArticle("v1", payload)
+    const call = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0]
+    const sentBody = JSON.parse(call[1].body)
+    expect(sentBody).not.toHaveProperty("video_duration")
+  })
+})
+

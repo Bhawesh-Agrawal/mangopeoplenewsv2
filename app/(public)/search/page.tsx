@@ -7,8 +7,9 @@ import { useSearchParams, useRouter } from "next/navigation"
 import { Search, X, Clock, SlidersHorizontal } from "lucide-react"
 import { getArticles } from "@/lib/api/articles"
 import { getPublicShortStories } from "@/lib/api/shortStoriesPublic"
+import { getVideoArticles } from "@/lib/api/videos"
 import { getCategories } from "@/lib/api/categories"
-import type { Article, Category } from "@/lib/types"
+import type { Article, Category, VideoArticle } from "@/lib/types"
 import type { PublicShortStory } from "@/lib/api/shortStoriesPublic"
 import { cloudinaryCropUrl, timeAgo } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
@@ -187,6 +188,7 @@ function SearchContent() {
   const [activeCategory, setActiveCategory] = useState(initialCategory)
   const [articles, setArticles] = useState<Article[]>([])
   const [mangoBites, setMangoBites] = useState<PublicShortStory[]>([])
+  const [videos, setVideos] = useState<VideoArticle[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -220,13 +222,13 @@ function SearchContent() {
 
   const runSearch = useCallback(async (pg: number, append: boolean) => {
     if (!searchQuery && !searchCategory) {
-      setArticles([]); setMangoBites([]); setHasSearched(false); return
+      setArticles([]); setMangoBites([]); setVideos([]); setHasSearched(false); return
     }
     if (pg === 1) setLoading(true)
     else setLoadingMore(true)
     setError("")
     try {
-      const [articlesRes, bitesRes] = await Promise.all([
+      const [articlesRes, bitesRes, videosRes] = await Promise.all([
         getArticles({
           search: searchQuery || undefined,
           category: searchCategory || undefined,
@@ -237,12 +239,22 @@ function SearchContent() {
           total: 0,
           pagination: { page: pg, limit: LIMIT, totalPages: 0, hasNextPage: false, hasPrevPage: false },
         })),
+        getVideoArticles({
+          search: searchQuery || undefined,
+          category: searchCategory || undefined,
+          page: pg, limit: LIMIT,
+        }).catch(() => ({
+          data: [] as VideoArticle[],
+          pagination: { page: pg, limit: LIMIT, total: 0, totalPages: 0, hasNextPage: false, hasPrevPage: false },
+        })),
       ])
       const incoming = articlesRes.data ?? []
       const incomingBites = bitesRes.data ?? []
+      const incomingVideos = videosRes.data ?? []
       setArticles(prev => append ? [...prev, ...incoming] : incoming)
       setMangoBites(prev => append ? [...prev, ...incomingBites] : incomingBites)
-      setTotalCount((articlesRes.pagination.total ?? incoming.length) + (bitesRes.total ?? 0))
+      setVideos(prev => append ? [...prev, ...incomingVideos] : incomingVideos)
+      setTotalCount((articlesRes.pagination.total ?? incoming.length) + (bitesRes.total ?? 0) + (videosRes.pagination.total ?? incomingVideos.length))
       setHasMore((articlesRes.pagination.page ?? pg) < (articlesRes.pagination.totalPages ?? 1))
       setPage(pg)
       setMangoBitesPage(pg)
@@ -261,7 +273,7 @@ function SearchContent() {
   }
 
   const clearSearch = () => {
-    setInputValue(""); setActiveCategory(""); setArticles([]); setMangoBites([]); setHasSearched(false)
+    setInputValue(""); setActiveCategory(""); setArticles([]); setMangoBites([]); setVideos([]); setHasSearched(false)
     inputRef.current?.focus()
   }
 
@@ -269,7 +281,7 @@ function SearchContent() {
     if (e.key === "Escape") clearSearch()
   }
 
-  const isEmpty = hasSearched && articles.length === 0 && mangoBites.length === 0 && !loading
+  const isEmpty = hasSearched && articles.length === 0 && mangoBites.length === 0 && videos.length === 0 && !loading
 
   return (
     <div style={{ background: "var(--bg)", minHeight: "100vh" }}>
@@ -367,6 +379,66 @@ function SearchContent() {
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {mangoBites.map(story => <MangoBiteCard key={story.id} story={story} />)}
+            </div>
+          </div>
+        )}
+
+        {!loading && videos.length > 0 && (
+          <div className="mt-8">
+            <h2 className="text-sm font-bold uppercase tracking-wider mb-4" style={{ color: "var(--text-muted)" }}>
+              Mango Lens
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {videos.map(video => (
+                <Link key={video.id} href={`/video/${video.slug}`}
+                  className="group flex flex-col rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5"
+                  style={{ background: "var(--bg-surface)", border: "1px solid var(--border)", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
+                  <div className="relative flex-shrink-0" style={{ aspectRatio: "16/9" }}>
+                    {video.cover_image ? (
+                      <img src={video.cover_image} alt={video.title}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center" style={{ background: "var(--bg-subtle)" }}>
+                        <span className="text-3xl opacity-20">🎬</span>
+                      </div>
+                    )}
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="w-12 h-12 rounded-full flex items-center justify-center transition-transform duration-200 group-hover:scale-110"
+                        style={{ background: "rgba(200,130,10,0.9)", color: "#fff", boxShadow: "0 4px 16px rgba(0,0,0,0.3)" }}>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21" /></svg>
+                      </div>
+                    </div>
+                    {video.video_duration != null && video.video_duration > 0 && (
+                      <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded text-[11px] font-bold"
+                        style={{ background: "rgba(0,0,0,0.75)", color: "#fff" }}>
+                        {Math.floor(video.video_duration / 60)}:{String(video.video_duration % 60).padStart(2, "0")}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-col flex-1 p-5">
+                    {video.category_name && (
+                      <span className="text-[10px] font-bold uppercase tracking-wider mb-2 block"
+                        style={{ color: video.category_color ?? "var(--accent)" }}>
+                        {video.category_name}
+                      </span>
+                    )}
+                    <h2 className="text-base font-semibold leading-snug line-clamp-2 mb-3 transition-colors group-hover:text-[var(--accent)]"
+                      style={{ color: "var(--text-primary)" }}>
+                      {video.title}
+                    </h2>
+                    {video.excerpt && (
+                      <p className="text-sm leading-relaxed line-clamp-2 mb-4 flex-1" style={{ color: "var(--text-muted)" }}>
+                        {video.excerpt}
+                      </p>
+                    )}
+                    <div className="flex items-center gap-4 text-[11px] pt-3 mt-auto"
+                      style={{ color: "var(--text-muted)", borderTop: "1px solid var(--border)" }}>
+                      <span className="flex items-center gap-1"><Clock size={11} />{timeAgo(video.published_at)}</span>
+                      {video.view_count != null && <span>{video.view_count.toLocaleString()} views</span>}
+                    </div>
+                  </div>
+                </Link>
+              ))}
             </div>
           </div>
         )}
