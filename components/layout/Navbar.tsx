@@ -239,20 +239,20 @@ export default function Navbar() {
         <div className="py-1.5 md:py-2" style={{ borderBottom: "1px solid var(--border)" }}>
           <div className="page-container">
             {/* Mobile: Logo left + actions right */}
-            <div className="flex md:hidden items-center justify-between h-[44px] -ml-4 pl-1">
-              <Link href="/" className="flex items-center shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2" aria-label="Mango People News, go to homepage">
+            <div className="flex md:hidden items-center justify-between h-[44px] -ml-4 pl-1 overflow-hidden">
+              <Link href="/" className="flex items-center min-w-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2" aria-label="Mango People News, go to homepage">
                 <img
                   src="/logov2_light.svg"
                   alt="Mango People News"
-                  className="block dark:hidden h-[40px] w-[280px] object-contain transition-transform duration-200 motion-reduce:transition-none hover:scale-105"
+                  className="block dark:hidden h-[40px] w-full object-contain transition-transform duration-200 motion-reduce:transition-none hover:scale-105"
                 />
                 <img
                   src="/logov2_dark.svg"
                   alt="Mango People News"
-                  className="hidden dark:block h-[40px] w-[280px] object-contain transition-transform duration-200 motion-reduce:transition-none hover:scale-105"
+                  className="hidden dark:block h-[40px] w-full object-contain transition-transform duration-200 motion-reduce:transition-none hover:scale-105"
                 />
               </Link>
-              <div className="flex items-center gap-1.5 pr-2">
+              <div className="flex items-center gap-1.5 pr-2 shrink-0">
                 <button onClick={toggleTheme} suppressHydrationWarning
                   className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
                   style={{ background: "var(--bg-subtle)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}
