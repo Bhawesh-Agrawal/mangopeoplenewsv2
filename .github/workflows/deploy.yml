@@ -10,9 +10,9 @@ concurrency:
 
 env:
   PROJECT_ID: mango-people-news-504608
-  REGION: asia-south1
+  REGION: asia-southeast1
   SERVICE: mpn-frontend
-  IMAGE: asia-south1-docker.pkg.dev/mango-people-news-504608/mpn-frontend/mpn-frontend
+  IMAGE: asia-southeast1-docker.pkg.dev/mango-people-news-504608/mpn-frontend/mpn-frontend
 
 jobs:
   build-and-deploy:

@@ -8,7 +8,7 @@ set -euo pipefail
 # ======================== CONFIGURATION ========================
 # UPDATE THESE VALUES BEFORE RUNNING
 export PROJECT_ID="mangopeoplenews"        # Your GCP project ID
-export REGION="asia-south1"                # Your preferred region
+export REGION="asia-southeast1"             # Your preferred region
 export AR_REPO="mpn-images"               # Artifact Registry repo name
 export SA_NAME="mpn-cloudrun-sa"          # Cloud Run service account name
 export WIF_POOL="github-pool"             # Workload Identity pool name
