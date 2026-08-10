@@ -362,7 +362,7 @@ function Results({
       )}
       {videos.length > 0 && (
         <>
-          <SectionLabel>Videos</SectionLabel>
+          <SectionLabel>Mango Lens</SectionLabel>
           {videos.map(video => (
             <button key={video.id} type="button" onClick={() => onVideoClick(video.slug)} className="w-full flex items-start gap-3 px-3 py-3 rounded-xl text-left transition-colors hover:bg-[var(--bg-subtle)]">
               <div className="flex-shrink-0 rounded-lg overflow-hidden relative"

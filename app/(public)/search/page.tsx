@@ -386,7 +386,7 @@ function SearchContent() {
         {!loading && videos.length > 0 && (
           <div className="mt-8">
             <h2 className="text-sm font-bold uppercase tracking-wider mb-4" style={{ color: "var(--text-muted)" }}>
-              Videos
+              Mango Lens
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {videos.map(video => (

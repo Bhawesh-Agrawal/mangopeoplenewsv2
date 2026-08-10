@@ -18,7 +18,7 @@ export default function LatestVideosPreview({ videos }: LatestVideosPreviewProps
         <div className="flex items-center gap-2">
           <Video size={18} style={{ color: "var(--accent)" }} />
           <h2 className="text-display-lg font-bold tracking-tight uppercase" style={{ color: "var(--text-primary)" }}>
-            Latest Videos
+            Latest Mango Lens
           </h2>
         </div>
         <Link href="/videos"

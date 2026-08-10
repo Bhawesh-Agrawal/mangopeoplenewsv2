@@ -310,7 +310,7 @@ const CategoryBlock = memo(function CategoryBlock({
           <div className="mt-5 pt-5" style={{ borderTop: count > 0 ? undefined : "1px solid var(--border-muted)" }}>
             <div className="flex items-center gap-2 mb-3">
               <Play size={14} style={{ color: "var(--accent)" }} />
-              <span className="text-xs font-bold uppercase tracking-wide" style={{ color: "var(--accent)" }}>Videos</span>
+              <span className="text-xs font-bold uppercase tracking-wide" style={{ color: "var(--accent)" }}>Mango Lens</span>
             </div>
             {videos.slice(0, 3).map(v => (
               <VideoStackCard key={v.id} video={v} />

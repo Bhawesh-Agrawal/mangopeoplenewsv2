@@ -141,12 +141,12 @@ function VideosContent() {
               <div className="flex items-center gap-2 mb-1">
                 <Video size={20} style={{ color: "var(--accent)" }} />
                 <span className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--accent)" }}>
-                  Video Library
+                  Mango Lens Library
                 </span>
               </div>
               <h1 className="font-bold leading-none"
                 style={{ color: "var(--text-primary)", letterSpacing: "-0.02em" }}>
-                All Videos
+                All Mango Lens
               </h1>
             </div>
             <div className="flex items-center gap-2 rounded-xl px-4"

@@ -283,7 +283,7 @@ export default async function VideoPage({ params }: PageProps) {
               {related.length > 0 && (
                 <div className="mt-14 pt-8" style={{ borderTop: "2px solid var(--border)" }}>
                   <h2 className="text-xl font-bold tracking-tight mb-6" style={{ color: "var(--text-primary)" }}>
-                    More Videos
+                    More Mango Lens
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     {related.slice(0, 4).map(v => (

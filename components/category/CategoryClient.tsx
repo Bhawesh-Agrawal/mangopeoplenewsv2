@@ -449,7 +449,7 @@ export default function CategoryClient({
 
               {allVideos.length > 0 && (
                 <div className="mt-10">
-                  <SectionDivider label="Videos" />
+                  <SectionDivider label="Mango Lens" />
                   <VideoCarousel videos={allVideos} />
                 </div>
               )}
