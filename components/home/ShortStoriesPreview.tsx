@@ -79,7 +79,7 @@ export default function ShortStoriesPreview() {
           </Link>
         </div>
 
-        <div className="flex gap-3 md:gap-4 overflow-x-auto scrollbar-none snap-x snap-mandatory -mx-4 px-4 pb-2">
+        <div className="flex gap-3 md:gap-4 overflow-x-auto scrollbar-none snap-x snap-mandatory pr-4 pb-2">
           {stories.map((story) => {
             const href = story.slug ? `/mango-bite/${story.slug}` : "/mango-bites"
             const bullets = parseStoryBullets(story.short_story_content).slice(0, 2)

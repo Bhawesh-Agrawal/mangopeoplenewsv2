@@ -29,7 +29,7 @@ export default function LatestVideosPreview({ videos }: LatestVideosPreviewProps
       </div>
 
       {/* Mobile: horizontal scroll */}
-      <div className="md:hidden flex gap-3 overflow-x-auto scrollbar-none snap-x snap-mandatory -mx-4 px-4 pb-2">
+      <div className="md:hidden flex gap-3 overflow-x-auto scrollbar-none snap-x snap-mandatory pr-4 pb-2">
         {videos.map((video) => (
           <div key={video.id} className="snap-start shrink-0 w-56">
             <VideoCard video={video} size="small" />
