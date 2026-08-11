@@ -140,9 +140,9 @@ export default async function RootLayout({
           }),
         }} />
         <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-K0H4C45SLB" />
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-LSXMN8C3HF" />
         <script suppressHydrationWarning dangerouslySetInnerHTML={{
-          __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-K0H4C45SLB')`,
+          __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-LSXMN8C3HF')`,
         }} />
       </head>
       <body className="min-h-full flex flex-col">
