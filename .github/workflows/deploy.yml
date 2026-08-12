@@ -1,0 +1,73 @@
+name: Build and Deploy to Cloud Run
+
+on:
+  push:
+    branches: [master]
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PROJECT_ID: mango-people-news-504608
+  REGION: asia-southeast1
+  SERVICE: mpn-frontend
+  IMAGE: asia-southeast1-docker.pkg.dev/mango-people-news-504608/mpn-frontend/mpn-frontend
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: 'projects/808320850054/locations/global/workloadIdentityPools/github-pool/providers/github-provider'
+          service_account: 'mpn-cloudrun-sa@mango-people-news-504608.iam.gserviceaccount.com'
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+
+      - name: Configure Docker
+        run: gcloud auth configure-docker $REGION-docker.pkg.dev --quiet
+
+      - name: Build and Push
+        run: |
+          docker build -t $IMAGE:${{ github.sha }} .
+          docker push $IMAGE:${{ github.sha }}
+          docker tag $IMAGE:${{ github.sha }} $IMAGE:latest
+          docker push $IMAGE:latest
+
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud run deploy ${{ env.SERVICE }} \
+            --image=$IMAGE:${{ github.sha }} \
+            --region=${{ env.REGION }} \
+            --platform=managed \
+            --port=3000 \
+            --memory=512Mi \
+            --cpu=1 \
+            --min-instances=0 \
+            --max-instances=10 \
+            --concurrency=80 \
+            --timeout=300 \
+            --allow-unauthenticated \
+            --service-account=mpn-cloudrun-sa@mango-people-news-504608.iam.gserviceaccount.com \
+            --set-env-vars="NODE_ENV=production,BACKEND_API_URL=https://mangopeople-backend-cyg4ubprzq-uc.a.run.app/api/v1,SITE_URL=https://www.mangopeoplenews.com,NEXT_PUBLIC_GOOGLE_CLIENT_ID=282751963482-n6teqm9pko1nm113fa3j0kj5gsphg7s2.apps.googleusercontent.com,NEXT_PUBLIC_TURNSTILE_SITE_KEY=0x4AAAAAACuvAmLw4rtmrwDXYes"
+
+      - name: Verify deployment
+        run: |
+          URL=$(gcloud run services describe ${{ env.SERVICE }} \
+            --region=${{ env.REGION }} \
+            --format="value(status.url)")
+          echo "Service URL: $URL"
+          curl -sf "${URL}/api/health" || echo "Health check failed"

@@ -9,7 +9,7 @@ export default function GAPageview() {
 
   useEffect(() => {
     const url = pathname + (searchParams.toString() ? `?${searchParams.toString()}` : "")
-    window.gtag?.("config", "G-K0H4C45SLB", { page_path: url })
+    window.gtag?.("config", "G-LSXMN8C3HF", { page_path: url })
   }, [pathname, searchParams])
 
   return null
