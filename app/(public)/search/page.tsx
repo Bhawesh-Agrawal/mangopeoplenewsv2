@@ -115,7 +115,7 @@ function MangoBiteCard({ story }: { story: PublicShortStory }) {
       <div className="flex flex-col flex-1 p-5">
         <span className="text-[10px] font-bold uppercase tracking-wider mb-2 block"
           style={{ color: "var(--accent)" }}>
-          Mango Bites · {story.source_domain}
+          Mango Bite · {story.source_domain}
         </span>
         <h2 className="text-base font-semibold leading-snug line-clamp-2 mb-3 transition-colors group-hover:text-[var(--accent)]"
           style={{ color: "var(--text-primary)" }}>
@@ -375,7 +375,7 @@ function SearchContent() {
         {!loading && mangoBites.length > 0 && (
           <div className="mt-8">
             <h2 className="text-sm font-bold uppercase tracking-wider mb-4" style={{ color: "var(--text-muted)" }}>
-              Mango Bites
+              Mango Bite
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {mangoBites.map(story => <MangoBiteCard key={story.id} story={story} />)}

@@ -6,10 +6,10 @@ import { buildHreflang } from "@/lib/seo"
 import type { PublicShortStory } from "@/lib/api/shortStoriesPublic"
 
 export const metadata: Metadata = {
-  title: "Mango Bites — Mango People News",
+    title: "Mango Bite — Mango People News",
   description: "Bite-sized news stories, curated daily. Stay informed in under a minute.",
   openGraph: {
-    title: "Mango Bites — Mango People News",
+  title: "Mango Bite — Mango People News",
     description: "Bite-sized news stories, curated daily.",
     type: "website",
   },

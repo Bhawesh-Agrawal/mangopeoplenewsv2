@@ -330,9 +330,9 @@ export default function Navbar() {
               <Link href="/mango-bites"
                 className="h-8 flex items-center gap-1.5 px-3 rounded-lg text-[13px] font-semibold transition-colors duration-150 hover:text-(--accent) hover:border-(--accent) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
                 style={{ background: "var(--bg-subtle)", border: "1px solid var(--border)", color: "var(--text-muted)" }}
-                aria-label="Mango Bites">
+                aria-label="Mango Bite">
                 <Film size={14} />
-                <span>Mango Bites</span>
+                <span>Mango Bite</span>
               </Link>
               <Link href="/videos"
                 className="h-8 flex items-center gap-1.5 px-3 rounded-lg text-[13px] font-semibold transition-colors duration-150 hover:text-(--accent) hover:border-(--accent) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"

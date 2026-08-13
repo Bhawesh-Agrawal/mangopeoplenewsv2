@@ -351,7 +351,7 @@ export default function ShortStoriesFeed({ initialStories, initialHasMore, initi
             className="font-bold leading-none"
             style={{ color: "var(--text-primary)", letterSpacing: "-0.02em" }}
           >
-            Mango Bites
+            Mango Bite
           </h1>
           <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>
             Bite-sized news, sorted by newest first
