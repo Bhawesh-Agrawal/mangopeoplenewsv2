@@ -240,7 +240,7 @@ export default function ContentMentionSuggestion({
 
       {isEmpty && (
         <div className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">
-          No articles or mango-bites found
+          No articles or mango-bite found
         </div>
       )}
 
