@@ -552,6 +552,13 @@ export default function Navbar() {
               <ChevronRight size={15} style={{ color: "var(--accent)" }} aria-hidden="true" />
             </Link>
 
+            <Link href="/mango-bites" onClick={() => setMenuOpen(false)}
+              className="flex items-center justify-between px-4 py-3.5 transition-colors hover:bg-(--bg-subtle) focus-visible:outline-none focus-visible:bg-(--bg-subtle)"
+              style={{ borderTop: "1px solid var(--border)" }}>
+              <span className="text-2xl font-bold tracking-tight uppercase" style={{ color: "var(--text-primary)" }}>Mango Bite</span>
+              <ChevronRight size={15} style={{ color: "var(--text-faint)" }} aria-hidden="true" />
+            </Link>
+
             <Link href="/videos" onClick={() => setMenuOpen(false)}
               className="flex items-center justify-between px-4 py-3.5 transition-colors hover:bg-(--bg-subtle) focus-visible:outline-none focus-visible:bg-(--bg-subtle)"
               style={{ borderTop: "1px solid var(--border)" }}>
