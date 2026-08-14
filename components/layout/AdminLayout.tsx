@@ -28,7 +28,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: "/admin/analytics",  icon: BarChart3,       label: "Analytics",     minRole: "editor"      },
   { to: "/admin/articles",      icon: FileText,        label: "Articles",      minRole: "editor"      },
   { to: "/admin/videos",      icon: Video,        label: "Videos",      minRole: "editor"      },
-  { to: "/admin/mango-bites", icon: BookOpen, label: "Mango Bites", minRole: "editor" },
+  { to: "/admin/mango-bites", icon: BookOpen, label: "Mango Bite", minRole: "editor" },
   { to: "/admin/homepage",      icon: Layout,          label: "Homepage",      minRole: "editor"      },
   { to: "/admin/review",     icon: ClipboardList,   label: "Review Queue",  minRole: "super_admin" },
   { to: "/admin/categories", icon: Tag,             label: "Categories",    minRole: "super_admin" },

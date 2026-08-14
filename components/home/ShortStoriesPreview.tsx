@@ -69,7 +69,7 @@ export default function ShortStoriesPreview() {
           <div className="flex items-center gap-2">
             <Film size={18} style={{ color: "var(--accent)" }} />
             <h2 className="text-display-lg font-bold tracking-tight uppercase" style={{ color: "var(--text-primary)" }}>
-              Mango Bites
+              Mango Bite
             </h2>
           </div>
           <Link href="/mango-bites"

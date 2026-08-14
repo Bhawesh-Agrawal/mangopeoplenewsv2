@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       publishedTime: story.created_at,
       modifiedTime: story.updated_at || story.created_at,
       authors: story.author ? [story.author] : undefined,
-      section: "Mango Bites",
+      section: "Mango Bite",
       images: [{ url: image, width: 1200, height: 630, alt: title }],
     },
     twitter: {
@@ -114,7 +114,7 @@ export default async function StoryPage({ params }: PageProps) {
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Home", "item": siteUrl },
-      { "@type": "ListItem", "position": 2, "name": "Mango Bites", "item": `${siteUrl}/mango-bites` },
+      { "@type": "ListItem", "position": 2, "name": "Mango Bite", "item": `${siteUrl}/mango-bites` },
       { "@type": "ListItem", "position": 3, "name": story.title },
     ],
   }
@@ -135,7 +135,7 @@ export default async function StoryPage({ params }: PageProps) {
           <nav className="flex items-center gap-2 pt-2 text-xs" style={{ color: "var(--text-muted)" }}>
             <Link href="/" className="transition-opacity hover:opacity-70">Home</Link>
             <ChevronRight size={12} />
-            <Link href="/mango-bites" className="transition-opacity hover:opacity-70">Mango Bites</Link>
+            <Link href="/mango-bites" className="transition-opacity hover:opacity-70">Mango Bite</Link>
             <ChevronRight size={12} />
             <span className="truncate max-w-50" style={{ color: "var(--text-faint)" }}>
               {story.title}
@@ -206,7 +206,7 @@ export default async function StoryPage({ params }: PageProps) {
                 className="font-medium transition-opacity hover:opacity-70"
                 style={{ color: "var(--accent)" }}
               >
-                ← More Mango Bites
+                ← More Mango Bite
               </Link>
             </div>
           </article>

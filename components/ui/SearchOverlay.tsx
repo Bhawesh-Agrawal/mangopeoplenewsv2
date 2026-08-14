@@ -336,7 +336,7 @@ function Results({
       )}
       {mangoBites.length > 0 && (
         <>
-          <SectionLabel>Mango Bites</SectionLabel>
+          <SectionLabel>Mango Bite</SectionLabel>
           {mangoBites.filter(s => s.slug).map(story => (
             <button key={story.id} type="button" onClick={() => onMangoBiteClick(story.slug!)} className="w-full flex items-start gap-3 px-3 py-3 rounded-xl text-left transition-colors hover:bg-[var(--bg-subtle)]">
               <div className="flex-shrink-0 rounded-lg overflow-hidden"
