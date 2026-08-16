@@ -22,7 +22,8 @@ function formatDate(dateStr: string, granularity: string): string {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric" })
 }
 
-function formatNumber(value: number): string {
+function formatNumber(value: number | undefined): string {
+  if (value == null) return "0"
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`
   if (value >= 1_000) return `${(value / 1_000).toFixed(1)}K`
   return value.toLocaleString()
@@ -106,7 +107,7 @@ export default function TrendChart({ data, series, title, granularity = "daily" 
                 border: "1px solid hsl(var(--border))",
                 borderRadius: "8px",
               }}
-              formatter={(value: number) => [formatNumber(value)]}
+              formatter={(value) => [formatNumber(Number(value))]}
               labelStyle={{ color: "hsl(var(--foreground))" }}
             />
             {series.map(s => (
