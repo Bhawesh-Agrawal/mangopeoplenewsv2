@@ -29,9 +29,9 @@ type NavSlot =
 
 const BOTTOM_NAV: NavSlot[] = [
   { kind: "link", to: "/", icon: Home, label: "Home" },
-  { kind: "link", to: "/mango-bites", icon: Film, label: "Bite" },
+  { kind: "link", to: "/mango-bites", icon: Film, label: "Mango Bite" },
   { kind: "search", icon: Search, label: "Search" },
-  { kind: "link", to: "/videos", icon: Video, label: "Lens" },
+  { kind: "link", to: "/videos", icon: Video, label: "Mango Lens" },
   { kind: "link", to: "/saved", icon: Bookmark, label: "Saved" },
 ]
 
@@ -611,7 +611,7 @@ export default function Navbar() {
               style={{ background: active ? "var(--accent-light)" : "transparent", color: active ? "var(--accent)" : "var(--text-muted)" }}
               aria-label={label}>
               <Icon size={18} strokeWidth={active ? 2.5 : 1.8} aria-hidden="true" />
-              <span className="text-[9px] font-bold tracking-wide leading-none"
+              <span className="text-[9px] font-bold tracking-wide leading-none whitespace-pre-line"
                 style={{ color: active ? "var(--accent)" : "var(--text-muted)" }}>{label}</span>
             </Link>
           )
