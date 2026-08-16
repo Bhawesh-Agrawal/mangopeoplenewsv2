@@ -124,18 +124,18 @@ export default function FeedbackOverlay({
 
   return (
     <div
-      className={`fixed bottom-0 left-0 right-0 z-40 sm:bottom-6 sm:right-6 sm:left-auto sm:w-[360px] transition-all duration-300 ${
-        dismissing ? "opacity-0 translate-y-4" : "opacity-100 translate-y-0"
+      className={`fixed top-0 left-0 right-0 z-50 sm:bottom-6 sm:right-6 sm:left-auto sm:top-auto sm:w-[360px] transition-all duration-300 ${
+        dismissing ? "opacity-0 -translate-y-4" : "opacity-100 translate-y-0"
       }`}
     >
-      {/* Mobile: bottom sheet */}
+      {/* Mobile: drop-down sheet */}
       <div
-        className="sm:hidden rounded-t-2xl p-5 pb-8"
+        className="sm:hidden rounded-b-2xl p-5 pb-6"
         style={{
           background: "var(--bg-surface)",
           border: "1px solid var(--border)",
-          borderBottom: "none",
-          boxShadow: "0 -10px 40px rgba(0,0,0,0.15)",
+          borderTop: "none",
+          boxShadow: "0 10px 40px rgba(0,0,0,0.15)",
         }}
       >
         {/* Drag handle */}
