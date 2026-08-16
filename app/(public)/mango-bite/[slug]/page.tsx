@@ -135,7 +135,7 @@ export default async function StoryPage({ params }: PageProps) {
           <nav className="flex items-center gap-2 pt-2 text-xs" style={{ color: "var(--text-muted)" }}>
             <Link href="/" className="transition-opacity hover:opacity-70">Home</Link>
             <ChevronRight size={12} />
-            <Link href="/mango-bites" className="transition-opacity hover:opacity-70">Mango Bite</Link>
+             <Link href="/mango-bites" className="transition-opacity hover:opacity-70">Mango Bite</Link>
             <ChevronRight size={12} />
             <span className="truncate max-w-50" style={{ color: "var(--text-faint)" }}>
               {story.title}
