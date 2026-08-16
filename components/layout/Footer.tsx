@@ -9,7 +9,6 @@ const LINKS: Record<string, { label: string; href: string; external?: boolean }[
     { label: "About Us", href: "/about" },
     { label: "Our Team", href: "/team" },
     { label: "Contact", href: "/contact" },
-    { label: "Advertise", href: "/advertise" },
   ],
   Legal: [
     { label: "Privacy Policy", href: "/privacy" },

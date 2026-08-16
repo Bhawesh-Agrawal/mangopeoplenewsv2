@@ -92,6 +92,13 @@ export function getTrending(limit = 6): Promise<PaginatedResponse<Article>> {
   return apiFetch(`/articles/trending?limit=${limit}`)
 }
 
+export function getCategoryTopPicks(
+  categorySlug: string,
+  limit = 6,
+): Promise<PaginatedResponse<Article>> {
+  return apiFetch(`/articles/category/${categorySlug}/top-picks?limit=${limit}`)
+}
+
 export function getRelatedArticles(
   articleId: string,
 ): Promise<ApiResponse<Article[]>> {

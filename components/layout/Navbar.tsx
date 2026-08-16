@@ -362,9 +362,9 @@ export default function Navbar() {
         {/* Mobile Category Tabs */}
         <div className="md:hidden" style={{ borderTop: "1px solid var(--border)" }}>
           <div className="overflow-x-auto scrollbar-none">
-            <div className="flex items-center px-4 gap-2 scrollbar-none">
+            <div className="flex items-center px-4 gap-1 scrollbar-none">
               <Link href="/" aria-current={isActive("/") ? "page" : undefined}
-                className="shrink-0 px-3 py-2.5 text-[12px] font-medium tracking-wide transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) rounded-sm"
+                className="shrink-0 px-2 py-2.5 text-[12px] font-medium tracking-wide transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) rounded-sm"
                 style={{
                   color: isActive("/") ? "var(--accent)" : "var(--text-secondary)",
                   borderBottom: isActive("/") ? "2px solid var(--accent)" : "2px solid transparent",
@@ -373,7 +373,7 @@ export default function Navbar() {
               </Link>
               {catArray.map(cat => (
                 <Link key={cat.id} href={`/category/${cat.slug}`} aria-current={isActive(`/category/${cat.slug}`) ? "page" : undefined}
-                  className="shrink-0 px-3 py-2.5 text-[12px] font-medium tracking-wide transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 rounded-sm"
+                  className="shrink-0 px-2 py-2.5 text-[12px] font-medium tracking-wide transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 rounded-sm"
                   style={{
                     color: isActive(`/category/${cat.slug}`) ? cat.color : "var(--text-secondary)",
                     borderBottom: isActive(`/category/${cat.slug}`) ? `2px solid ${cat.color}` : "2px solid transparent",

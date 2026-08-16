@@ -1,10 +1,10 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import Link from "next/link"
-import { Clock, ChevronRight, ArrowRight, Play } from "lucide-react"
+import { Clock, ChevronRight, Play } from "lucide-react"
 import { useCategories } from "@/lib/categories/CategoriesProvider"
-import { getArticles } from "@/lib/api/articles"
+import { getArticles, getCategoryTopPicks } from "@/lib/api/articles"
 import { getVideoArticles } from "@/lib/api/videos"
 import type { Article, Category, VideoArticle } from "@/lib/types"
 import { timeAgo, truncate } from "@/lib/utils"
@@ -51,6 +51,43 @@ function HeroArticle({ article }: { article: Article }) {
         />
       )}
     </Link>
+  )
+}
+
+function VideoList({ videos }: { videos: VideoArticle[] }) {
+  return (
+    <div>
+      {videos.map((video, i) => {
+        const thumbnail = video.cover_image || getVideoThumbnail(video.video_url, video.video_provider) || undefined
+        return (
+          <Link key={video.id} href={`/video/${video.slug}`}
+            className="flex gap-3 py-4 group"
+            style={{ borderBottom: i < videos.length - 1 ? "1px solid var(--border-muted)" : "none" }}>
+            <div className="flex-shrink-0 rounded-lg overflow-hidden relative" style={{ width: "80px", aspectRatio: "16/9", background: "var(--bg-muted)" }}>
+              {thumbnail ? (
+                <img src={thumbnail} alt={video.title} className="w-full h-full object-cover" loading="lazy" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center"><Play size={16} style={{ color: "var(--text-muted)" }} /></div>
+              )}
+              {video.video_duration != null && (
+                <div className="absolute bottom-1 right-1 px-1 py-0.5 rounded text-[9px] font-semibold" style={{ background: "rgba(0,0,0,0.75)", color: "#fff" }}>
+                  {formatDuration(video.video_duration)}
+                </div>
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="text-sm font-semibold leading-snug line-clamp-3 transition-colors duration-150 group-hover:text-[var(--accent)]"
+                style={{ color: "var(--text-primary)" }}>
+                {video.title}
+              </h3>
+              <div className="flex items-center gap-1.5 mt-2 text-[11px]" style={{ color: "var(--text-muted)" }}>
+                <Clock size={10} /><span>{timeAgo(video.published_at)}</span>
+              </div>
+            </div>
+          </Link>
+        )
+      })}
+    </div>
   )
 }
 
@@ -321,6 +358,7 @@ export default function CategoryClient({
 
   const [allArticles, setAllArticles] = useState<Article[]>(initialArticles)
   const [allVideos, setAllVideos] = useState<VideoArticle[]>(initialVideos)
+  const [topPicks, setTopPicks] = useState<Article[]>([])
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(initialHasMore)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -335,6 +373,17 @@ export default function CategoryClient({
     setHasMore(initialHasMore)
     setLoadingMore(false)
   }, [slug, initialArticles, initialHasMore, initialVideos])
+
+  useEffect(() => {
+    if (!slug) return
+    let cancelled = false
+    getCategoryTopPicks(slug, 6)
+      .then((res) => {
+        if (!cancelled) setTopPicks(res.data ?? [])
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [slug])
 
   const loadMore = useCallback(async () => {
     if (loadingMore || !hasMore || !slug) return
@@ -352,9 +401,22 @@ export default function CategoryClient({
     }
   }, [loadingMore, hasMore, slug, page])
 
+  const sentinelRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!sentinelRef.current || !hasMore) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) loadMore()
+      },
+      { rootMargin: "200px" },
+    )
+    observer.observe(sentinelRef.current)
+    return () => observer.disconnect()
+  }, [hasMore, loadMore])
+
   const heroArticle = allArticles[0]
   const spotlightArticles = allArticles.slice(1, 8)
-  const relatedArticles = allArticles.slice(8, 14)
   const moreStories = allArticles.slice(14, 20)
   const continueBatch = allArticles.slice(20)
 
@@ -399,81 +461,88 @@ export default function CategoryClient({
               <p className="text-sm" style={{ color: "var(--text-muted)" }}>Check back soon — we publish daily.</p>
             </div>
           ) : (
-            <>
-              {heroArticle && (
-                <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8 pb-8"
-                  style={{ borderBottom: "1px solid var(--border)" }}>
-                  <HeroArticle article={heroArticle} />
-                  {relatedArticles.length > 0 && (
-                    <div className="lg:pl-8" style={{ borderLeft: "1px solid var(--border)" }}>
-                      <p className="text-label mb-0 pb-3" style={{ borderBottom: "1px solid var(--border-muted)" }}>
-                        Related articles
-                      </p>
-                      <SecondaryList articles={relatedArticles} />
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {spotlightArticles.length > 0 && (
-                <div className="mt-10">
-                  <div className="flex items-center justify-between gap-4 mb-4">
-                    <h2 className="text-label mb-0">Spotlight</h2>
-                    <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
-                      Swipe or scroll for more
-                    </span>
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8">
+              <div>
+                {heroArticle && (
+                  <div className="pb-8" style={{ borderBottom: "1px solid var(--border)" }}>
+                    <HeroArticle article={heroArticle} />
                   </div>
-                  <FeaturedCarousel articles={spotlightArticles} />
-                </div>
-              )}
+                )}
 
-              {moreStories.length > 0 && (
-                <div className="mt-10">
-                  <SectionDivider label="More stories" />
-                  <div className="space-y-0 divide-y divide-[var(--border-muted)]">
-                    {moreStories.map((article, i) => (
-                      <MoreStoryCard key={article.id} article={article} isLast={i === moreStories.length - 1} />
+                {spotlightArticles.length > 0 && (
+                  <div className="mt-10">
+                    <div className="flex items-center justify-between gap-4 mb-4">
+                      <h2 className="text-label mb-0">Spotlight</h2>
+                      <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
+                        Swipe or scroll for more
+                      </span>
+                    </div>
+                    <FeaturedCarousel articles={spotlightArticles} />
+                  </div>
+                )}
+
+                {moreStories.length > 0 && (
+                  <div className="mt-10">
+                    <SectionDivider label="More stories" />
+                    <div className="space-y-0 divide-y divide-[var(--border-muted)]">
+                      {moreStories.map((article, i) => (
+                        <MoreStoryCard key={article.id} article={article} isLast={i === moreStories.length - 1} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {continueBatch.length > 0 && (
+                  <div className="mt-10">
+                    <SectionDivider label="Continue reading" />
+                    {continueBatch.map((article, i) => (
+                      <ArticleRow key={article.id} article={article} isLast={i === continueBatch.length - 1} size="normal" />
                     ))}
                   </div>
-                </div>
-              )}
+                )}
 
-              {continueBatch.length > 0 && (
-                <div className="mt-10">
-                  <SectionDivider label="Continue reading" />
-                  {continueBatch.map((article, i) => (
-                    <ArticleRow key={article.id} article={article} isLast={i === continueBatch.length - 1} size="normal" />
-                  ))}
-                </div>
-              )}
-
-              {allVideos.length > 0 && (
-                <div className="mt-10">
-                  <SectionDivider label="Mango Lens" />
-                  <VideoCarousel videos={allVideos} />
-                </div>
-              )}
-
-              {hasMore && (
-                <div className="flex justify-center pt-10 pb-4">
-                  <button onClick={loadMore} disabled={loadingMore}
-                    className="btn-ghost px-10 py-3 text-sm flex items-center gap-2 disabled:opacity-50">
-                    {loadingMore ? (
-                      <><span className="w-4 h-4 rounded-full border-2 animate-spin"
-                        style={{ borderColor: "var(--accent) transparent var(--accent) var(--accent)" }} />Loading…</>
-                    ) : (
-                      <>Load more stories <ArrowRight size={14} /></>
+                {hasMore && (
+                  <div ref={sentinelRef} className="flex justify-center py-8">
+                    {loadingMore && (
+                      <span className="w-5 h-5 rounded-full border-2 animate-spin"
+                        style={{ borderColor: "var(--accent) transparent var(--accent) var(--accent)" }} />
                     )}
-                  </button>
-                </div>
-              )}
+                  </div>
+                )}
 
-              {!hasMore && (allArticles.length > 0 || allVideos.length > 0) && (
-                <p className="text-center text-xs pt-8 pb-4" style={{ color: "var(--text-faint)" }}>
-                  You've read it all · {allArticles.length} stories · {allVideos.length} videos
-                </p>
+                {!hasMore && allArticles.length > 0 && (
+                  <p className="text-center text-xs pt-8 pb-4" style={{ color: "var(--text-faint)" }}>
+                    You've read it all · {allArticles.length} stories
+                  </p>
+                )}
+              </div>
+
+              {topPicks.length > 0 && (
+                <aside className="hidden lg:block">
+                  <div className="sticky top-24 space-y-8">
+                    <div>
+                      <div className="pb-3 mb-4" style={{ borderBottom: "1px solid var(--border)" }}>
+                        <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
+                          Top Picks
+                        </h2>
+                      </div>
+                      <SecondaryList articles={topPicks} />
+                    </div>
+
+                    {allVideos.length > 0 && (
+                      <div style={{ borderTop: "1px solid var(--border)", paddingTop: "1rem" }}>
+                        <div className="pb-3 mb-4" style={{ borderBottom: "1px solid var(--border)" }}>
+                          <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
+                            Mango Lens
+                          </h2>
+                        </div>
+                        <VideoList videos={allVideos} />
+                      </div>
+                    )}
+                  </div>
+                </aside>
               )}
-            </>
+            </div>
           )}
         </div>
 
