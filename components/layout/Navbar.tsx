@@ -607,12 +607,16 @@ export default function Navbar() {
           const active = to === "/" ? pathname === "/" : pathname.startsWith(to)
           return (
             <Link key={to} href={to} aria-current={active ? "page" : undefined}
-              className="flex flex-col items-center justify-center flex-1 mx-1 py-1 px-1 rounded-xl transition-colors duration-150 gap-px min-w-13 h-[44px] active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
+              className="relative flex-1 mx-1 min-w-10 h-[44px] rounded-xl transition-colors duration-150 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
               style={{ background: active ? "var(--accent-light)" : "transparent", color: active ? "var(--accent)" : "var(--text-muted)" }}
               aria-label={label}>
-              <Icon size={18} strokeWidth={active ? 2.5 : 1.8} aria-hidden="true" />
-              <span className="text-[9px] font-bold tracking-wide leading-none whitespace-pre-line"
-                style={{ color: active ? "var(--accent)" : "var(--text-muted)" }}>{label}</span>
+              <span className="absolute inset-x-0 top-1.5 flex justify-center">
+                <Icon size={18} strokeWidth={active ? 2.5 : 1.8} aria-hidden="true" />
+              </span>
+              <span className="absolute inset-x-0 bottom-1 flex justify-center overflow-hidden">
+                <span className="text-[9px] font-bold tracking-wide leading-none whitespace-pre-line"
+                  style={{ color: active ? "var(--accent)" : "var(--text-muted)" }}>{label}</span>
+              </span>
             </Link>
           )
         })}
