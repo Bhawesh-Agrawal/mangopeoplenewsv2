@@ -1,8 +1,9 @@
 "use client"
 
-import { useState, useEffect, useRef, useCallback } from "react"
+import { useState, useEffect, useRef, useCallback, Suspense } from "react"
 import Link from "next/link"
 import Image from "next/image"
+import { useSearchParams } from "next/navigation"
 import {
   Heart, Bookmark, Link2, CornerDownRight, Trash2, X
 } from "lucide-react"
@@ -14,6 +15,11 @@ import {
 } from "@/lib/api/articles"
 import type { Comment } from "@/lib/api/articles"
 import { toggleSaveArticle, getInitialSaveStatus } from "@/lib/api/saved"
+import { useReadingTracker } from "@/hooks/useReadingTracker"
+import { useUserTracker } from "@/hooks/useUserTracker"
+import CommentNudge from "./CommentNudge"
+import PostReadingOverlay from "./PostReadingOverlay"
+import FeedbackOverlay from "./FeedbackOverlay"
 
 function ReadingProgress() {
   const [progress, setProgress] = useState(0)
@@ -438,14 +444,60 @@ interface ArticleClientProps {
   article: Article
 }
 
-export default function ArticleClient({ article }: ArticleClientProps) {
+function ArticleClientInner({ article }: ArticleClientProps) {
   const { isLoggedIn } = useAuth()
+  const searchParams = useSearchParams()
+  const debug = searchParams.get("debug") === "engagement"
 
   const [liked, setLiked] = useState(false)
   const [likeCount, setLikeCount] = useState(article.like_count)
   const [saved, setSaved] = useState(false)
   const [savePending, setSavePending] = useState(false)
   const [showSaveGate, setShowSaveGate] = useState(false)
+
+  // Engagement overlay states
+  const [showCommentNudge, setShowCommentNudge] = useState(false)
+  const [showPostReading, setShowPostReading] = useState(false)
+  const [showFeedback, setShowFeedback] = useState(false)
+
+  // User tracker for feedback frequency control
+  const userTracker = useUserTracker(article.id ?? "")
+
+  // Reading tracker with engagement triggers
+  const readingTracker = useReadingTracker({
+    articleId: article.id ?? "",
+    on50Percent: () => {
+      if (debug) { setShowCommentNudge(true); return }
+      if (!userTracker.commentNudgeShownThisSession) {
+        setShowCommentNudge(true)
+        userTracker.markCommentNudgeShown?.()
+      }
+    },
+    on90Percent: () => {
+      if (debug) { setShowPostReading(true); return }
+      setShowPostReading(true)
+    },
+    onComplete: () => {
+      if (debug) { setShowPostReading(true); setShowFeedback(true); return }
+      if (!userTracker.hasSubmittedFeedback) {
+        const lastShown = userTracker.lastFeedbackShown
+        const inCooldown = lastShown && (Date.now() - lastShown) < 48 * 60 * 60 * 1000
+        if (!inCooldown) {
+          setShowFeedback(true)
+          userTracker.markFeedbackShown?.()
+        }
+      }
+    },
+  })
+
+  // Debug mode: force-show all overlays immediately
+  useEffect(() => {
+    if (debug && article.id) {
+      setShowCommentNudge(true)
+      setShowPostReading(true)
+      setShowFeedback(true)
+    }
+  }, [debug, article.id])
 
   useEffect(() => {
     if (!article.id) return
@@ -506,6 +558,12 @@ export default function ArticleClient({ article }: ArticleClientProps) {
 
       {showSaveGate && <SaveGateModal onClose={() => setShowSaveGate(false)} />}
 
+      {/* Comment nudge banner */}
+      <CommentNudge
+        visible={showCommentNudge}
+        onDismiss={() => setShowCommentNudge(false)}
+      />
+
       {/* Action bar before comments */}
       <div className="mt-8 pt-6" style={{ borderTop: "1px solid var(--border)" }}>
         <ActionBar article={article} liked={liked} likeCount={likeCount}
@@ -515,6 +573,45 @@ export default function ArticleClient({ article }: ArticleClientProps) {
       {article.id && (
         <CommentsSection articleId={article.id} />
       )}
+
+      {/* Post-reading overlay (Mango Bites + Mango Lens) */}
+      <PostReadingOverlay
+        visible={showPostReading}
+        onDismiss={() => setShowPostReading(false)}
+      />
+
+      {/* Feedback survey overlay */}
+      <FeedbackOverlay
+        visible={showFeedback}
+        articleId={article.id ?? ""}
+        readingTime={readingTracker.readingTime}
+        scrollDepth={readingTracker.scrollPercent}
+        onDismiss={() => setShowFeedback(false)}
+        onSubmit={() => {
+          userTracker.markFeedbackSubmitted?.()
+          setShowFeedback(false)
+        }}
+      />
     </>
+  )
+}
+
+function LoadingFallback() {
+  return (
+    <div className="mt-8 pt-6" style={{ borderTop: "1px solid var(--border)" }}>
+      <div className="flex gap-2">
+        <div className="skeleton h-9 w-20 rounded-lg" />
+        <div className="skeleton h-9 w-20 rounded-lg" />
+        <div className="skeleton h-9 w-20 rounded-lg" />
+      </div>
+    </div>
+  )
+}
+
+export default function ArticleClient({ article }: ArticleClientProps) {
+  return (
+    <Suspense fallback={<LoadingFallback />}>
+      <ArticleClientInner article={article} />
+    </Suspense>
   )
 }

@@ -11,7 +11,6 @@ import { CategoriesProvider } from "@/lib/categories/CategoriesProvider"
 import { getSiteUrl } from "@/lib/api/auth-helpers"
 import { buildHreflang } from "@/lib/seo"
 import GAPageview from "@/components/ui/GAPageview"
-import AnalyticsProviders from "@/components/ui/AnalyticsProviders"
 import "./globals.css"
 
 const spaceGrotesk = Space_Grotesk({
@@ -170,7 +169,6 @@ export default async function RootLayout({
         <Suspense fallback={null}>
           <GAPageview />
         </Suspense>
-        <AnalyticsProviders />
       </body>
     </html>
   )

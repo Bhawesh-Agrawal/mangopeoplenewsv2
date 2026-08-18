@@ -29,9 +29,9 @@ type NavSlot =
 
 const BOTTOM_NAV: NavSlot[] = [
   { kind: "link", to: "/", icon: Home, label: "Home" },
-  { kind: "link", to: "/mango-bites", icon: Film, label: "Bite" },
+  { kind: "link", to: "/mango-bites", icon: Film, label: "Mango Bite" },
   { kind: "search", icon: Search, label: "Search" },
-  { kind: "link", to: "/videos", icon: Video, label: "Lens" },
+  { kind: "link", to: "/videos", icon: Video, label: "Mango Lens" },
   { kind: "link", to: "/saved", icon: Bookmark, label: "Saved" },
 ]
 
@@ -362,9 +362,9 @@ export default function Navbar() {
         {/* Mobile Category Tabs */}
         <div className="md:hidden" style={{ borderTop: "1px solid var(--border)" }}>
           <div className="overflow-x-auto scrollbar-none">
-            <div className="flex items-center px-4 gap-2 scrollbar-none">
+            <div className="flex items-center px-4 gap-1 scrollbar-none">
               <Link href="/" aria-current={isActive("/") ? "page" : undefined}
-                className="shrink-0 px-3 py-2.5 text-[12px] font-medium tracking-wide transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) rounded-sm"
+                className="shrink-0 px-2 py-2.5 text-[12px] font-medium tracking-wide transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) rounded-sm"
                 style={{
                   color: isActive("/") ? "var(--accent)" : "var(--text-secondary)",
                   borderBottom: isActive("/") ? "2px solid var(--accent)" : "2px solid transparent",
@@ -373,7 +373,7 @@ export default function Navbar() {
               </Link>
               {catArray.map(cat => (
                 <Link key={cat.id} href={`/category/${cat.slug}`} aria-current={isActive(`/category/${cat.slug}`) ? "page" : undefined}
-                  className="shrink-0 px-3 py-2.5 text-[12px] font-medium tracking-wide transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 rounded-sm"
+                  className="shrink-0 px-2 py-2.5 text-[12px] font-medium tracking-wide transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 rounded-sm"
                   style={{
                     color: isActive(`/category/${cat.slug}`) ? cat.color : "var(--text-secondary)",
                     borderBottom: isActive(`/category/${cat.slug}`) ? `2px solid ${cat.color}` : "2px solid transparent",
@@ -607,12 +607,16 @@ export default function Navbar() {
           const active = to === "/" ? pathname === "/" : pathname.startsWith(to)
           return (
             <Link key={to} href={to} aria-current={active ? "page" : undefined}
-              className="flex flex-col items-center justify-center flex-1 mx-1 py-1 px-1 rounded-xl transition-colors duration-150 gap-px min-w-13 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
+              className="relative flex-1 mx-1 min-w-10 h-[44px] rounded-xl transition-colors duration-150 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
               style={{ background: active ? "var(--accent-light)" : "transparent", color: active ? "var(--accent)" : "var(--text-muted)" }}
               aria-label={label}>
-              <Icon size={18} strokeWidth={active ? 2.5 : 1.8} aria-hidden="true" />
-              <span className="text-[9px] font-bold tracking-wide leading-none"
-                style={{ color: active ? "var(--accent)" : "var(--text-muted)" }}>{label}</span>
+              <span className="absolute inset-x-0 top-1.5 flex justify-center">
+                <Icon size={18} strokeWidth={active ? 2.5 : 1.8} aria-hidden="true" />
+              </span>
+              <span className="absolute inset-x-0 bottom-1 flex justify-center overflow-hidden">
+                <span className="text-[9px] font-bold tracking-wide leading-none whitespace-pre-line"
+                  style={{ color: active ? "var(--accent)" : "var(--text-muted)" }}>{label}</span>
+              </span>
             </Link>
           )
         })}
