@@ -12,6 +12,7 @@ import { getVideoThumbnail } from "@/lib/videoUtils"
 import VideoPlayer from "@/components/video/VideoPlayer"
 import VideoArticleClient from "@/components/video/VideoArticleClient"
 import VideoCard from "@/components/video/VideoCard"
+import ArticleEmbedRenderer from "@/components/article/ArticleEmbedRenderer"
 
 export const revalidate = 60
 
@@ -214,7 +215,7 @@ export default async function VideoPage({ params }: PageProps) {
 
               {video.body ? (
                 <div className="text-body-lg prose-article">
-                  <div dangerouslySetInnerHTML={{ __html: video.body }} />
+                  <ArticleEmbedRenderer html={video.body} />
                 </div>
               ) : video.excerpt ? (
                 <div className="text-body-lg"><p>{video.excerpt}</p></div>

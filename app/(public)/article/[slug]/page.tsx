@@ -11,6 +11,7 @@ import { cloudinaryCropUrl, cloudinaryUrl, timeAgo, formatCount, formatDate } fr
 import { applyCropStyle } from "@/lib/crop"
 import AISummaryBlock from "@/components/article/AISummaryBlock"
 import ArticleClient from "@/components/article/ArticleClient"
+import ArticleEmbedRenderer from "@/components/article/ArticleEmbedRenderer"
 import ShareBar from "@/components/article/ShareBar"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
 
@@ -207,7 +208,7 @@ export default async function ArticlePage({ params }: PageProps) {
 
               {article.body ? (
                 <div className="text-body-lg prose-article">
-                  <div dangerouslySetInnerHTML={{ __html: article.body }} />
+                  <ArticleEmbedRenderer html={article.body} />
                 </div>
               ) : article.excerpt ? (
                 <div className="text-body-lg"><p>{article.excerpt}</p></div>

@@ -5,8 +5,7 @@ import Link from "next/link"
 import { Film } from "lucide-react"
 import { getPublicShortStories, type PublicShortStory } from "@/lib/api/shortStoriesPublic"
 import { getViewedStoryIds } from "@/lib/viewedStories"
-import { cloudinaryUrl, timeAgo } from "@/lib/utils"
-import { parseStoryBullets } from "@/lib/storyContent"
+import MangoBiteCard from "@/components/short-stories/MangoBiteCard"
 import ShortStoriesOverlay from "@/components/short-stories/ShortStoriesOverlay"
 
 export default function ShortStoriesPreview() {
@@ -80,64 +79,13 @@ export default function ShortStoriesPreview() {
         </div>
 
         <div className="flex gap-3 md:gap-4 overflow-x-auto scrollbar-none snap-x snap-mandatory pr-4 pb-2">
-          {stories.map((story) => {
-            const href = story.slug ? `/mango-bite/${story.slug}` : "/mango-bites"
-            const bullets = parseStoryBullets(story.short_story_content).slice(0, 2)
-            const hasListTags = story.short_story_content && /<\s*(ul|ol)\b/i.test(story.short_story_content)
-            return (
-              <Link
-                key={story.id}
-                href={href}
-                onClick={(e) => handleStoryClick(e, story.slug)}
-                className="snap-start shrink-0 w-56 md:w-60 rounded-xl overflow-hidden group transition-all duration-200 hover:shadow-lg active:scale-[0.98]"
-                style={{ background: "var(--bg-surface)", border: "1px solid var(--border-muted)" }}
-              >
-                <div className="relative h-36 overflow-hidden" style={{ background: "var(--bg-subtle)" }}>
-                  {story.hero_image_url ? (
-                    <>
-                      <img
-                        src={cloudinaryUrl(story.hero_image_url, 448, 252)}
-                        alt=""
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        loading="lazy"
-                      />
-                      <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 50%)" }} />
-                    </>
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center" style={{ background: "var(--bg-subtle)" }}>
-                      <Film size={32} style={{ color: "var(--text-faint)" }} />
-                    </div>
-                  )}
-                </div>
-                <div className="p-3.5">
-                  <p className="text-sm font-bold leading-snug line-clamp-3 transition-colors duration-150 group-hover:text-[var(--accent)]"
-                    style={{ color: "var(--text-primary)" }}>
-                    {story.title}
-                  </p>
-                  {bullets.length > 0 ? (
-                    <div className="mt-2 space-y-1">
-                      {bullets.map((line, i) => (
-                        <p key={i} className="text-[11px] leading-snug line-clamp-2 flex gap-1"
-                          style={{ color: "var(--text-muted)" }}>
-                          <span className="flex-shrink-0" style={{ color: "var(--accent)" }}>•</span>
-                          <span>{line}</span>
-                        </p>
-                      ))}
-                    </div>
-                  ) : hasListTags && story.short_story_content ? (
-                    <div
-                      className="mt-2 text-[11px] leading-snug line-clamp-3 story-content-preview"
-                      style={{ color: "var(--text-muted)" }}
-                      dangerouslySetInnerHTML={{ __html: story.short_story_content }}
-                    />
-                  ) : null}
-                  <div className="mt-2.5 text-[11px]" style={{ color: "var(--text-faint)" }}>
-                    {timeAgo(story.created_at)}
-                  </div>
-                </div>
-              </Link>
-            )
-          })}
+          {stories.map((story) => (
+            <MangoBiteCard
+              key={story.id}
+              story={story}
+              onClick={(e) => handleStoryClick(e, story.slug)}
+            />
+          ))}
         </div>
       </section>
 

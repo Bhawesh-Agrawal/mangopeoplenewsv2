@@ -4,7 +4,7 @@ export function isHtmlContent(content: string): boolean {
   return /<[a-z][\s\S]*>/i.test(content)
 }
 
-function stripHtml(html: string): string {
+export function stripHtml(html: string): string {
   return html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim()
 }
 
