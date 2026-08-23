@@ -646,6 +646,41 @@ img { display: block; max-width: 100%; }
 }
 }
 
+/* ── Content Embed Blocks (article body) ── */
+.content-embed-block {
+  margin: 12px 0;
+}
+.content-embed-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+.content-embed-inline:hover {
+  opacity: 0.85;
+}
+.content-embed-card {
+  display: block;
+  max-width: 320px;
+  margin: 16px auto;
+  text-decoration: none;
+  transition: box-shadow 0.2s;
+}
+.content-embed-card:hover {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+.content-embed-large {
+  display: block;
+  margin: 20px 0;
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+.content-embed-large:hover {
+  opacity: 0.85;
+}
+
 /* ── Utilities ── */
 @layer utilities {
 .animate-fade-up { animation: fadeUp 0.4s ease forwards; }

@@ -16,6 +16,9 @@ import CharacterCount       from "@tiptap/extension-character-count"
 import ArticleMentionExtension, { setPreselectedText } from "./mentionNode"
 import ExternalLinkExtension, { setExternalLinkPreselectedText } from "./externalLinkNode"
 import LinkExtension        from "@tiptap/extension-link"
+import ContentEmbedNode, { type ContentEmbedAttrs } from "./ContentEmbedNode"
+import ContentEmbedSuggestion from "./ContentEmbedSuggestion"
+import ContentEmbedPickerModal from "./ContentEmbedPickerModal"
 
 import {
   Bold, Italic, UnderlineIcon, Heading2, Heading3,
@@ -167,10 +170,12 @@ function Toolbar({
   editor,
   onImageUpload,
   imageUploading,
+  onEmbedClick,
 }: {
   editor:         Editor
   onImageUpload:  (file: File) => Promise<void>
   imageUploading: boolean
+  onEmbedClick:   () => void
 }) {
   const imgInputRef = useRef<HTMLInputElement>(null)
 
@@ -253,6 +258,9 @@ function Toolbar({
           ? <Loader2 size={14} className="animate-spin" />
           : <ImageIcon size={14} />
         }
+      </ToolBtn>
+      <ToolBtn onClick={onEmbedClick} title="Embed video or story (/embed)">
+        <Film size={14} style={{ color: "#8b5cf6" }} />
       </ToolBtn>
       <ToolBtn onClick={() => editor.chain().focus().setHorizontalRule().run()} title="Horizontal rule"><Minus size={14} /></ToolBtn>
       <input
@@ -481,6 +489,11 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
   const [thumbnailUploading, setThumbnailUploading] = useState(false)
   const [thumbnailError,    setThumbnailError]    = useState("")
 
+  const [embedPickerOpen,   setEmbedPickerOpen]   = useState(false)
+  const [embedSuggestionOpen, setEmbedSuggestionOpen] = useState(false)
+  const [embedPickerItem,   setEmbedPickerItem]   = useState<any>(null)
+  const [replaceNodePos,    setReplaceNodePos]    = useState<number | null>(null)
+
   const coverInputRef       = useRef<HTMLInputElement>(null)
   const videoInputRef       = useRef<HTMLInputElement>(null)
   const thumbnailInputRef   = useRef<HTMLInputElement>(null)
@@ -506,6 +519,16 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
     }
     window.addEventListener("beforeunload", handler)
     return () => window.removeEventListener("beforeunload", handler)
+  }, [])
+
+  useEffect(() => {
+    const handler = (e: CustomEvent) => {
+      setReplaceNodePos(e.detail?.pos ?? null)
+      setEmbedPickerItem(null)
+      setEmbedSuggestionOpen(true)
+    }
+    window.addEventListener("embed:replace", handler as EventListener)
+    return () => window.removeEventListener("embed:replace", handler as EventListener)
   }, [])
 
   const safeNavigate = useCallback((to: string) => {
@@ -542,12 +565,22 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
       ImageExtension,
       ArticleMentionExtension,
       ExternalLinkExtension,
+      ContentEmbedNode,
       Placeholder.configure({ placeholder: "Start writing your article…" }),
       CharacterCount,
     ],
     content: "",
     onUpdate: ({ editor }) => {
       dispatch({ type: "SET_FIELD", field: "body", value: editor.getHTML() })
+
+      const { state } = editor
+      const { from } = state.selection
+      const textBefore = state.doc.textBetween(Math.max(0, from - 7), from, "\n")
+      if (textBefore === "/embed") {
+        const deleteFrom = from - 7
+        editor.chain().focus().deleteRange({ from: deleteFrom, to: from }).run()
+        setEmbedSuggestionOpen(true)
+      }
     },
   })
 
@@ -625,7 +658,11 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
   useEffect(() => {
     if (bodyInitialised.current) return
     if (form.body && editor) {
-      editor.commands.setContent(form.body)
+      setTimeout(() => {
+        if (!editor.isDestroyed) {
+          editor.commands.setContent(form.body)
+        }
+      }, 0)
       bodyInitialised.current = true
     }
   }, [form.body, editor])
@@ -943,6 +980,70 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
       setImageUploading(false)
     }
   }, [editor])
+
+  const handleEmbedSelect = useCallback((item: any) => {
+    setEmbedSuggestionOpen(false)
+    setEmbedPickerItem(item)
+    setEmbedPickerOpen(true)
+  }, [])
+
+  const handleEmbedDisplaySelect = useCallback((display: "inline" | "card" | "large") => {
+    if (!editor || !embedPickerItem) return
+    const item = embedPickerItem
+    const isVideo = item.embedType === "video"
+
+    let thumbnail = ""
+    if (isVideo) {
+      thumbnail = item.cover_image || (item.video_url ? getVideoThumbnail(item.video_url, item.video_provider) : "") || ""
+    } else {
+      thumbnail = item.hero_image_url || ""
+    }
+
+    const attrs: ContentEmbedAttrs = {
+      embedType: item.embedType,
+      contentId: item.id,
+      slug: item.slug,
+      display,
+      title: item.title,
+      thumbnail,
+      videoUrl: isVideo ? (item.video_url || "") : "",
+      videoType: isVideo ? (item.video_type || "") : "",
+      videoProvider: isVideo ? (item.video_provider || "") : "",
+      duration: isVideo ? (item.video_duration || 0) : 0,
+      category: item.category_name || "",
+      categoryColor: item.category_color || "",
+      author: item.author_name || "",
+      publishedAt: item.published_at || "",
+    }
+
+    if (replaceNodePos !== null) {
+      editor
+        .chain()
+        .focus()
+        .command(({ tr }) => {
+          const node = tr.doc.nodeAt(replaceNodePos!)
+          if (node && node.type.name === "contentEmbed") {
+            tr.setNodeMarkup(replaceNodePos!, undefined, attrs)
+          }
+          return true
+        })
+        .run()
+    } else {
+      editor
+        .chain()
+        .focus()
+        .insertContent({
+          type: "contentEmbed",
+          attrs,
+        })
+        .insertContent({ type: "paragraph" })
+        .run()
+    }
+
+    setReplaceNodePos(null)
+    setEmbedPickerOpen(false)
+    setEmbedPickerItem(null)
+  }, [editor, embedPickerItem, replaceNodePos])
 
   const handleVideoFileUpload = useCallback(async (file: File) => {
     if (!file.type.match(/^video\/(mp4|webm|mov)$/)) {
@@ -1676,7 +1777,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
             }}
           >
             {editor && (
-              <Toolbar editor={editor} onImageUpload={uploadInlineImage} imageUploading={imageUploading} />
+              <Toolbar editor={editor} onImageUpload={uploadInlineImage} imageUploading={imageUploading} onEmbedClick={() => setEmbedSuggestionOpen(true)} />
             )}
 
             {imageError && (
@@ -1720,8 +1821,34 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
                 .ProseMirror img { max-width: 100%; border-radius: 10px; margin: 1em 0; }
                 .ProseMirror code { background: var(--bg-subtle); padding: 0.1em 0.4em; border-radius: 4px; font-size: 0.85em; }
                 .ProseMirror pre { background: var(--bg-subtle); padding: 1em; border-radius: 8px; overflow-x: auto; }
+                .ProseMirror .content-embed-block { margin: 12px 0; }
               `}</style>
               <EditorContent editor={editor} />
+
+              {embedSuggestionOpen && (
+                <div
+                  style={{
+                    position: "fixed",
+                    top: "50%",
+                    left: "50%",
+                    transform: "translate(-50%, -50%)",
+                    zIndex: 9998,
+                  }}
+                >
+                  <ContentEmbedSuggestion
+                    onSelect={handleEmbedSelect}
+                    onClose={() => { setEmbedSuggestionOpen(false); setReplaceNodePos(null) }}
+                  />
+                </div>
+              )}
+
+              {embedPickerOpen && embedPickerItem && (
+                <ContentEmbedPickerModal
+                  item={embedPickerItem}
+                  onSelect={handleEmbedDisplaySelect}
+                  onClose={() => { setEmbedPickerOpen(false); setEmbedPickerItem(null); setReplaceNodePos(null) }}
+                />
+              )}
             </div>
 
             {editor && (
