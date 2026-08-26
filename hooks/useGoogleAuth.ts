@@ -47,7 +47,7 @@ export function useGoogleButton(
   onSuccess: (idToken: string) => Promise<void>,
   onError: (msg: string) => void,
 ) {
-  const buttonRendered = useRef(false)
+  const renderedNode = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
     if (!CLIENT_ID) {
@@ -58,7 +58,7 @@ export function useGoogleButton(
     const tryRender = () => {
       if (!window.google) return
       if (!containerRef.current) return
-      if (buttonRendered.current) return
+      if (renderedNode.current === containerRef.current) return
 
       const width = containerRef.current.offsetWidth
       if (width === 0) return
@@ -82,7 +82,7 @@ export function useGoogleButton(
         })
       }
 
-      buttonRendered.current = true
+      renderedNode.current = containerRef.current
 
       window.google.accounts.id.renderButton(containerRef.current, {
         type: "standard",
@@ -100,7 +100,7 @@ export function useGoogleButton(
     const el = containerRef.current
     if (el) {
       observer = new ResizeObserver(() => {
-        if (!buttonRendered.current && el.offsetWidth > 0) {
+        if (renderedNode.current !== el && el.offsetWidth > 0) {
           tryRender()
         }
       })
