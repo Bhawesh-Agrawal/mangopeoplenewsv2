@@ -42,7 +42,10 @@ jobs:
 
       - name: Build and Push
         run: |
-          docker build -t $IMAGE:${{ github.sha }} .
+          docker build \
+            --build-arg NEXT_PUBLIC_GOOGLE_CLIENT_ID=282751963482-n6teqm9pko1nm113fa3j0kj5gsphg7s2.apps.googleusercontent.com \
+            --build-arg NEXT_PUBLIC_TURNSTILE_SITE_KEY=0x4AAAAAACuvAmLw4rtmrwDXYes \
+            -t $IMAGE:${{ github.sha }} .
           docker push $IMAGE:${{ github.sha }}
           docker tag $IMAGE:${{ github.sha }} $IMAGE:latest
           docker push $IMAGE:latest

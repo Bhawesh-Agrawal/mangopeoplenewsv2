@@ -105,7 +105,7 @@ describe("CoverImageEditor component", () => {
   const defaultProps = {
     imageUrl: "https://example.com/img.jpg",
     crop: DEFAULT_CROP,
-    onChange: () => {},
+    onChange: () => { },
   }
 
   it("renders the crop & zoom header", () => {
