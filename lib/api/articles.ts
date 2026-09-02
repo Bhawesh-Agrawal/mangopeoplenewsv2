@@ -1,4 +1,4 @@
-import type { Article, PaginatedResponse, ApiResponse, ReviewArticle } from "@/lib/types"
+import type { Article, VideoArticle, PaginatedResponse, ApiResponse, ReviewArticle } from "@/lib/types"
 
 const FP_KEY = "mpn_fp"
 
@@ -167,4 +167,10 @@ export function reviewAction(
     method: "PATCH",
     body: JSON.stringify({ action }),
   })
+}
+
+export function getLinkedVideos(
+  articleId: string,
+): Promise<ApiResponse<VideoArticle[]>> {
+  return apiFetch(`/articles/${articleId}/linked-videos`)
 }

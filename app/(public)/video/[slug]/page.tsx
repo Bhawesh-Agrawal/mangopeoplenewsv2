@@ -12,6 +12,7 @@ import { getVideoThumbnail } from "@/lib/videoUtils"
 import VideoPlayer from "@/components/video/VideoPlayer"
 import VideoArticleClient from "@/components/video/VideoArticleClient"
 import VideoCard from "@/components/video/VideoCard"
+import LinkedArticleBanner from "@/components/video/LinkedArticleBanner"
 import ArticleEmbedRenderer from "@/components/article/ArticleEmbedRenderer"
 
 export const revalidate = 60
@@ -161,6 +162,10 @@ export default async function VideoPage({ params }: PageProps) {
                   title={video.title}
                 />
               </div>
+
+              {video.linked_article_id && (
+                <LinkedArticleBanner article={video} />
+              )}
 
               <div className="flex items-center gap-2 mb-3">
                 <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded"
