@@ -22,7 +22,7 @@ import ContentEmbedPickerModal from "./ContentEmbedPickerModal"
 
 import {
   Bold, Italic, UnderlineIcon, Heading2, Heading3,
-  Quote, List, ListOrdered, Link as LinkIcon, ExternalLink,
+  Quote, List, ListOrdered, Link as LinkIcon, ExternalLink, Search,
   ImageIcon, Minus, Undo, Redo, Lock, Unlock,
   ChevronDown, ChevronUp, Upload, X, Save,
   Globe, AlertTriangle, Loader2, Eye, Trash2,
@@ -76,6 +76,7 @@ interface VideoForm extends ArticleForm {
   video_public_id:  string
   video_provider:   string
   video_duration:   number
+  linked_article_id: string
 }
 
 type EditorMode = "article" | "video"
@@ -107,6 +108,7 @@ const INITIAL_FORM: VideoForm = {
   meta_title: "", meta_description: "", tag_ids: [],
   video_type: "", video_url: "", video_public_id: "",
   video_provider: "", video_duration: 0,
+  linked_article_id: "",
 }
 
 function reducer(state: State, action: Action): State {
@@ -494,6 +496,11 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
   const [embedPickerItem,   setEmbedPickerItem]   = useState<any>(null)
   const [replaceNodePos,    setReplaceNodePos]    = useState<number | null>(null)
 
+  const [articleSearchQuery, setArticleSearchQuery] = useState("")
+  const [articleSearchResults, setArticleSearchResults] = useState<any[]>([])
+  const [articleSearchLoading, setArticleSearchLoading] = useState(false)
+  const [linkedVideos, setLinkedVideos] = useState<any[]>([])
+
   const coverInputRef       = useRef<HTMLInputElement>(null)
   const videoInputRef       = useRef<HTMLInputElement>(null)
   const thumbnailInputRef   = useRef<HTMLInputElement>(null)
@@ -530,6 +537,37 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
     window.addEventListener("embed:replace", handler as EventListener)
     return () => window.removeEventListener("embed:replace", handler as EventListener)
   }, [])
+
+  const articleSearchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => {
+    if (!articleSearchQuery.trim()) {
+      setArticleSearchResults([])
+      return
+    }
+    if (articleSearchTimeout.current) clearTimeout(articleSearchTimeout.current)
+    articleSearchTimeout.current = setTimeout(async () => {
+      setArticleSearchLoading(true)
+      try {
+        const res = await apiFetch<any>(`/articles?search=${encodeURIComponent(articleSearchQuery)}&limit=8`)
+        setArticleSearchResults(res?.data ?? [])
+      } catch {
+        setArticleSearchResults([])
+      } finally {
+        setArticleSearchLoading(false)
+      }
+    }, 300)
+    return () => { if (articleSearchTimeout.current) clearTimeout(articleSearchTimeout.current) }
+  }, [articleSearchQuery])
+
+  useEffect(() => {
+    if (mode !== "article" || !activeId || isNew) {
+      setLinkedVideos([])
+      return
+    }
+    apiFetch<any>(`/articles/${activeId}/linked-videos`)
+      .then(res => setLinkedVideos(res?.data ?? []))
+      .catch(() => setLinkedVideos([]))
+  }, [mode, activeId, isNew])
 
   const safeNavigate = useCallback((to: string) => {
     if (dirtyRef.current && !window.confirm("You have unsaved changes. Leave anyway?")) return
@@ -621,6 +659,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
           video_public_id:  a.video_public_id  ?? "",
           video_provider:   a.video_provider   ?? "",
           video_duration:   a.video_duration   ?? 0,
+          linked_article_id: a.linked_article_id ?? "",
         },
       })
       editor?.commands.setContent(a.body ?? "")
@@ -786,6 +825,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
             cover_image:      payload.cover_image || undefined,
             status:           payload.status,
             tag_ids:          payload.tag_ids,
+            linked_article_id: payload.linked_article_id || undefined,
           }
           if (payload.video_duration > 0) createPayload.video_duration = Math.round(Number(payload.video_duration))
           const res: any = await createVideoArticle(createPayload as any)
@@ -813,6 +853,7 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
             cover_image:      payload.cover_image || undefined,
             status:           payload.status,
             tag_ids:          payload.tag_ids,
+            linked_article_id: payload.linked_article_id || null,
           }
           if (payload.video_duration > 0) updatePayload.video_duration = Math.round(Number(payload.video_duration))
           await updateVideoArticle(articleId.current!, updatePayload as any)
@@ -2147,6 +2188,108 @@ export default function AdminEditorPage({ id }: AdminEditorPageProps) {
               }}
             />
           </div>
+
+          {mode === "video" && (
+            <div
+              className="rounded-2xl p-4"
+              style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}
+            >
+              <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--text-muted)" }}>
+                Link to Article
+              </p>
+              {form.linked_article_id ? (
+                <div className="flex items-center gap-2">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-medium truncate" style={{ color: "var(--text-primary)" }}>
+                      {articleSearchResults.find((a: any) => a.id === form.linked_article_id)?.title ||
+                        "Linked article"}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      dispatch({ type: "SET_FIELD", field: "linked_article_id", value: "" })
+                      setArticleSearchQuery("")
+                      setArticleSearchResults([])
+                    }}
+                    className="shrink-0 p-1 rounded transition-colors hover:bg-[var(--bg-subtle)]"
+                    style={{ color: "var(--text-muted)" }}
+                    title="Remove link"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div className="relative">
+                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "var(--text-muted)" }} />
+                    <input
+                      value={articleSearchQuery}
+                      onChange={e => setArticleSearchQuery(e.target.value)}
+                      placeholder="Search articles to link..."
+                      className="w-full pl-8 pr-3 py-2 rounded-xl text-xs bg-transparent outline-none"
+                      style={{ border: "1px solid var(--border)", color: "var(--text-primary)" }}
+                    />
+                  </div>
+                  {articleSearchLoading && (
+                    <div className="flex items-center justify-center py-3">
+                      <Loader2 size={14} className="animate-spin" style={{ color: "var(--text-muted)" }} />
+                    </div>
+                  )}
+                  {articleSearchResults.length > 0 && !articleSearchLoading && (
+                    <div className="mt-2 space-y-1 max-h-48 overflow-y-auto">
+                      {articleSearchResults.map((article: any) => (
+                        <button
+                          key={article.id}
+                          onClick={() => {
+                            dispatch({ type: "SET_FIELD", field: "linked_article_id", value: article.id })
+                            setArticleSearchQuery(article.title)
+                            setArticleSearchResults([])
+                          }}
+                          className="w-full text-left px-3 py-2 rounded-xl text-xs transition-colors hover:bg-[var(--bg-subtle)]"
+                          style={{ border: "1px solid var(--border)" }}
+                        >
+                          <p className="font-medium truncate" style={{ color: "var(--text-primary)" }}>
+                            {article.title}
+                          </p>
+                          <p className="text-[11px] mt-0.5" style={{ color: "var(--text-muted)" }}>
+                            {article.category_name} &middot; {article.author_name}
+                          </p>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+
+          {mode === "article" && linkedVideos.length > 0 && (
+            <div
+              className="rounded-2xl p-4"
+              style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}
+            >
+              <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--text-muted)" }}>
+                Linked Videos ({linkedVideos.length})
+              </p>
+              <div className="space-y-2">
+                {linkedVideos.map((video: any) => (
+                  <a
+                    key={video.id}
+                    href={`/admin/videos/${video.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs transition-colors hover:bg-[var(--bg-subtle)]"
+                    style={{ border: "1px solid var(--border)" }}
+                  >
+                    <Film size={12} style={{ color: "var(--accent)", flexShrink: 0 }} />
+                    <span className="font-medium truncate" style={{ color: "var(--text-primary)" }}>
+                      {video.title}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div
             className="rounded-2xl overflow-hidden"

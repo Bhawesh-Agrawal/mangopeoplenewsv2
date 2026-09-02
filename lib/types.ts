@@ -99,6 +99,10 @@ export interface VideoArticle {
   ai_summary?:      string
   sort_order?:      number
   tags?:            Tag[]
+  linked_article_id?:      string
+  linked_article_title?:   string
+  linked_article_slug?:    string
+  linked_article_cover?:   string
 }
 
 export interface HomeData {

@@ -6,7 +6,7 @@ import { ChevronRight, Clock } from "lucide-react"
 import { apiFetch } from "@/lib/api/server"
 import { getSiteUrl } from "@/lib/api/auth-helpers"
 import { buildHreflang } from "@/lib/seo"
-import type { Article } from "@/lib/types"
+import type { Article, VideoArticle } from "@/lib/types"
 import { cloudinaryCropUrl, cloudinaryUrl, timeAgo, formatCount, formatDate } from "@/lib/utils"
 import { applyCropStyle } from "@/lib/crop"
 import AISummaryBlock from "@/components/article/AISummaryBlock"
@@ -14,6 +14,8 @@ import ArticleClient from "@/components/article/ArticleClient"
 import ArticleEmbedRenderer from "@/components/article/ArticleEmbedRenderer"
 import ShareBar from "@/components/article/ShareBar"
 import ArticleCoverImage from "@/components/ui/ArticleCoverImage"
+import LinkedVideoBanner from "@/components/article/LinkedVideoBanner"
+import LinkedVideoFooter from "@/components/article/LinkedVideoFooter"
 
 export const revalidate = 60
 
@@ -29,6 +31,15 @@ async function getArticleData(slug: string) {
 async function getRelatedData(articleId: string) {
   const res = await apiFetch<Article[]>(`/articles/${articleId}/related`, { revalidate })
   return res.data || []
+}
+
+async function getLinkedVideosData(articleId: string) {
+  try {
+    const res = await apiFetch<VideoArticle[]>(`/articles/${articleId}/linked-videos`, { revalidate })
+    return res.data || []
+  } catch {
+    return []
+  }
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -105,6 +116,8 @@ export default async function ArticlePage({ params }: PageProps) {
   const related = (await getRelatedData(article.id))
     .filter((a) => a.slug !== slug)
     .slice(0, 8)
+
+  const linkedVideos = await getLinkedVideosData(article.id)
 
   const siteUrl = getSiteUrl()
 
@@ -204,6 +217,8 @@ export default async function ArticlePage({ params }: PageProps) {
                 </figure>
               )}
 
+              <LinkedVideoBanner videos={linkedVideos} />
+
               {article.ai_summary && <AISummaryBlock summary={article.ai_summary} />}
 
               {article.body ? (
@@ -225,6 +240,8 @@ export default async function ArticlePage({ params }: PageProps) {
                   ))}
                 </div>
               )}
+
+              <LinkedVideoFooter videos={linkedVideos} />
 
               {article.author_id && (
                 <div className="mt-12 pt-12" style={{ borderTop: "1px solid var(--border)" }}>

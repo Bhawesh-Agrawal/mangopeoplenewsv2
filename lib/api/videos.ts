@@ -115,6 +115,7 @@ export function createVideoArticle(data: {
   status?: string
   tag_ids?: string[]
   scheduled_at?: string
+  linked_article_id?: string | null
 }): Promise<ApiResponse<VideoArticle>> {
   return apiFetch("/videos", {
     method: "POST",
@@ -137,6 +138,7 @@ export function updateVideoArticle(
     status: string
     tag_ids: string[]
     scheduled_at: string
+    linked_article_id: string | null
   }>,
 ): Promise<ApiResponse<VideoArticle>> {
   return apiFetch(`/videos/${id}`, {
