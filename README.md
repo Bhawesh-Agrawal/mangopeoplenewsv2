@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mango People News
 
-## Getting Started
+Business, markets and economy news for every Indian. A fast, SEO-friendly React frontend for reading articles, following the markets, and managing editorial content.
 
-First, run the development server:
+Live site: [mangopeoplenews.com](https://www.mangopeoplenews.com)
+
+## Features
+
+### For readers
+- Home page with breaking news, hero stories, top stories and category sections
+- Article pages with reading time, view counts, likes, comments and related stories
+- AI-generated article summaries
+- Category browsing, full-text search and trending stories (today / week / month / all time)
+- Save articles to read later
+- Live market ticker plus India and global market widgets
+- Newsletter subscription
+- Sign up / login with Google, email verification, magic-link login, and password reset
+- User profiles, account settings and light/dark theme
+- SEO-ready: per-page meta tags, structured data, dynamic sitemaps and bot-friendly previews
+- Responsive layout with lazy-loaded pages and loading skeletons
+
+### For editors and admins
+- Dashboard with article, view, like, comment and user stats
+- Rich-text editor (TipTap) with drafts, publishing, cover image cropping, tags, featured/breaking flags and SEO fields
+- Review queue for approving submitted articles
+- Homepage editor with drag-and-drop section ordering
+- Article analytics
+- Category, user and newsletter management
+
+## Tech stack
+
+- React 19 + TypeScript
+- Vite
+- Tailwind CSS
+- React Router
+- TipTap (rich-text editor)
+- Axios
+- Lucide icons
+- Deployed on Vercel
+
+## Getting started
+
+**Requirements:** Node.js 20+ and npm.
+
+```bash
+git clone https://github.com/Bhawesh-Agrawal/mango-people-news.git
+cd mango-people-news
+npm install
+```
+
+Create a `.env` file in the project root:
+
+```env
+VITE_API_URL=https://api.mangopeoplenews.com
+VITE_GOOGLE_CLIENT_ID=your-google-client-id
+VITE_TURNSTILE_SITE_KEY=your-turnstile-site-key
+```
+
+Start the dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Type-check and build for production |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint |
+| `npm run generate:sitemap` | Generate sitemap files |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project structure
 
-## Learn More
+```
+api/          Vercel serverless functions for sitemaps
+public/       Static assets
+src/
+  api/        API client and endpoint wrappers
+  components/ Shared UI, layout and home page components
+  context/    Auth, theme, admin and category providers
+  hooks/      Data-fetching hooks
+  pages/      Public, auth and admin pages
+  seo/        SEO and structured-data helpers
+  types/      TypeScript types
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Notes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This repository contains the frontend only. It expects the backend API to be running at `VITE_API_URL`. Admin routes require an account with the author or admin role.
